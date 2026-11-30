@@ -1,0 +1,839 @@
+import crypto from 'node:crypto';
+import { getTableColumns, getTableName, is, SQL, Table } from 'drizzle-orm';
+
+type Row = Record<string, unknown>;
+
+interface TableMeta {
+  tableName: string;
+  columns: Record<string, any>;
+  colNameToJsKey: Map<string, string>;
+}
+
+const tableMetaCache = new WeakMap<object, TableMeta>();
+
+function getMeta(table: Table): TableMeta {
+  let meta = tableMetaCache.get(table);
+  if (!meta) {
+    const tableName = getTableName(table);
+    const columns = getTableColumns(table) as Record<string, any>;
+    const colNameToJsKey = new Map<string, string>();
+    for (const [jsKey, col] of Object.entries(columns)) {
+      colNameToJsKey.set(col.name, jsKey);
+    }
+    meta = { tableName, columns, colNameToJsKey };
+    tableMetaCache.set(table, meta);
+  }
+  return meta;
+}
+
+const UNIQUE_KEY_GROUPS: Record<string, string[][]> = {
+  users: [['id'], ['uid']],
+  user_settings: [['id'], ['userId']],
+  user_preferences: [['id'], ['userId']],
+  user_secrets: [['id'], ['userId', 'providerCode']],
+  exchanges: [['id'], ['code']],
+  sectors: [['id'], ['code']],
+  industries: [['id'], ['code']],
+  assets: [['id'], ['symbol']],
+  asset_identifiers: [['id'], ['scheme', 'value']],
+  asset_metadata: [['id'], ['assetId']],
+  trading_calendars: [['id'], ['exchangeId', 'tradeDate']],
+  portfolio_assets: [['id'], ['portfolioId', 'assetId']],
+  holdings_snapshots: [['id'], ['portfolioId', 'assetId', 'snapshotDate']],
+  portfolio_snapshots: [['id'], ['portfolioId', 'snapshotDate']],
+  market_prices: [['id'], ['assetId', 'priceDate']],
+  intraday_prices: [['id'], ['assetId', 'timestampUtc', 'interval']],
+  market_indices: [['id'], ['symbol']],
+  index_prices: [['id'], ['indexId', 'priceDate']],
+  fx_rates: [['id'], ['baseCurrency', 'quoteCurrency', 'rateDate']],
+  market_statistics: [['id'], ['assetId', 'statDate']],
+  company_profiles: [['id'], ['assetId']],
+  financial_periods: [['id'], ['fiscalYear', 'fiscalQuarter', 'periodType']],
+  financial_statements: [['id'], ['assetId', 'periodId', 'statementType']],
+  financial_statement_items: [['id'], ['statementId', 'lineCode']],
+  financial_ratios: [['id'], ['assetId', 'periodId']],
+  dividends: [['id'], ['assetId', 'exDate', 'dividendType']],
+  watchlist_items: [['id'], ['watchlistId', 'assetId']],
+  portfolio_targets: [['id'], ['portfolioId', 'assetId']],
+  benchmark_definitions: [['id'], ['symbol']],
+  backtest_metrics: [['id'], ['runId']],
+  backtest_equity_curves: [['id'], ['runId', 'curveDate']],
+  data_providers: [['id'], ['code']],
+  provider_mappings: [['id'], ['providerId', 'assetId']],
+  market_data_sources: [['id'], ['code']],
+  market_instruments: [['id'], ['assetId'], ['symbol']],
+  market_bars: [['id'], ['instrumentId', 'timeframe', 'barTimestamp']],
+  quant_strategies: [['id'], ['userId', 'slug']],
+  strategy_parameters: [['id'], ['quantStrategyId', 'paramKey']],
+};
+
+declare global {
+  var _mockSqlTables: Map<string, Row[]> | undefined;
+}
+
+function getStore(): Map<string, Row[]> {
+  if (!global._mockSqlTables) {
+    global._mockSqlTables = new Map<string, Row[]>();
+  }
+  return global._mockSqlTables;
+}
+
+function getTableRows(tableName: string): Row[] {
+  const store = getStore();
+  let rows = store.get(tableName);
+  if (!rows) {
+    rows = [];
+    store.set(tableName, rows);
+  }
+  return rows;
+}
+
+function cloneValue<T>(val: T): T {
+  if (val === null || val === undefined) return val;
+  if (val instanceof Date) return new Date(val.getTime()) as unknown as T;
+  if (Array.isArray(val)) return val.map((item) => cloneValue(item)) as unknown as T;
+  if (typeof val === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      out[k] = cloneValue(v);
+    }
+    return out as unknown as T;
+  }
+  return val;
+}
+
+function normalizeColumnValue(col: any, val: unknown): unknown {
+  if (val === undefined) return undefined;
+  if (val === null) return null;
+  if (col.columnType === 'PgTimestamp') {
+    if (val instanceof Date) return val;
+    if (typeof val === 'string' || typeof val === 'number') return new Date(val);
+  }
+  return cloneValue(val);
+}
+
+function applyRowDefaults(table: Table, input: Row): Row {
+  const meta = getMeta(table);
+  const out: Row = {};
+  for (const [jsKey, col] of Object.entries(meta.columns)) {
+    const raw = input[jsKey];
+    if (raw !== undefined) {
+      out[jsKey] = normalizeColumnValue(col, raw);
+    } else if (col.columnType === 'PgUUID' && col.primary && col.hasDefault) {
+      out[jsKey] = crypto.randomUUID();
+    } else if (col.columnType === 'PgTimestamp' && col.hasDefault) {
+      out[jsKey] = new Date();
+    } else if (col.hasDefault && col.default !== undefined && !(col.default instanceof SQL)) {
+      out[jsKey] = cloneValue(col.default);
+    } else {
+      out[jsKey] = null;
+    }
+  }
+  return out;
+}
+
+function isColumnObj(x: unknown): x is { table: Table; name: string } {
+  return Boolean(x && typeof x === 'object' && 'table' in x && 'name' in x && is((x as any).table, Table));
+}
+
+function getChunkSqlText(chunk: unknown): string {
+  if (!chunk || typeof chunk !== 'object') return '';
+  if (Array.isArray((chunk as any).value)) {
+    return (chunk as any).value.join('');
+  }
+  return '';
+}
+
+function unwrapParam(chunk: unknown): unknown {
+  if (chunk && typeof chunk === 'object' && 'value' in chunk && (chunk as any).constructor?.name === 'Param') {
+    return (chunk as any).value;
+  }
+  return chunk;
+}
+
+function readColumnFromContext(col: { table: Table; name: string }, ctx: Map<string, Row | null>): unknown {
+  const meta = getMeta(col.table);
+  const row = ctx.get(meta.tableName);
+  if (!row) return undefined;
+  const jsKey = meta.colNameToJsKey.get(col.name);
+  if (!jsKey) return undefined;
+  return row[jsKey];
+}
+
+function valuesEqual(a: unknown, b: unknown): boolean {
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  if (a instanceof Date && typeof b === 'string') return a.getTime() === new Date(b).getTime();
+  if (typeof a === 'string' && b instanceof Date) return new Date(a).getTime() === b.getTime();
+  return a === b;
+}
+
+function evaluateSqlPredicate(cond: unknown, ctx: Map<string, Row | null>): boolean {
+  if (!cond) return true;
+  if (!(cond instanceof SQL)) return Boolean(cond);
+
+  const chunks = (cond as any).queryChunks as unknown[];
+  if (!chunks || chunks.length === 0) return true;
+
+  // Compound logical SQL (and(...) / or(...))
+  const nestedSqlIndices: number[] = [];
+  for (let i = 0; i < chunks.length; i++) {
+    if (chunks[i] instanceof SQL) {
+      nestedSqlIndices.push(i);
+    }
+  }
+  if (nestedSqlIndices.length > 0) {
+    const joinedText = chunks
+      .map((c) => (c instanceof SQL ? '' : getChunkSqlText(c).toLowerCase()))
+      .join(' ');
+    if (joinedText.includes(' or ')) {
+      return nestedSqlIndices.some((idx) => evaluateSqlPredicate(chunks[idx], ctx));
+    }
+    return nestedSqlIndices.every((idx) => evaluateSqlPredicate(chunks[idx], ctx));
+  }
+
+  // Leaf predicate: eq, isNull, inArray
+  const fullText = chunks.map(getChunkSqlText).join(' ').toLowerCase();
+  const colChunks = chunks.filter(isColumnObj);
+
+  if (fullText.includes(' is null') && colChunks.length === 1) {
+    const val = readColumnFromContext(colChunks[0], ctx);
+    return val === null || val === undefined;
+  }
+
+  if (fullText.includes(' is not null') && colChunks.length === 1) {
+    const val = readColumnFromContext(colChunks[0], ctx);
+    return val !== null && val !== undefined;
+  }
+
+  if (fullText.includes(' in ') && colChunks.length === 1) {
+    const targetVal = readColumnFromContext(colChunks[0], ctx);
+    const arrChunk = chunks.find((c) => Array.isArray(c) || (c && typeof c === 'object' && (c as any).constructor?.name === 'Param' && Array.isArray((c as any).value)));
+    const rawArr = Array.isArray(arrChunk) ? arrChunk : unwrapParam(arrChunk);
+    if (!Array.isArray(rawArr) || rawArr.length === 0) return false;
+    return rawArr.some((item) => {
+      const v = unwrapParam(item);
+      return valuesEqual(targetVal, v);
+    });
+  }
+
+  if (fullText.includes(' = ')) {
+    if (colChunks.length === 2) {
+      const leftVal = readColumnFromContext(colChunks[0], ctx);
+      const rightVal = readColumnFromContext(colChunks[1], ctx);
+      if (leftVal === undefined || leftVal === null || rightVal === undefined || rightVal === null) return false;
+      return valuesEqual(leftVal, rightVal);
+    }
+    if (colChunks.length === 1) {
+      const leftVal = readColumnFromContext(colChunks[0], ctx);
+      const paramChunk = chunks.find((c) => c && typeof c === 'object' && (c as any).constructor?.name === 'Param');
+      const rightVal = unwrapParam(paramChunk);
+      return valuesEqual(leftVal, rightVal);
+    }
+  }
+
+  return true;
+}
+
+function compareValues(a: unknown, b: unknown): number {
+  if (a === b) return 0;
+  if (a === null || a === undefined) return 1;
+  if (b === null || b === undefined) return -1;
+  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  const sa = String(a);
+  const sb = String(b);
+  if (sa < sb) return -1;
+  if (sa > sb) return 1;
+  return 0;
+}
+
+function sortContexts(contexts: Array<Map<string, Row | null>>, orderClauses: unknown[]) {
+  if (!orderClauses.length) return contexts;
+  const specs = orderClauses
+    .map((clause) => {
+      if (!(clause instanceof SQL)) return null;
+      const chunks = (clause as any).queryChunks as unknown[];
+      const col = chunks.find(isColumnObj);
+      if (!col) return null;
+      const text = chunks.map(getChunkSqlText).join(' ').toLowerCase();
+      const dir = text.includes(' desc') ? -1 : 1;
+      return { col, dir };
+    })
+    .filter((s): s is NonNullable<typeof s> => s !== null);
+
+  if (!specs.length) return contexts;
+  return [...contexts].sort((ctxA, ctxB) => {
+    for (const { col, dir } of specs) {
+      const va = readColumnFromContext(col, ctxA);
+      const vb = readColumnFromContext(col, ctxB);
+      const cmp = compareValues(va, vb);
+      if (cmp !== 0) return cmp * dir;
+    }
+    return 0;
+  });
+}
+
+function projectRow(
+  projection: Record<string, unknown> | undefined,
+  baseTableName: string,
+  ctx: Map<string, Row | null>
+): Row {
+  if (!projection) {
+    return cloneValue(ctx.get(baseTableName) ?? {});
+  }
+  const out: Row = {};
+  for (const [key, sel] of Object.entries(projection)) {
+    if (is(sel, Table)) {
+      const tblName = getTableName(sel);
+      const row = ctx.get(tblName);
+      out[key] = row ? cloneValue(row) : null;
+    } else if (isColumnObj(sel)) {
+      const val = readColumnFromContext(sel, ctx);
+      out[key] = val !== undefined ? cloneValue(val) : null;
+    } else {
+      out[key] = null;
+    }
+  }
+  return out;
+}
+
+class MockSelectBuilder {
+  private projection?: Record<string, unknown>;
+  private distinct: boolean;
+  private baseTable!: Table;
+  private joins: Array<{ type: 'left' | 'inner'; table: Table; on: unknown }> = [];
+  private whereCond: unknown = null;
+  private orderClauses: unknown[] = [];
+  private limitCount: number | null = null;
+
+  constructor(projection?: Record<string, unknown>, distinct = false) {
+    this.projection = projection;
+    this.distinct = distinct;
+  }
+
+  from(table: Table) {
+    this.baseTable = table;
+    return this;
+  }
+
+  leftJoin(table: Table, on: unknown) {
+    this.joins.push({ type: 'left', table, on });
+    return this;
+  }
+
+  innerJoin(table: Table, on: unknown) {
+    this.joins.push({ type: 'inner', table, on });
+    return this;
+  }
+
+  where(cond: unknown) {
+    this.whereCond = cond;
+    return this;
+  }
+
+  orderBy(...clauses: unknown[]) {
+    this.orderClauses = clauses;
+    return this;
+  }
+
+  limit(n: number) {
+    this.limitCount = n;
+    return this;
+  }
+
+  private execute(): Row[] {
+    const baseMeta = getMeta(this.baseTable);
+    const baseRows = getTableRows(baseMeta.tableName);
+
+    let contexts: Array<Map<string, Row | null>> = baseRows.map((row) => {
+      const m = new Map<string, Row | null>();
+      m.set(baseMeta.tableName, row);
+      return m;
+    });
+
+    for (const join of this.joins) {
+      const joinMeta = getMeta(join.table);
+      const joinRows = getTableRows(joinMeta.tableName);
+      const nextContexts: Array<Map<string, Row | null>> = [];
+
+      // Try hash-indexing simple eq(col1, col2) joins for O(N) performance
+      let hashPair: { leftCol: { table: Table; name: string }; rightCol: { table: Table; name: string } } | null = null;
+      if (join.on instanceof SQL) {
+        const chunks = (join.on as any).queryChunks as unknown[];
+        const fullTxt = chunks.map(getChunkSqlText).join(' ').toLowerCase();
+        const cols = chunks.filter(isColumnObj);
+        if (fullTxt.includes(' = ') && cols.length === 2) {
+          const [c0, c1] = cols;
+          if (getTableName(c0.table) === joinMeta.tableName && getTableName(c1.table) !== joinMeta.tableName) {
+            hashPair = { leftCol: c1, rightCol: c0 };
+          } else if (getTableName(c1.table) === joinMeta.tableName && getTableName(c0.table) !== joinMeta.tableName) {
+            hashPair = { leftCol: c0, rightCol: c1 };
+          }
+        }
+      }
+
+      if (hashPair) {
+        const rightJsKey = joinMeta.colNameToJsKey.get(hashPair.rightCol.name);
+        const index = new Map<unknown, Row[]>();
+        if (rightJsKey) {
+          for (const jRow of joinRows) {
+            const k = jRow[rightJsKey];
+            if (k === null || k === undefined) continue;
+            const normK = k instanceof Date ? k.getTime() : k;
+            let bucket = index.get(normK);
+            if (!bucket) {
+              bucket = [];
+              index.set(normK, bucket);
+            }
+            bucket.push(jRow);
+          }
+        }
+
+        for (const ctx of contexts) {
+          const leftVal = readColumnFromContext(hashPair.leftCol, ctx);
+          const normLeft = leftVal instanceof Date ? leftVal.getTime() : leftVal;
+          const matches = leftVal !== null && leftVal !== undefined ? index.get(normLeft) ?? [] : [];
+          if (matches.length > 0) {
+            for (const jRow of matches) {
+              const candidate = new Map(ctx);
+              candidate.set(joinMeta.tableName, jRow);
+              nextContexts.push(candidate);
+            }
+          } else if (join.type === 'left') {
+            const candidate = new Map(ctx);
+            candidate.set(joinMeta.tableName, null);
+            nextContexts.push(candidate);
+          }
+        }
+      } else {
+        for (const ctx of contexts) {
+          let matchedAny = false;
+          for (const jRow of joinRows) {
+            const candidate = new Map(ctx);
+            candidate.set(joinMeta.tableName, jRow);
+            if (evaluateSqlPredicate(join.on, candidate)) {
+              nextContexts.push(candidate);
+              matchedAny = true;
+            }
+          }
+          if (!matchedAny && join.type === 'left') {
+            const candidate = new Map(ctx);
+            candidate.set(joinMeta.tableName, null);
+            nextContexts.push(candidate);
+          }
+        }
+      }
+      contexts = nextContexts;
+    }
+
+    if (this.whereCond) {
+      contexts = contexts.filter((ctx) => evaluateSqlPredicate(this.whereCond, ctx));
+    }
+
+    if (this.orderClauses.length > 0) {
+      contexts = sortContexts(contexts, this.orderClauses);
+    }
+
+    let result = contexts.map((ctx) => projectRow(this.projection, baseMeta.tableName, ctx));
+
+    if (this.distinct) {
+      const seen = new Set<string>();
+      result = result.filter((r) => {
+        const key = JSON.stringify(r);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    if (this.limitCount !== null) {
+      result = result.slice(0, this.limitCount);
+    }
+
+    return result;
+  }
+
+  then<TResult1 = Row[], TResult2 = never>(
+    onfulfilled?: ((value: Row[]) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
+  ): Promise<TResult1 | TResult2> {
+    try {
+      const res = this.execute();
+      return Promise.resolve(res).then(onfulfilled, onrejected);
+    } catch (err) {
+      return Promise.reject(err).then(onfulfilled, onrejected);
+    }
+  }
+}
+
+class MockInsertBuilder {
+  private table: Table;
+  private rowsToInsert: Row[] = [];
+  private conflictMode: 'none' | 'nothing' | 'update' = 'none';
+  private conflictTarget: unknown = null;
+  private conflictSet: Record<string, unknown> = {};
+  private shouldReturn = false;
+
+  constructor(table: Table) {
+    this.table = table;
+  }
+
+  values(vals: Row | Row[]) {
+    this.rowsToInsert = Array.isArray(vals) ? vals : [vals];
+    return this;
+  }
+
+  onConflictDoNothing() {
+    this.conflictMode = 'nothing';
+    return this;
+  }
+
+  onConflictDoUpdate(opts: { target: unknown; set: Record<string, unknown> }) {
+    this.conflictMode = 'update';
+    this.conflictTarget = opts.target;
+    this.conflictSet = opts.set;
+    return this;
+  }
+
+  returning() {
+    this.shouldReturn = true;
+    return this;
+  }
+
+  private getUniqueGroups(): string[][] {
+    const meta = getMeta(this.table);
+    const groups: string[][] = [...(UNIQUE_KEY_GROUPS[meta.tableName] ?? [])];
+    for (const [jsKey, col] of Object.entries(meta.columns)) {
+      if ((col.primary || col.isUnique) && !groups.some((g) => g.length === 1 && g[0] === jsKey)) {
+        groups.push([jsKey]);
+      }
+    }
+    return groups;
+  }
+
+  private makeGroupKey(row: Row, group: string[]): string | null {
+    const parts: string[] = [];
+    for (const k of group) {
+      const v = row[k];
+      if (v === null || v === undefined) return null;
+      parts.push(v instanceof Date ? String(v.getTime()) : String(v));
+    }
+    return parts.join('\u0000');
+  }
+
+  private execute(): Row[] {
+    const meta = getMeta(this.table);
+    const storeRows = getTableRows(meta.tableName);
+    const affected: Row[] = [];
+
+    let targetJsKeys: string[] | undefined;
+    if (this.conflictTarget) {
+      const cols = Array.isArray(this.conflictTarget) ? this.conflictTarget : [this.conflictTarget];
+      targetJsKeys = cols
+        .filter(isColumnObj)
+        .map((c) => meta.colNameToJsKey.get(c.name))
+        .filter((k): k is string => Boolean(k));
+    }
+
+    const groups =
+      this.conflictMode === 'none'
+        ? []
+        : targetJsKeys && targetJsKeys.length > 0
+          ? [targetJsKeys]
+          : this.getUniqueGroups();
+
+    const groupMaps = groups.map((group) => {
+      const map = new Map<string, Row>();
+      for (const existingRow of storeRows) {
+        const key = this.makeGroupKey(existingRow, group);
+        if (key !== null) map.set(key, existingRow);
+      }
+      return { group, map };
+    });
+
+    for (const raw of this.rowsToInsert) {
+      const candidate = applyRowDefaults(this.table, raw);
+      let conflictRow: Row | undefined;
+
+      for (const { group, map } of groupMaps) {
+        const key = this.makeGroupKey(candidate, group);
+        if (key !== null) {
+          const hit = map.get(key);
+          if (hit) {
+            conflictRow = hit;
+            break;
+          }
+        }
+      }
+
+      if (conflictRow) {
+        if (this.conflictMode === 'nothing') {
+          continue;
+        }
+        if (this.conflictMode === 'update') {
+          for (const [jsKey, setVal] of Object.entries(this.conflictSet)) {
+            if (setVal === undefined) continue;
+            const col = meta.columns[jsKey];
+            if (setVal instanceof SQL) {
+              const txt = ((setVal as any).queryChunks as unknown[]).map(getChunkSqlText).join('');
+              const match = /excluded\.([a-z0-9_]+)/i.exec(txt);
+              if (match) {
+                const srcJsKey = meta.colNameToJsKey.get(match[1]);
+                if (srcJsKey && candidate[srcJsKey] !== undefined) {
+                  conflictRow[jsKey] = cloneValue(candidate[srcJsKey]);
+                }
+              }
+            } else if (col) {
+              conflictRow[jsKey] = normalizeColumnValue(col, setVal);
+            } else {
+              conflictRow[jsKey] = cloneValue(setVal);
+            }
+          }
+          affected.push(this.shouldReturn ? cloneValue(conflictRow) : conflictRow);
+          continue;
+        }
+      }
+
+      storeRows.push(candidate);
+      for (const { group, map } of groupMaps) {
+        const key = this.makeGroupKey(candidate, group);
+        if (key !== null) map.set(key, candidate);
+      }
+      if (this.shouldReturn) {
+        affected.push(cloneValue(candidate));
+      }
+    }
+
+    return this.shouldReturn ? affected : [];
+  }
+
+  then<TResult1 = Row[], TResult2 = never>(
+    onfulfilled?: ((value: Row[]) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
+  ): Promise<TResult1 | TResult2> {
+    try {
+      const res = this.execute();
+      return Promise.resolve(res).then(onfulfilled, onrejected);
+    } catch (err) {
+      return Promise.reject(err).then(onfulfilled, onrejected);
+    }
+  }
+}
+
+class MockUpdateBuilder {
+  private table: Table;
+  private patch: Record<string, unknown> = {};
+  private whereCond: unknown = null;
+  private shouldReturn = false;
+
+  constructor(table: Table) {
+    this.table = table;
+  }
+
+  set(values: Record<string, unknown>) {
+    this.patch = values;
+    return this;
+  }
+
+  where(cond: unknown) {
+    this.whereCond = cond;
+    return this;
+  }
+
+  returning() {
+    this.shouldReturn = true;
+    return this;
+  }
+
+  private execute(): Row[] {
+    const meta = getMeta(this.table);
+    const storeRows = getTableRows(meta.tableName);
+    const updated: Row[] = [];
+
+    for (const row of storeRows) {
+      const ctx = new Map<string, Row | null>([[meta.tableName, row]]);
+      if (!this.whereCond || evaluateSqlPredicate(this.whereCond, ctx)) {
+        for (const [jsKey, val] of Object.entries(this.patch)) {
+          if (val === undefined) continue;
+          const col = meta.columns[jsKey];
+          row[jsKey] = col ? normalizeColumnValue(col, val) : cloneValue(val);
+        }
+        updated.push(cloneValue(row));
+      }
+    }
+
+    return this.shouldReturn ? updated : [];
+  }
+
+  then<TResult1 = Row[], TResult2 = never>(
+    onfulfilled?: ((value: Row[]) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
+  ): Promise<TResult1 | TResult2> {
+    try {
+      const res = this.execute();
+      return Promise.resolve(res).then(onfulfilled, onrejected);
+    } catch (err) {
+      return Promise.reject(err).then(onfulfilled, onrejected);
+    }
+  }
+}
+
+class MockDeleteBuilder {
+  private table: Table;
+  private whereCond: unknown = null;
+
+  constructor(table: Table) {
+    this.table = table;
+  }
+
+  where(cond: unknown) {
+    this.whereCond = cond;
+    return this;
+  }
+
+  private execute(): Row[] {
+    const meta = getMeta(this.table);
+    const storeRows = getTableRows(meta.tableName);
+    const remaining: Row[] = [];
+    const deleted: Row[] = [];
+
+    for (const row of storeRows) {
+      const ctx = new Map<string, Row | null>([[meta.tableName, row]]);
+      if (!this.whereCond || evaluateSqlPredicate(this.whereCond, ctx)) {
+        deleted.push(row);
+      } else {
+        remaining.push(row);
+      }
+    }
+
+    getStore().set(meta.tableName, remaining);
+    return deleted;
+  }
+
+  then<TResult1 = Row[], TResult2 = never>(
+    onfulfilled?: ((value: Row[]) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
+  ): Promise<TResult1 | TResult2> {
+    try {
+      const res = this.execute();
+      return Promise.resolve(res).then(onfulfilled, onrejected);
+    } catch (err) {
+      return Promise.reject(err).then(onfulfilled, onrejected);
+    }
+  }
+}
+
+function flattenSqlText(sqlObj: unknown): string {
+  if (!sqlObj || typeof sqlObj !== 'object') return String(sqlObj ?? '');
+  if (sqlObj instanceof SQL) {
+    return ((sqlObj as any).queryChunks as unknown[])
+      .map((c) => (c instanceof SQL ? flattenSqlText(c) : getChunkSqlText(c)))
+      .join(' ');
+  }
+  return '';
+}
+
+function executeRawSql(sqlObj: unknown): { rows: Row[] } {
+  const text = flattenSqlText(sqlObj);
+
+  // 1. Freshness check on market_indices + index_prices
+  if (text.includes('FROM market_indices mi')) {
+    const idxRows = getTableRows('market_indices');
+    const ipRows = getTableRows('index_prices');
+    const rows = idxRows.map((mi) => {
+      const matching = ipRows
+        .filter((ip) => ip.indexId === mi.id)
+        .sort((a, b) => compareValues(b.priceDate, a.priceDate));
+      const latest = matching[0];
+      return {
+        symbol: mi.symbol,
+        source_provider: latest?.sourceProvider ?? null,
+        fetched_at: latest?.fetchedAt ? (latest.fetchedAt instanceof Date ? latest.fetchedAt.toISOString() : String(latest.fetchedAt)) : null,
+        price_date: latest?.priceDate ?? null,
+      };
+    });
+    return { rows };
+  }
+
+  // 2. Baseline price check count
+  if (text.includes('IDX_REFERENCE_BASELINE') && text.includes('COUNT(*)')) {
+    const mpRows = getTableRows('market_prices');
+    const latestByAsset = new Map<string, Row>();
+    for (const r of mpRows) {
+      const aid = String(r.assetId);
+      const prev = latestByAsset.get(aid);
+      if (!prev || compareValues(r.priceDate, prev.priceDate) > 0) {
+        latestByAsset.set(aid, r);
+      }
+    }
+    let cnt = 0;
+    for (const r of latestByAsset.values()) {
+      if (r.sourceProvider === 'IDX_REFERENCE_BASELINE') cnt++;
+    }
+    return { rows: [{ cnt }] };
+  }
+
+  // 3. Latest prices map across all assets
+  if (text.includes('FROM market_prices mp') && text.includes('JOIN assets a')) {
+    const assetRows = getTableRows('assets');
+    const assetById = new Map(assetRows.map((a) => [String(a.id), a]));
+    const mpRows = getTableRows('market_prices');
+    const byAsset = new Map<string, Row[]>();
+    for (const mp of mpRows) {
+      const aid = String(mp.assetId);
+      let arr = byAsset.get(aid);
+      if (!arr) {
+        arr = [];
+        byAsset.set(aid, arr);
+      }
+      arr.push(mp);
+    }
+
+    const out: Row[] = [];
+    for (const [aid, bars] of byAsset.entries()) {
+      const asset = assetById.get(aid);
+      if (!asset) continue;
+      bars.sort((a, b) => compareValues(b.priceDate, a.priceDate));
+      const r1 = bars[0];
+      const r2 = bars[1] ?? r1;
+      out.push({
+        symbol: asset.symbol,
+        close: Number(r1.close),
+        prev_close: Number(r2.close),
+        price_date: r1.priceDate,
+        source_provider: r1.sourceProvider,
+        fetched_at: r1.fetchedAt instanceof Date ? r1.fetchedAt.toISOString() : String(r1.fetchedAt),
+        volume: Number(r1.volume),
+      });
+    }
+    return { rows: out };
+  }
+
+  return { rows: [] };
+}
+
+export const mockPool = {
+  query: async (_sql: string) => ({ rows: [{ ok: 1 }] }),
+  on: () => mockPool,
+};
+
+export const mockDb = {
+  select(projection?: Record<string, unknown>) {
+    return new MockSelectBuilder(projection, false);
+  },
+  selectDistinct(projection?: Record<string, unknown>) {
+    return new MockSelectBuilder(projection, true);
+  },
+  insert(table: Table) {
+    return new MockInsertBuilder(table);
+  },
+  update(table: Table) {
+    return new MockUpdateBuilder(table);
+  },
+  delete(table: Table) {
+    return new MockDeleteBuilder(table);
+  },
+  async execute(sqlObj: unknown) {
+    return executeRawSql(sqlObj);
+  },
+};
