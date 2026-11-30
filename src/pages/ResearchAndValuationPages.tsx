@@ -9,10 +9,12 @@ import {
   PageHeader,
   MetricStrip,
   SegmentedControl,
+  EChartBox,
   TableSkeleton,
 } from '../components/ui/TerminalPrimitives.tsx';
 import { formatIDR, formatCompactIDR, formatPct, calculateDCF, calculateDDM } from '../lib/finance.ts';
 import { calculateExtendedValuationSuite } from '../lib/quantExpansion.ts';
+import { calculateTwoStageDDM, calculateAPVValuation } from '../lib/quantModels.ts';
 import {
   QualityChecklistPanel,
   MultiPerspectivePanel,
@@ -31,6 +33,10 @@ export function ValuationPage() {
   const [waccPct, setWaccPct] = useState(10.5);
   const [ddmGrowthPct, setDdmGrowthPct] = useState(5.5);
   const [ddmKePct, setDdmKePct] = useState(11);
+  const [twoStageHighGrowthPct, setTwoStageHighGrowthPct] = useState(11);
+  const [twoStageYears, setTwoStageYears] = useState(5);
+  const [apvTaxPct, setApvTaxPct] = useState(22);
+  const [apvDistressProbPct, setApvDistressProbPct] = useState(3);
 
   const [detail, setDetail] = useState<{
     asset: { symbol: string; name: string; sectorName: string; sharesOutstanding: number | null };
@@ -62,7 +68,10 @@ export function ValuationPage() {
   const close = detail?.prices?.[detail.prices.length - 1]?.close ?? stockMeta?.close ?? 0;
   const latestRatio = detail?.ratios?.[detail.ratios.length - 1];
   const latestBs = detail?.statements
-    ?.filter((s) => s.statementType === 'BALANCE_SHEET')
+    ?.filter((s) => {
+      const t = s.statementType.toUpperCase();
+      return t === 'BALANCE' || t === 'BALANCE_SHEET';
+    })
     .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
   const cash = latestBs?.items.find((i) => i.lineCode === 'CASH')?.amount ?? 0;
   const debt = latestBs?.items.find((i) => i.lineCode === 'TOTAL_DEBT')?.amount ?? 0;
@@ -125,10 +134,16 @@ export function ValuationPage() {
 
   const extendedSuite = useMemo(() => {
     const latestIs = detail?.statements
-      ?.filter((s) => s.statementType === 'INCOME_STATEMENT')
+      ?.filter((s) => {
+        const t = s.statementType.toUpperCase();
+        return t === 'INCOME' || t === 'INCOME_STATEMENT';
+      })
       .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
     const latestCf = detail?.statements
-      ?.filter((s) => s.statementType === 'CASH_FLOW')
+      ?.filter((s) => {
+        const t = s.statementType.toUpperCase();
+        return t === 'CASHFLOW' || t === 'CASH_FLOW';
+      })
       .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
 
     const findLine = (stmt: typeof latestIs, codes: string[]) => {
@@ -141,7 +156,7 @@ export function ValuationPage() {
     };
 
     const netIncome = findLine(latestIs, ['NET_INCOME', 'PROFIT_FOR_YEAR']);
-    const operatingCashFlow = findLine(latestCf, ['OCF', 'OPERATING_CASH_FLOW']);
+    const operatingCashFlow = findLine(latestCf, ['CFO', 'OCF', 'OPERATING_CASH_FLOW']);
     const capex = findLine(latestCf, ['CAPEX', 'CAPITAL_EXPENDITURE']);
     const totalEquity = findLine(latestBs, ['TOTAL_EQUITY', 'EQUITY']);
 
@@ -165,6 +180,78 @@ export function ValuationPage() {
       terminalGrowthPct,
     });
   }, [detail, latestBs, stockMeta, symbol, close, shares, netDebt, latestFcf, latestRatio, waccPct, ddmKePct, terminalGrowthPct]);
+
+  const twoStageDdm = useMemo(
+    () =>
+      calculateTwoStageDDM({
+        dps0: latestDps,
+        highGrowthRatePct: twoStageHighGrowthPct,
+        highGrowthYears: twoStageYears,
+        stableGrowthRatePct: ddmGrowthPct,
+        costOfEquityPct: ddmKePct,
+        currentPrice: close,
+      }),
+    [latestDps, twoStageHighGrowthPct, twoStageYears, ddmGrowthPct, ddmKePct, close]
+  );
+
+  const apvVal = useMemo(
+    () =>
+      calculateAPVValuation({
+        freeCashFlow: latestFcf,
+        sharesOutstanding: shares,
+        totalDebt: debt,
+        cash,
+        unleveredKePct: ddmKePct,
+        growth5yPct: growth5yPct,
+        terminalGrowthPct,
+        taxRatePct: apvTaxPct,
+        distressProbPct: apvDistressProbPct,
+        distressCostPctOfEv: 20,
+        currentPrice: close,
+      }),
+    [latestFcf, shares, debt, cash, ddmKePct, growth5yPct, terminalGrowthPct, apvTaxPct, apvDistressProbPct, close]
+  );
+
+  const footballFieldOption = useMemo(() => {
+    const items: Array<{ name: string; val: number; color: string }> = [];
+    if (close > 0) items.push({ name: 'Harga Pasar', val: close, color: '#E5A93B' });
+    if (bearDcf.intrinsicValuePerShare) items.push({ name: 'DCF Bear', val: bearDcf.intrinsicValuePerShare, color: '#F05A66' });
+    if (baseDcf.intrinsicValuePerShare) items.push({ name: 'DCF Base', val: baseDcf.intrinsicValuePerShare, color: '#6C7CFF' });
+    if (bullDcf.intrinsicValuePerShare) items.push({ name: 'DCF Bull', val: bullDcf.intrinsicValuePerShare, color: '#1FD195' });
+    if (ddm.fairValue) items.push({ name: 'Gordon DDM', val: ddm.fairValue, color: '#22D3EE' });
+    if (twoStageDdm.fairValuePerShare) items.push({ name: '2-Stage DDM', val: twoStageDdm.fairValuePerShare, color: '#0EA5E9' });
+    if (extendedSuite.ownerEarnings.fairValueYieldAdjusted) {
+      items.push({ name: 'Owner Earnings', val: extendedSuite.ownerEarnings.fairValueYieldAdjusted, color: '#8B5CF6' });
+    }
+    if (extendedSuite.residualIncome.fairValuePerShare) {
+      items.push({ name: 'Residual Income', val: extendedSuite.residualIncome.fairValuePerShare, color: '#A855F7' });
+    }
+    if (apvVal.fairValuePerShare) items.push({ name: 'APV Model', val: apvVal.fairValuePerShare, color: '#14B8A6' });
+    if (extendedSuite.grahamFloor.grahamNumber) items.push({ name: 'Graham Number', val: extendedSuite.grahamFloor.grahamNumber, color: '#94A3B8' });
+
+    return {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params: Array<{ name: string; value: number }>) => {
+          const p = params[0];
+          if (!p) return '';
+          const diffPct = close > 0 ? ((p.value - close) / close) * 100 : 0;
+          return `<b>${p.name}</b><br/>Estimasi: ${formatIDR(p.value)}<br/>Selisih vs Pasar: ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%`;
+        },
+      },
+      grid: { left: 118, right: 24, top: 14, bottom: 26 },
+      xAxis: { type: 'value' },
+      yAxis: { type: 'category', data: items.map((i) => i.name) },
+      series: [
+        {
+          type: 'bar',
+          data: items.map((i) => ({ value: Math.round(i.val), itemStyle: { color: i.color } })),
+          barWidth: '58%',
+        },
+      ],
+    };
+  }, [close, bearDcf, baseDcf, bullDcf, ddm, twoStageDdm, extendedSuite, apvVal]);
 
   return (
     <div className="space-y-4">
@@ -389,13 +476,24 @@ export function ValuationPage() {
                                     currentPrice: close,
                                   });
                                   const val = cell.intrinsicValuePerShare;
+                                  const upside = val !== null && close > 0 ? (val - close) / close : 0;
                                   const isUndervalued = val !== null && val > close;
+                                  const tintClass =
+                                    val === null
+                                      ? ''
+                                      : upside >= 0.25
+                                        ? 'bg-[#0D946C]/15 dark:bg-[#1FD195]/15'
+                                        : isUndervalued
+                                          ? 'bg-[#0D946C]/7 dark:bg-[#1FD195]/8'
+                                          : upside <= -0.25
+                                            ? 'bg-[#D63C49]/15 dark:bg-[#F05A66]/15'
+                                            : 'bg-[#D63C49]/7 dark:bg-[#F05A66]/8';
                                   return (
                                     <td
                                       key={tg}
-                                      className={`px-3 py-2 text-right font-mono tabular-nums ${
+                                      className={`px-3 py-2 text-right font-mono tabular-nums ${tintClass} ${
                                         isUndervalued
-                                          ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                          ? 'text-[#0D946C] dark:text-[#1FD195] font-semibold'
                                           : 'text-[#D63C49] dark:text-[#F05A66]'
                                       }`}
                                     >
@@ -527,6 +625,125 @@ export function ValuationPage() {
               </div>
             </div>
           </Panel>
+
+          {/* Two-Stage DDM, APV & Multi-Model Valuation Range Chart */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Panel>
+              <SectionHeader
+                title="Two-Stage DDM & Adjusted Present Value (APV)"
+                meta={['Model Multi-Tahap & Struktur Pajak']}
+              />
+              <div className="p-4 space-y-4 text-xs">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="ts-ddm-gh" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">
+                      2-Stage DDM High Growth (%)
+                    </label>
+                    <input
+                      id="ts-ddm-gh"
+                      type="number"
+                      step="0.5"
+                      value={twoStageHighGrowthPct}
+                      onChange={(e) => setTwoStageHighGrowthPct(Number(e.target.value))}
+                      className="wt-input w-full font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ts-ddm-yr" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">
+                      Durasi Fase Ekspansi (Thn)
+                    </label>
+                    <input
+                      id="ts-ddm-yr"
+                      type="number"
+                      min="1"
+                      max="12"
+                      value={twoStageYears}
+                      onChange={(e) => setTwoStageYears(Number(e.target.value))}
+                      className="wt-input w-full font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="apv-tax" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">
+                      Tarif Pajak Korporasi (%)
+                    </label>
+                    <input
+                      id="apv-tax"
+                      type="number"
+                      min="0"
+                      max="40"
+                      value={apvTaxPct}
+                      onChange={(e) => setApvTaxPct(Number(e.target.value))}
+                      className="wt-input w-full font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="apv-dist" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">
+                      Prob. Financial Distress (%)
+                    </label>
+                    <input
+                      id="apv-dist"
+                      type="number"
+                      min="0"
+                      max="50"
+                      value={apvDistressProbPct}
+                      onChange={(e) => setApvDistressProbPct(Number(e.target.value))}
+                      className="wt-input w-full font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/50 space-y-1">
+                    <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Two-Stage DDM</div>
+                    {twoStageDdm.status === 'VALID' ? (
+                      <>
+                        <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                          {formatIDR(twoStageDdm.fairValuePerShare)}
+                        </div>
+                        <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
+                          PV Tahap 1: {formatIDR(twoStageDdm.pvStage1)} · PV Terminal: {formatIDR(twoStageDdm.pvTerminal)}
+                        </div>
+                        <div className={`text-[11px] font-mono font-semibold ${(twoStageDdm.upsidePct ?? 0) >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'}`}>
+                          Upside: {formatPct(twoStageDdm.upsidePct)}
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-[10px] text-[#475569] dark:text-[#8C95AA]">{twoStageDdm.reason}</p>
+                    )}
+                  </div>
+
+                  <div className="p-3 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/50 space-y-1">
+                    <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Adjusted Present Value (APV)</div>
+                    {apvVal.status === 'VALID' ? (
+                      <>
+                        <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                          {formatIDR(apvVal.fairValuePerShare)}
+                        </div>
+                        <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
+                          Tax Shield: {formatCompactIDR(apvVal.pvTaxShield)} · Distress: -{formatCompactIDR(apvVal.expectedDistressCost)}
+                        </div>
+                        <div className={`text-[11px] font-mono font-semibold ${(apvVal.upsidePct ?? 0) >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'}`}>
+                          Upside: {formatPct(apvVal.upsidePct)}
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-[10px] text-[#475569] dark:text-[#8C95AA]">{apvVal.reason}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Panel>
+
+            <Panel>
+              <SectionHeader
+                title={`Peta Perbandingan Multi-Model Valuasi (${symbol})`}
+                meta={['Football-Field Harga Wajar vs Harga Pasar']}
+              />
+              <div className="p-3">
+                <EChartBox option={footballFieldOption} height={275} testId="valuation-football-field-chart" />
+              </div>
+            </Panel>
+          </div>
 
           {/* Peer Comparison */}
           <Panel>

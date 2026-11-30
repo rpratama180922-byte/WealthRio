@@ -38,6 +38,7 @@ import { buildAlignedPortfolioAnalysis } from '../lib/analytics.ts';
 // 1. /portfolio — Multi-Portfolio & Broker Accounts Overview
 export function PortfolioListPage() {
   const {
+    workspaceUser,
     portfolios,
     activePortfolio,
     activePortfolioId,
@@ -66,7 +67,10 @@ export function PortfolioListPage() {
   );
 
   useEffect(() => {
-    if (topActiveSymbols.length === 0) return;
+    if (topActiveSymbols.length === 0) {
+      setHoldingPriceMap({});
+      return;
+    }
     let active = true;
     Promise.all(
       topActiveSymbols.map((sym) =>
@@ -177,8 +181,9 @@ export function PortfolioListPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Atur Multi-Portfolio & Rekening RDN dengan Rapi"
-        subtitle="Pisahkan strategi investasi Anda—mulai dari dividend investing sampai swing trading—biar profit dan fee broker makin terukur."
+        title={`Portofolio & Rekening RDN — ${workspaceUser.name}`}
+        subtitle="Setiap user memiliki ruang portofolio, RDN, dan riwayat transaksi terpisah agar analisis aset makin akurat."
+        meta={[`Pemilik: ${workspaceUser.name}`, `ID: ${workspaceUser.id}`]}
         actions={
           <button
             type="button"
@@ -538,7 +543,7 @@ export function PortfolioListPage() {
 // 2. /portfolio/:id — Single Portfolio Detail & Rebalancing Planner (IDX 100-share lots)
 export function PortfolioDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { portfolios, activePortfolio, stocks, settings, savePortfolioTargets, notify } = useTerminal();
+  const { workspaceUser, portfolios, activePortfolio, stocks, settings, savePortfolioTargets, notify } = useTerminal();
   const port = portfolios.find((p) => p.id === id) ?? activePortfolio;
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [thresholdPct, setThresholdPct] = useState(3.0);
@@ -605,6 +610,7 @@ export function PortfolioDetailPage() {
       <PageHeader
         title={port.name}
         subtitle={`Strategi ${port.strategyType.replaceAll('_', ' ')} · Hitung Modal ${port.costBasisMethod === 'FIFO' ? 'FIFO' : 'Average Cost'} · Acuan IHSG`}
+        meta={[`Pemilik: ${workspaceUser.name}`, port.isDefault ? 'Portofolio Utama User' : 'Portofolio Tambahan']}
         actions={
           <button
             type="button"

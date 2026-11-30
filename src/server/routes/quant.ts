@@ -40,6 +40,14 @@ import {
   type DailyBriefPayload,
   type MacroNewsHeadline,
 } from '../../lib/dailyBrief.ts';
+import {
+  buildMarketIntelligenceSummaryPrompt,
+  parseMarketIntelligenceMarkdown,
+  type MarketIntelligenceSummaryContext,
+  type MarketIntelligenceSummaryPayload,
+  type PortfolioHoldingInput,
+  type StrategyFocusMode,
+} from '../../lib/marketIntelligenceSummary.ts';
 
 export const quantRouter = Router();
 
@@ -1284,4 +1292,345 @@ ${parsed.data.portfolioContext ? JSON.stringify(parsed.data.portfolioContext, nu
     res.status(mapped.status).json({ error: mapped.code, message: mapped.message });
   }
 });
+
+// ============================================================
+// Market Intelligence Summary (IDX News + Sentiment + Portfolio Impact + Search Grounding)
+// ============================================================
+
+const MARKET_INTEL_CACHE_TTL_MS = 15 * 60 * 1000;
+const cachedMarketIntelSummaries = new Map<
+  string,
+  { expiresAt: number; payload: MarketIntelligenceSummaryPayload }
+>();
+const inFlightMarketIntelSummaries = new Map<
+  string,
+  Promise<MarketIntelligenceSummaryPayload>
+>();
+
+export function clearMarketIntelSummaryCacheForTest() {
+  cachedMarketIntelSummaries.clear();
+  inFlightMarketIntelSummaries.clear();
+}
+
+async function fetchLiveIdxAndTickerNews(symbols: string[]): Promise<MacroNewsHeadline[]> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4_500);
+    const cleanSyms = symbols
+      .map((s) => s.replace(/[^A-Z0-9]/gi, '').toUpperCase())
+      .filter((s) => s.length >= 3 && s.length <= 6)
+      .slice(0, 4);
+    const symClause = cleanSyms.length > 0 ? `+OR+${cleanSyms.join('+OR+')}` : '';
+    const rssUrl = `https://news.google.com/rss/search?q=IHSG+OR+IDX+OR+%22Bursa+Efek+Indonesia%22${symClause}&hl=id&gl=ID&ceid=ID:id`;
+    const resp = await fetch(rssUrl, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'WealthTerminal/1.0' },
+    });
+    clearTimeout(timer);
+    if (!resp.ok) return [];
+    const xml = await resp.text();
+    return parseRssNewsItems(xml, 6);
+  } catch {
+    return [];
+  }
+}
+
+export async function generateMarketIntelligenceSummaryWithDeps(
+  ctx: MarketIntelligenceSummaryContext,
+  options: {
+    apiKey: string;
+    generateContentFn?: (params: {
+      model: string;
+      contents: string;
+      config: {
+        systemInstruction: string;
+        tools?: Array<{ googleSearch: Record<string, never> }>;
+        thinkingConfig?: { thinkingLevel: ThinkingLevel };
+      };
+    }) => Promise<GeminiContentResponseLike>;
+  }
+): Promise<MarketIntelligenceSummaryPayload> {
+  const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const liveIdxNews =
+    ctx.liveIdxNews && ctx.liveIdxNews.length > 0
+      ? ctx.liveIdxNews
+      : await fetchLiveIdxAndTickerNews(ctx.holdings.map((h) => h.symbol));
+
+  const { systemInstruction, prompt } = buildMarketIntelligenceSummaryPrompt(
+    { ...ctx, liveIdxNews },
+    todayWib
+  );
+
+  const runGemini = async (
+    modelName: string,
+    withSearchTool: boolean,
+    timeoutMs: number
+  ): Promise<GeminiContentResponseLike> => {
+    const config: {
+      systemInstruction: string;
+      tools?: Array<{ googleSearch: Record<string, never> }>;
+      thinkingConfig?: { thinkingLevel: ThinkingLevel };
+    } = {
+      systemInstruction,
+      thinkingConfig: {
+        thinkingLevel:
+          modelName === 'gemini-4-hydrogen' ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL,
+      },
+    };
+    if (withSearchTool) {
+      config.tools = [{ googleSearch: {} }];
+    }
+
+    if (options.generateContentFn) {
+      return options.generateContentFn({
+        model: modelName,
+        contents: prompt,
+        config,
+      });
+    }
+
+    const ai = new GoogleGenAI({
+      apiKey: options.apiKey,
+      httpOptions: {
+        timeout: timeoutMs,
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+    return ai.models.generateContent({
+      model: modelName,
+      contents: prompt,
+      config,
+    });
+  };
+
+  const waitIfLive = async (ms: number) => {
+    if (!options.generateContentFn) {
+      await sleepWithJitter(ms);
+    }
+  };
+
+  let usedModel = 'gemini-4-hydrogen';
+  let usedSearchTool = true;
+  let response: GeminiContentResponseLike;
+
+  try {
+    response = await runGemini('gemini-4-hydrogen', true, 26_000);
+  } catch (err1: unknown) {
+    if (!isTransientOrToolError(err1)) throw err1;
+    await waitIfLive(350);
+    try {
+      response = await runGemini('gemini-4-hydrogen', true, 30_000);
+    } catch (err2: unknown) {
+      if (!isTransientOrToolError(err2)) throw err2;
+      await waitIfLive(500);
+      usedSearchTool = false;
+      try {
+        response = await runGemini('gemini-4-hydrogen', false, 24_000);
+      } catch (err3: unknown) {
+        if (!isTransientOrToolError(err3)) throw err3;
+        await waitIfLive(850);
+        usedModel = 'gemini-3.1-flash-lite';
+        response = await runGemini('gemini-3.1-flash-lite', false, 32_000);
+      }
+    }
+  }
+
+  const rawText = response.text?.trim() ?? '';
+  if (!rawText) {
+    throw new Error('Model Gemini tidak mengembalikan ringkasan Market Intelligence.');
+  }
+
+  const parsed = parseMarketIntelligenceMarkdown(rawText, ctx.holdings);
+  const groundingMeta = response.candidates?.[0]?.groundingMetadata;
+  const { sources, searchQueries } = extractGroundingSources(groundingMeta, liveIdxNews);
+  const rawChunksCount =
+    groundingMeta &&
+    typeof groundingMeta === 'object' &&
+    Array.isArray((groundingMeta as { groundingChunks?: unknown[] }).groundingChunks)
+      ? (groundingMeta as { groundingChunks: unknown[] }).groundingChunks.length
+      : 0;
+
+  return {
+    ...parsed,
+    generatedAt: new Date().toISOString(),
+    model: usedModel,
+    marketDate: ctx.latestDate,
+    portfolioId: ctx.portfolioId,
+    portfolioName: ctx.portfolioName,
+    holdingsCount: ctx.holdings.length,
+    ihsgClose: ctx.ihsg?.close ?? null,
+    ihsgChangePct: ctx.ihsg?.changePct ?? null,
+    usdIdrRate: ctx.usdIdr?.rate ?? null,
+    sources,
+    searchQueries,
+    groundingActive: usedSearchTool && (rawChunksCount > 0 || searchQueries.length > 0),
+    cached: false,
+  };
+}
+
+const holdingInputSchema = z.object({
+  symbol: z.string().min(1).max(16),
+  name: z.string().max(120).optional().default(''),
+  sectorName: z.string().max(80).optional().default('BEI'),
+  weightPct: z.number().min(0).max(100),
+  dailyChangePct: z.number().optional().default(0),
+  unrealizedPnlPct: z.number().optional().default(0),
+  marketValue: z.number().min(0).optional().default(0),
+});
+
+const marketIntelSummaryRequestSchema = z.object({
+  forceRefresh: z.boolean().optional().default(false),
+  focusMode: z.enum(['ALL', 'OPPORTUNITY', 'RISK']).optional().default('ALL'),
+  portfolioId: z.string().max(120).optional().default('default'),
+  portfolioName: z.string().max(120).optional().default('Portofolio Aktif'),
+  totalValueIdr: z.number().min(0).optional().default(0),
+  cashPct: z.number().min(0).max(100).optional().default(0),
+  holdings: z.array(holdingInputSchema).max(15).optional().default([]),
+});
+
+quantRouter.get('/ai/market-intelligence-summary', optionalAuth, async (req: AuthRequest, res) => {
+  try {
+    const ctx = await loadDailyBriefMarketContext(true);
+    const configured = Boolean(getConfiguredGeminiApiKey());
+    const portfolioId =
+      typeof req.query.portfolioId === 'string' && req.query.portfolioId.trim()
+        ? req.query.portfolioId.trim()
+        : 'default';
+    const focusMode: StrategyFocusMode =
+      req.query.focusMode === 'OPPORTUNITY' || req.query.focusMode === 'RISK'
+        ? req.query.focusMode
+        : 'ALL';
+
+    const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    let matchedCached: MarketIntelligenceSummaryPayload | null = null;
+    for (const [key, entry] of cachedMarketIntelSummaries.entries()) {
+      if (
+        entry.expiresAt > Date.now() &&
+        key.startsWith(`${todayWib}:${ctx.latestDate ?? ''}:${portfolioId}:${focusMode}:`)
+      ) {
+        matchedCached = { ...entry.payload, cached: true };
+        break;
+      }
+    }
+
+    res.json({
+      configured,
+      summary: matchedCached,
+      marketSnapshot: {
+        latestDate: ctx.latestDate,
+        ihsg: ctx.ihsg,
+        lq45: ctx.lq45,
+        usdIdr: ctx.usdIdr,
+      },
+    });
+  } catch (error) {
+    console.error('Error in GET /api/ai/market-intelligence-summary:', error);
+    res.status(500).json({
+      error: 'INTERNAL_ERROR',
+      message: 'Gagal memeriksa status Market Intelligence Summary.',
+    });
+  }
+});
+
+quantRouter.post('/ai/market-intelligence-summary', optionalAuth, async (req: AuthRequest, res) => {
+  const apiKey = getConfiguredGeminiApiKey();
+  if (!apiKey) {
+    return res.status(503).json({
+      error: 'AI_NOT_CONFIGURED',
+      message:
+        'Kunci API Gemini belum dikonfigurasi. Aktifkan GEMINI_API_KEY di panel Settings > Secrets untuk mengaktifkan Market Intelligence Summary dengan Search Grounding.',
+    });
+  }
+
+  const parsedBody = marketIntelSummaryRequestSchema.safeParse(req.body ?? {});
+  if (!parsedBody.success) {
+    return res.status(400).json({
+      error: 'VALIDATION_ERROR',
+      message: 'Parameter permintaan Market Intelligence Summary tidak valid.',
+    });
+  }
+
+  const {
+    forceRefresh,
+    focusMode,
+    portfolioId,
+    portfolioName,
+    totalValueIdr,
+    cashPct,
+    holdings,
+  } = parsedBody.data;
+
+  const cleanHoldings: PortfolioHoldingInput[] = holdings.map((h) => ({
+    symbol: h.symbol.toUpperCase().trim(),
+    name: h.name || h.symbol.toUpperCase().trim(),
+    sectorName: h.sectorName || 'BEI',
+    weightPct: Number(h.weightPct.toFixed(2)),
+    dailyChangePct: Number((h.dailyChangePct ?? 0).toFixed(2)),
+    unrealizedPnlPct: Number((h.unrealizedPnlPct ?? 0).toFixed(2)),
+    marketValue: Math.round(h.marketValue ?? 0),
+  }));
+
+  try {
+    const [marketCtx, liveIdxNews] = await Promise.all([
+      loadDailyBriefMarketContext(true),
+      fetchLiveIdxAndTickerNews(cleanHoldings.map((h) => h.symbol)),
+    ]);
+
+    const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const holdingsSig =
+      cleanHoldings
+        .slice(0, 8)
+        .map((h) => `${h.symbol}:${Math.round(h.weightPct)}`)
+        .join(',') || 'CASH';
+    const cacheKey = `${todayWib}:${marketCtx.latestDate ?? ''}:${portfolioId}:${focusMode}:${holdingsSig}`;
+
+    const cachedEntry = cachedMarketIntelSummaries.get(cacheKey);
+    if (!forceRefresh && cachedEntry && cachedEntry.expiresAt > Date.now()) {
+      return res.json({ ...cachedEntry.payload, cached: true });
+    }
+
+    let pending = !forceRefresh ? inFlightMarketIntelSummaries.get(cacheKey) : undefined;
+    if (!pending) {
+      pending = generateMarketIntelligenceSummaryWithDeps(
+        {
+          latestDate: marketCtx.latestDate,
+          ihsg: marketCtx.ihsg,
+          lq45: marketCtx.lq45,
+          usdIdr: marketCtx.usdIdr,
+          portfolioId,
+          portfolioName,
+          totalValueIdr,
+          cashPct,
+          holdings: cleanHoldings,
+          liveIdxNews,
+          focusMode,
+        },
+        { apiKey }
+      ).finally(() => {
+        if (inFlightMarketIntelSummaries.get(cacheKey) === pending) {
+          inFlightMarketIntelSummaries.delete(cacheKey);
+        }
+      });
+      inFlightMarketIntelSummaries.set(cacheKey, pending);
+    }
+
+    const payload = await pending;
+    cachedMarketIntelSummaries.set(cacheKey, {
+      expiresAt: Date.now() + MARKET_INTEL_CACHE_TTL_MS,
+      payload,
+    });
+
+    res.json(payload);
+  } catch (error: unknown) {
+    console.error('Gemini Market Intelligence Summary API error:', error);
+    const mapped = formatGeminiErrorForUser(error);
+    res.status(mapped.status).json({
+      error: mapped.code,
+      message: mapped.message,
+    });
+  }
+});
+
 

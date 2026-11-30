@@ -1,9 +1,10 @@
+import 'dotenv/config';
 import express from 'express';
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
-import * as dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
+import { resolveDatabaseBackend } from './src/db/index.ts';
 import { rateLimit } from './src/middleware/auth.ts';
 import { healthRouter } from './src/server/routes/health.ts';
 import { marketRouter } from './src/server/routes/market.ts';
@@ -12,9 +13,8 @@ import { quantRouter, warmDailyBriefCache } from './src/server/routes/quant.ts';
 import { ensureLivePricesFresh } from './src/services/marketData/syncService.ts';
 import { registerNotificationSocketServer } from './src/server/services/portfolioAlertEngine.ts';
 
-dotenv.config();
-
 async function startServer() {
+  await resolveDatabaseBackend();
   const app = express();
   const httpServer = http.createServer(app);
   const PORT = Number(process.env.PORT || 3000);

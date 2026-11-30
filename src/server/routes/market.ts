@@ -27,6 +27,7 @@ import {
 import {
   ensureMarketMasterSeeded,
   ensureLivePricesFresh,
+  ensureAssetFinancialsLive,
   getLatestPricesMap,
   DataSynchronizationService,
 } from '../../services/marketData/syncService.ts';
@@ -180,14 +181,20 @@ marketRouter.get('/stocks', async (_req, res) => {
     const secMap = new Map(sectorRows.map((s) => [s.id, s]));
     const indMap = new Map(industryRows.map((i) => [i.id, i]));
 
-    // Latest FY period
+    // Latest FY period per asset (handles stocks with differing latest published annual year)
     const periods = await db.select().from(financialPeriods).orderBy(desc(financialPeriods.fiscalYear));
-    const latestPeriod = periods[0];
+    const periodYearMap = new Map(periods.map((p) => [p.id, p.fiscalYear]));
 
-    const ratiosRows = latestPeriod
-      ? await db.select().from(financialRatios).where(eq(financialRatios.periodId, latestPeriod.id))
-      : [];
-    const ratioMap = new Map(ratiosRows.map((r) => [r.assetId, r]));
+    const allRatiosRows = await db.select().from(financialRatios);
+    const ratioMap = new Map<string, (typeof allRatiosRows)[number]>();
+    for (const r of allRatiosRows) {
+      const yr = periodYearMap.get(r.periodId) ?? 0;
+      const cur = ratioMap.get(r.assetId);
+      const curYr = cur ? (periodYearMap.get(cur.periodId) ?? 0) : -1;
+      if (!cur || yr >= curYr) {
+        ratioMap.set(r.assetId, r);
+      }
+    }
 
     const statsRows = await db.select().from(marketStatistics).orderBy(asc(marketStatistics.statDate));
     const statMap = new Map(statsRows.map((s) => [s.assetId, s]));
@@ -439,6 +446,7 @@ marketRouter.get('/stocks/:symbol', async (req, res) => {
     if (!asset) {
       return res.status(404).json({ error: 'NOT_FOUND', message: `Emiten ${symbol} tidak ditemukan di katalog BEI.` });
     }
+    await ensureAssetFinancialsLive(asset.symbol);
 
     const [sector] = asset.sectorId
       ? await db.select().from(sectors).where(eq(sectors.id, asset.sectorId)).limit(1)
@@ -604,6 +612,25 @@ marketRouter.get('/stocks/:symbol', async (req, res) => {
   } catch (error) {
     console.error('Error in GET /api/market/stocks/:symbol:', error);
     res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Gagal memuat detail emiten.' });
+  }
+});
+
+marketRouter.post('/stocks/:symbol/financials/sync', async (req, res) => {
+  try {
+    const symbol = req.params.symbol.toUpperCase().replace(/\.JK$/i, '');
+    const svc = new DataSynchronizationService();
+    const result = await svc.syncStockFinancials(symbol, { force: true });
+    if (!result.ok) {
+      return res.status(502).json({
+        error: 'FINANCIAL_SYNC_FAILED',
+        message: result.error || `Gagal mengambil laporan keuangan web untuk ${symbol}.`,
+        ...result,
+      });
+    }
+    res.json(result);
+  } catch (error) {
+    console.error('Error in POST /api/market/stocks/:symbol/financials/sync:', error);
+    res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Gagal menyinkronkan laporan keuangan tahunan.' });
   }
 });
 
@@ -908,7 +935,7 @@ marketRouter.get('/economic-calendar', async (_req, res) => {
 interface GlobalMacroQuote {
   symbol: string;
   label: string;
-  category: 'GLOBAL_INDEX' | 'FX' | 'COMMODITY';
+  category: 'GLOBAL_INDEX' | 'FX' | 'COMMODITY' | 'CRYPTO';
   unit: string;
   price: number | null;
   prevClose: number | null;
@@ -937,6 +964,8 @@ const GLOBAL_MACRO_SYMBOLS: Array<{
   { symbol: 'GC=F', label: 'Emas Berjangka (Gold)', category: 'COMMODITY', unit: 'USD/oz' },
   { symbol: 'CL=F', label: 'Minyak WTI Crude', category: 'COMMODITY', unit: 'USD/bbl' },
   { symbol: 'BZ=F', label: 'Minyak Brent Crude', category: 'COMMODITY', unit: 'USD/bbl' },
+  { symbol: 'HG=F', label: 'Tembaga Berjangka (Copper)', category: 'COMMODITY', unit: 'USD/lb' },
+  { symbol: 'BTC-USD', label: 'Bitcoin (BTC / USD)', category: 'CRYPTO', unit: 'USD' },
 ];
 
 let globalMacroCache: {
@@ -1076,6 +1105,102 @@ marketRouter.get('/global-macro', async (req, res) => {
   } catch (error) {
     console.error('Error in GET /api/market/global-macro:', error);
     res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Gagal memuat data pasar global & valas.' });
+  }
+});
+
+let globalCorrCache: {
+  expiresAt: number;
+  payload: {
+    benchmark: string;
+    correlations: Array<{ symbol: string; label: string; corrVsIhsg: number | null; observations: number; status: 'OK' | 'UNAVAILABLE' }>;
+    fetchedAt: string;
+  };
+} | null = null;
+
+marketRouter.get('/global-correlations', async (_req, res) => {
+  try {
+    if (globalCorrCache && globalCorrCache.expiresAt > Date.now()) {
+      return res.json(globalCorrCache.payload);
+    }
+    const [ihsgIdx] = await db.select().from(marketIndices).where(eq(marketIndices.symbol, '^JKSE')).limit(1);
+    const ihsgRetByDate = new Map<string, number>();
+    if (ihsgIdx) {
+      const bars = await db
+        .select({ priceDate: indexPrices.priceDate, close: indexPrices.close })
+        .from(indexPrices)
+        .where(eq(indexPrices.indexId, ihsgIdx.id))
+        .orderBy(asc(indexPrices.priceDate));
+      for (let i = 1; i < bars.length; i++) {
+        const c0 = Number(bars[i - 1].close);
+        const c1 = Number(bars[i].close);
+        if (c0 > 0 && c1 > 0) ihsgRetByDate.set(bars[i].priceDate, c1 / c0 - 1);
+      }
+    }
+
+    const targets = [
+      { symbol: '^GSPC', label: 'S&P 500 (AS)' },
+      { symbol: '^HSI', label: 'Hang Seng (HK)' },
+      { symbol: 'USDIDR=X', label: 'USD / IDR' },
+      { symbol: 'GC=F', label: 'Emas (Gold)' },
+      { symbol: 'BZ=F', label: 'Minyak Brent' },
+      { symbol: 'HG=F', label: 'Tembaga (Copper)' },
+      { symbol: 'BTC-USD', label: 'Bitcoin (BTC)' },
+    ];
+
+    const correlations = await Promise.all(
+      targets.map(async (t) => {
+        try {
+          const r = await yahooChartFetch(`/v8/finance/chart/${encodeURIComponent(t.symbol)}?range=6mo&interval=1d`, 4500);
+          if (!r.ok) return { ...t, corrVsIhsg: null, observations: 0, status: 'UNAVAILABLE' as const };
+          const json = (await r.json()) as {
+            chart?: {
+              result?: Array<{
+                timestamp?: number[];
+                indicators?: { quote?: Array<{ close?: Array<number | null> }> };
+              }>;
+            };
+          };
+          const row = json.chart?.result?.[0];
+          const ts = row?.timestamp ?? [];
+          const cls = row?.indicators?.quote?.[0]?.close ?? [];
+          const pairs: Array<[number, number]> = [];
+          for (let i = 1; i < ts.length; i++) {
+            const c0 = cls[i - 1];
+            const c1 = cls[i];
+            if (typeof c0 !== 'number' || typeof c1 !== 'number' || c0 <= 0 || c1 <= 0) continue;
+            const dStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
+            const ihsgR = ihsgRetByDate.get(dStr);
+            if (ihsgR !== undefined) pairs.push([c1 / c0 - 1, ihsgR]);
+          }
+          if (pairs.length < 12) return { ...t, corrVsIhsg: null, observations: pairs.length, status: 'UNAVAILABLE' as const };
+          const mx = pairs.reduce((s, p) => s + p[0], 0) / pairs.length;
+          const my = pairs.reduce((s, p) => s + p[1], 0) / pairs.length;
+          let num = 0;
+          let dx2 = 0;
+          let dy2 = 0;
+          for (const [x, y] of pairs) {
+            num += (x - mx) * (y - my);
+            dx2 += (x - mx) ** 2;
+            dy2 += (y - my) ** 2;
+          }
+          const corr = dx2 > 1e-12 && dy2 > 1e-12 ? num / Math.sqrt(dx2 * dy2) : 0;
+          return { ...t, corrVsIhsg: Number(corr.toFixed(3)), observations: pairs.length, status: 'OK' as const };
+        } catch {
+          return { ...t, corrVsIhsg: null, observations: 0, status: 'UNAVAILABLE' as const };
+        }
+      })
+    );
+
+    const payload = {
+      benchmark: '^JKSE',
+      correlations,
+      fetchedAt: new Date().toISOString(),
+    };
+    globalCorrCache = { expiresAt: Date.now() + 10 * 60 * 1000, payload };
+    res.json(payload);
+  } catch (error) {
+    console.error('Error in GET /api/market/global-correlations:', error);
+    res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Gagal menghitung korelasi lintas pasar terhadap IHSG.' });
   }
 });
 

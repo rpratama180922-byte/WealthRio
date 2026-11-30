@@ -21,6 +21,13 @@ const SectorsPage = lazy(() => import('./pages/DividendsAndSectorsPages.tsx').th
 const RiskPage = lazy(() => import('./pages/RiskPage.tsx').then((m) => ({ default: m.RiskPage })));
 const BacktestBuilderPage = lazy(() => import('./pages/BacktestPages.tsx').then((m) => ({ default: m.BacktestBuilderPage })));
 const BacktestDetailPage = lazy(() => import('./pages/BacktestPages.tsx').then((m) => ({ default: m.BacktestDetailPage })));
+const QuantLabPage = lazy(() => import('./pages/QuantLabPage.tsx').then((m) => ({ default: m.QuantLabPage })));
+const FixedIncomeDerivativesPage = lazy(() =>
+  import('./pages/FixedIncomeDerivativesPage.tsx').then((m) => ({ default: m.FixedIncomeDerivativesPage }))
+);
+const AcademicResearchLabPage = lazy(() =>
+  import('./pages/AcademicResearchLabPage.tsx').then((m) => ({ default: m.AcademicResearchLabPage }))
+);
 const WatchlistsPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.WatchlistsPage })));
 const JournalPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.JournalPage })));
 const ReportsPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.ReportsPage })));
@@ -107,6 +114,9 @@ export default function App() {
                 <Route path="/risk" element={<RiskPage />} />
                 <Route path="/backtest" element={<BacktestBuilderPage />} />
                 <Route path="/backtest/:id" element={<BacktestDetailPage />} />
+                <Route path="/quant-lab" element={<QuantLabPage />} />
+                <Route path="/derivatives-bonds" element={<FixedIncomeDerivativesPage />} />
+                <Route path="/academy" element={<AcademicResearchLabPage />} />
                 <Route path="/watchlists" element={<WatchlistsPage />} />
                 <Route path="/journal" element={<JournalPage />} />
                 <Route path="/reports" element={<ReportsPage />} />

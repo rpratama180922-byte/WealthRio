@@ -27,6 +27,7 @@ import {
 import { TransactionModal } from '../components/portfolio/TransactionModal.tsx';
 import { MarketHeatmap } from '../components/market/MarketHeatmap.tsx';
 import { InstitutionalMacroStrip } from '../components/dashboard/InstitutionalMacroStrip.tsx';
+import { MarketIntelligenceSummary } from '../components/dashboard/MarketIntelligenceSummary.tsx';
 import { DailyIntelligenceBrief } from '../components/dashboard/DailyIntelligenceBrief.tsx';
 import { EconomicCalendar } from '../components/dashboard/EconomicCalendar.tsx';
 import { InteractiveFactorMatrix } from '../components/dashboard/InteractiveFactorMatrix.tsx';
@@ -49,6 +50,7 @@ type BottomLedgerTab = 'holdings' | 'movers';
 
 export function DashboardPage() {
   const {
+    workspaceUser,
     activePortfolio,
     stocks,
     overview,
@@ -77,6 +79,7 @@ export function DashboardPage() {
   const heatmapRef = useRef<HTMLDivElement | null>(null);
   const [widgets, setWidgets] = useState({
     macroStrip: true,
+    marketIntelligenceSummary: true,
     executiveIntelligence: true,
     dailyBrief: true,
     primaryAnalytics: true,
@@ -145,7 +148,11 @@ export function DashboardPage() {
   });
 
   useEffect(() => {
-    if (topSymbols.length === 0) return;
+    if (topSymbols.length === 0) {
+      setHoldingPriceMap({});
+      lastHoldingFetchRef.current = { symbolsKey: '', syncEpoch };
+      return;
+    }
     const prev = lastHoldingFetchRef.current;
     const symbolsChanged = prev.symbolsKey !== topSymbolsKey;
     const realSyncChanged = prev.syncEpoch !== '' && syncEpoch !== '' && prev.syncEpoch !== syncEpoch;
@@ -555,7 +562,11 @@ export function DashboardPage() {
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#475569] dark:text-[#8C95AA]">
             <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-              {activePortfolio?.name ?? 'Portofolio Utama'}
+              {activePortfolio?.name ?? `Portofolio ${workspaceUser.name}`}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#4F5FEF] dark:text-[#8D9BFF] font-medium">
+              Milik: {workspaceUser.name}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{activeHoldingsCount} emiten</span>
@@ -665,6 +676,7 @@ export function DashboardPage() {
             {(
               [
                 ['macroStrip', 'Pita Makro & Indeks BEI'],
+                ['marketIntelligenceSummary', 'Market Intelligence Summary (Search Grounding & Portofolio)'],
                 ['executiveIntelligence', 'Intelijen Eksekutif & Return Riil'],
                 ['dailyBrief', 'Daily Intelligence Brief (Makro AI)'],
                 ['primaryAnalytics', 'Workbench Grafik & Inspector'],
@@ -827,6 +839,16 @@ export function DashboardPage() {
         <div className="space-y-4">
           {/* Live IDX Macro & Index Tape */}
           {widgets.macroStrip && <InstitutionalMacroStrip />}
+
+          {/* Market Intelligence Summary (IDX News + Sentiment + Portfolio Impact + Search Grounding) */}
+          {widgets.marketIntelligenceSummary && (
+            <MarketIntelligenceSummary
+              onSelectSymbol={(sym) => {
+                setInspectedSymbol(sym);
+                setChartMode('stock');
+              }}
+            />
+          )}
 
           {/* IMAGE 2 & 3 INSPIRED 4-PANEL EXECUTIVE BENTO ROW */}
           {widgets.allocation && (

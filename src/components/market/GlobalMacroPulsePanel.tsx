@@ -1,12 +1,21 @@
-import React, { useEffect, useState } from 'react';
-import { Globe, RefreshCw } from 'lucide-react';
-import { Panel, SectionHeader, TableSkeleton } from '../ui/TerminalPrimitives.tsx';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Globe, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Panel, SectionHeader, SegmentedControl, EChartBox, TableSkeleton } from '../ui/TerminalPrimitives.tsx';
 import { formatPct } from '../../lib/finance.ts';
+import { useTerminal } from '../../context/TerminalContext.tsx';
+import {
+  DEFAULT_SBN_CURVE_POINTS,
+  DEFAULT_UST_CURVE_POINTS,
+  assessYieldCurveMacroSignals,
+  computeTaylorRulePolicyRate,
+  fitNelsonSiegelCurve,
+  type YieldCurvePoint,
+} from '../../lib/fixedIncomeAndDerivatives.ts';
 
 interface GlobalMacroQuote {
   symbol: string;
   label: string;
-  category: 'GLOBAL_INDEX' | 'FX' | 'COMMODITY';
+  category: 'GLOBAL_INDEX' | 'FX' | 'COMMODITY' | 'CRYPTO';
   unit: string;
   price: number | null;
   prevClose: number | null;
@@ -17,11 +26,31 @@ interface GlobalMacroQuote {
   status: 'OK' | 'UNAVAILABLE';
 }
 
+interface GlobalCorrelationRow {
+  symbol: string;
+  label: string;
+  corrVsIhsg: number | null;
+  observations: number;
+  status: 'OK' | 'UNAVAILABLE';
+}
+
 export function GlobalMacroPulsePanel() {
+  const { activePortfolio } = useTerminal();
+  const [tab, setTab] = useState<'quotes' | 'yields' | 'correlations'>('quotes');
   const [quotes, setQuotes] = useState<GlobalMacroQuote[]>([]);
+  const [correlations, setCorrelations] = useState<GlobalCorrelationRow[]>([]);
+  const [corrLoading, setCorrLoading] = useState(false);
   const [fetchedAt, setFetchedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Reference Yield Curve & Taylor Rule inputs (explicitly editable REFERENCE_BENCHMARK)
+  const [sbnPoints, setSbnPoints] = useState<YieldCurvePoint[]>(DEFAULT_SBN_CURVE_POINTS);
+  const [ustPoints] = useState<YieldCurvePoint[]>(DEFAULT_UST_CURVE_POINTS);
+  const [biRatePct, setBiRatePct] = useState(6.0);
+  const [inflationPct, setInflationPct] = useState(2.6);
+  const [targetInflationPct, setTargetInflationPct] = useState(2.5);
+  const [outputGapPct, setOutputGapPct] = useState(0.2);
 
   const loadQuotes = async (force = false) => {
     if (force) setRefreshing(true);
@@ -34,7 +63,7 @@ export function GlobalMacroPulsePanel() {
         setFetchedAt(data.fetchedAt ?? null);
       }
     } catch {
-      // Keep existing quotes if network transiently fails
+      // Preserve existing state
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -45,10 +74,86 @@ export function GlobalMacroPulsePanel() {
     loadQuotes(false);
   }, []);
 
+  useEffect(() => {
+    if (tab !== 'correlations' || correlations.length > 0) return;
+    setCorrLoading(true);
+    fetch('/api/market/global-correlations')
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.correlations)) setCorrelations(d.correlations);
+      })
+      .catch(() => {})
+      .finally(() => setCorrLoading(false));
+  }, [tab, correlations.length]);
+
+  const nsFit = useMemo(() => fitNelsonSiegelCurve(sbnPoints), [sbnPoints]);
+  const macroSignal = useMemo(() => assessYieldCurveMacroSignals(sbnPoints, ustPoints), [sbnPoints, ustPoints]);
+  const taylor = useMemo(
+    () =>
+      computeTaylorRulePolicyRate({
+        neutralRealRatePct: 2.0,
+        currentInflationPct: inflationPct,
+        targetInflationPct,
+        outputGapPct,
+        actualPolicyRatePct: biRatePct,
+      }),
+    [inflationPct, targetInflationPct, outputGapPct, biRatePct]
+  );
+
+  const yieldCurveOption = useMemo(() => {
+    const tenors = sbnPoints.map((p) => p.label);
+    const ustMap = new Map(ustPoints.map((u) => [u.tenorYears, u.yieldPct]));
+    return {
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['SBN Indonesia (Ref)', 'US Treasury (Ref)'], top: 0, textStyle: { fontSize: 10 } },
+      grid: { left: 42, right: 16, top: 30, bottom: 26 },
+      xAxis: { type: 'category', data: tenors },
+      yAxis: { type: 'value', name: 'Yield (%)', scale: true },
+      series: [
+        { name: 'SBN Indonesia (Ref)', type: 'line', smooth: true, data: sbnPoints.map((p) => p.yieldPct), lineStyle: { color: '#6C7CFF', width: 2 } },
+        { name: 'US Treasury (Ref)', type: 'line', smooth: true, data: sbnPoints.map((p) => ustMap.get(p.tenorYears) ?? null), lineStyle: { color: '#1FD195', width: 2, type: 'dashed' } },
+      ],
+    };
+  }, [sbnPoints, ustPoints]);
+
+  // Portfolio Geographic/FX Revenue & Macro Exposure Proxy based on IDX-IC sectors
+  const portfolioExposure = useMemo(() => {
+    const holdings = (activePortfolio?.summary.holdings ?? []).filter((h) => h.units > 0 && (h.weightPct ?? 0) > 0);
+    if (holdings.length === 0) return [];
+    let domIdr = 0;
+    let usdExport = 0;
+    let regionalSea = 0;
+    let globalTech = 0;
+    for (const h of holdings) {
+      const w = h.weightPct ?? 0;
+      const sec = h.sectorName.toLowerCase();
+      if (sec.includes('energi') || sec.includes('barang baku')) {
+        usdExport += w * 0.75;
+        domIdr += w * 0.25;
+      } else if (sec.includes('teknologi')) {
+        globalTech += w * 0.4;
+        domIdr += w * 0.6;
+      } else if (sec.includes('keuangan') || sec.includes('infrastruktur')) {
+        domIdr += w * 0.85;
+        regionalSea += w * 0.15;
+      } else {
+        domIdr += w * 0.9;
+        regionalSea += w * 0.1;
+      }
+    }
+    return [
+      { name: 'Ekonomi Domestik (IDR)', value: Number(domIdr.toFixed(1)) },
+      { name: 'Ekspor Komoditas (USD-Linked)', value: Number(usdExport.toFixed(1)) },
+      { name: 'Regional ASEAN / Supply Chain', value: Number(regionalSea.toFixed(1)) },
+      { name: 'Siklus Teknologi Global', value: Number(globalTech.toFixed(1)) },
+    ].filter((x) => x.value > 0);
+  }, [activePortfolio]);
+
   const groups: Array<{ key: GlobalMacroQuote['category']; title: string }> = [
     { key: 'GLOBAL_INDEX', title: 'Indeks Ekuitas Global' },
     { key: 'FX', title: 'Kurs Valas Utama (FX)' },
     { key: 'COMMODITY', title: 'Komoditas & Energi' },
+    { key: 'CRYPTO', title: 'Aset Kripto Global' },
   ];
 
   const fetchedTimeLabel = fetchedAt
@@ -62,78 +167,247 @@ export function GlobalMacroPulsePanel() {
   return (
     <Panel testId="global-macro-panel">
       <SectionHeader
-        title="Pasar Global, Kurs Valas & Komoditas (Cross-Asset Macro Pulse)"
+        title="Pasar Global, Valas, Kurva SBN/UST & Korelasi Makro"
         meta={['Yahoo Finance Delayed', `Update ${fetchedTimeLabel}`]}
         actions={
-          <button
-            type="button"
-            onClick={() => loadQuotes(true)}
-            disabled={refreshing}
-            className="wt-btn-secondary"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>{refreshing ? 'Memuat...' : 'Segarkan Global'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              value={tab}
+              onChange={setTab}
+              ariaLabel="Tab makro global"
+              options={[
+                { value: 'quotes', label: 'Quote Lintas Aset' },
+                { value: 'yields', label: 'Yield Curve & Taylor' },
+                { value: 'correlations', label: 'Korelasi & Eksposur' },
+              ]}
+            />
+            <button
+              type="button"
+              onClick={() => loadQuotes(true)}
+              disabled={refreshing}
+              className="wt-btn-secondary"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <span>{refreshing ? 'Memuat...' : 'Segarkan'}</span>
+            </button>
+          </div>
         }
       />
 
-      {loading && quotes.length === 0 ? (
-        <TableSkeleton rows={3} cols={3} />
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E7F0] dark:divide-[#232A3B]">
-          {groups.map((grp) => {
-            const rows = quotes.filter((q) => q.category === grp.key);
-            return (
-              <div key={grp.key} className="p-3 sm:p-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                  <Globe className="w-3.5 h-3.5 text-[#6C7CFF]" />
-                  <span>{grp.title}</span>
-                </div>
-                <div className="divide-y divide-[#E2E7F0]/70 dark:divide-[#232A3B]/70">
-                  {rows.map((q) => (
-                    <div
-                      key={q.symbol}
-                      className="py-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9] truncate">
-                          {q.label}
-                        </div>
-                        <div className="font-mono text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                          {q.symbol} · {q.unit}
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        {q.status === 'OK' && q.price !== null ? (
-                          <>
-                            <div className="font-mono tabular-nums font-semibold">
-                              {q.price.toLocaleString('id-ID', {
-                                minimumFractionDigits: q.unit === 'USD' ? 4 : 2,
-                                maximumFractionDigits: q.unit === 'USD' ? 4 : 2,
-                              })}
-                            </div>
-                            <div
-                              className={`font-mono tabular-nums text-[10px] ${
-                                (q.changePct ?? 0) >= 0
-                                  ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                  : 'text-[#D63C49] dark:text-[#F05A66]'
-                              }`}
-                            >
-                              {formatPct(q.changePct)}
-                            </div>
-                          </>
-                        ) : (
-                          <div className="font-mono text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                            Tidak tersedia
+      {tab === 'quotes' && (
+        loading && quotes.length === 0 ? (
+          <TableSkeleton rows={3} cols={4} />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#E2E7F0] dark:divide-[#232A3B]">
+            {groups.map((grp) => {
+              const rows = quotes.filter((q) => q.category === grp.key);
+              return (
+                <div key={grp.key} className="p-3 sm:p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    <Globe className="w-3.5 h-3.5 text-[#6C7CFF]" />
+                    <span>{grp.title}</span>
+                  </div>
+                  <div className="divide-y divide-[#E2E7F0]/70 dark:divide-[#232A3B]/70">
+                    {rows.map((q) => (
+                      <div
+                        key={q.symbol}
+                        className="py-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                            {q.label}
                           </div>
-                        )}
+                          <div className="font-mono text-[10px] text-[#475569] dark:text-[#8C95AA]">
+                            {q.symbol} · {q.unit}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          {q.status === 'OK' && q.price !== null ? (
+                            <>
+                              <div className="font-mono tabular-nums font-semibold">
+                                {q.price.toLocaleString('id-ID', {
+                                  minimumFractionDigits: q.unit === 'USD' && q.category === 'FX' ? 4 : 2,
+                                  maximumFractionDigits: q.unit === 'USD' && q.category === 'FX' ? 4 : 2,
+                                })}
+                              </div>
+                              <div
+                                className={`font-mono tabular-nums text-[10px] ${
+                                  (q.changePct ?? 0) >= 0
+                                    ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                    : 'text-[#D63C49] dark:text-[#F05A66]'
+                                }`}
+                              >
+                                {formatPct(q.changePct)}
+                              </div>
+                            </>
+                          ) : (
+                            <div className="font-mono text-[10px] text-[#475569] dark:text-[#8C95AA]">
+                              Tidak tersedia
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
+      )}
+
+      {tab === 'yields' && (
+        <div className="p-3 sm:p-4 space-y-4 text-xs">
+          <div className="p-2.5 rounded border border-[#D97706]/40 bg-[#D97706]/8 flex items-start gap-2 text-[11px] text-[#0F172A] dark:text-[#F1F5F9]">
+            <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] dark:text-[#E5A93B] shrink-0 mt-0.5" />
+            <span>
+              <strong>REFERENCE_BENCHMARK (Dapat Diubah):</strong> Angka kurva SBN &amp; UST adalah benchmark referensi yang dapat Anda ubah langsung di bawah (bukan feed lelang obligasi live).
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 space-y-3">
+              <EChartBox option={yieldCurveOption} height={240} testId="macro-yield-curve-chart" />
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                {sbnPoints.map((pt, idx) => (
+                  <div key={pt.label}>
+                    <label htmlFor={`sbn-pt-${idx}`} className="block text-[10px] font-mono text-[#475569] dark:text-[#8C95AA] mb-0.5">
+                      {pt.label} (%)
+                    </label>
+                    <input
+                      id={`sbn-pt-${idx}`}
+                      type="number"
+                      step="0.05"
+                      value={pt.yieldPct}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setSbnPoints((prev) => prev.map((x, i) => (i === idx ? { ...x, yieldPct: val } : x)));
+                      }}
+                      className="wt-input !h-7 w-full font-mono text-[11px]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="p-3 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/50 space-y-1.5">
+                <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  Sinyal Siklus Makro: {macroSignal.cyclePhase}
+                </div>
+                <div className="text-[11px] font-mono text-[#475569] dark:text-[#8C95AA]">
+                  SBN 10Y–2Y: {macroSignal.sbn10y2yBps} bps · ID–US 10Y: {macroSignal.idUs10ySpreadBps} bps
+                </div>
+                <div className="text-[11px] font-mono text-[#475569] dark:text-[#8C95AA]">
+                  Nelson-Siegel β₀={nsFit.beta0} · β₁={nsFit.beta1} · β₂={nsFit.beta2}
+                </div>
+                <p className="text-[11px] text-[#475569] dark:text-[#8C95AA] leading-snug">{macroSignal.summary}</p>
+              </div>
+
+              <div className="p-3 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] space-y-2">
+                <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Taylor Rule Policy Rate (BI Rate)</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="tr-bi" className="block text-[10px] text-[#475569] dark:text-[#8C95AA]">BI Rate (%)</label>
+                    <input id="tr-bi" type="number" step="0.25" value={biRatePct} onChange={(e) => setBiRatePct(Number(e.target.value))} className="wt-input !h-7 w-full font-mono" />
+                  </div>
+                  <div>
+                    <label htmlFor="tr-inf" className="block text-[10px] text-[#475569] dark:text-[#8C95AA]">Inflasi IHK (%)</label>
+                    <input id="tr-inf" type="number" step="0.1" value={inflationPct} onChange={(e) => setInflationPct(Number(e.target.value))} className="wt-input !h-7 w-full font-mono" />
+                  </div>
+                  <div>
+                    <label htmlFor="tr-tgt" className="block text-[10px] text-[#475569] dark:text-[#8C95AA]">Target BI (%)</label>
+                    <input id="tr-tgt" type="number" step="0.1" value={targetInflationPct} onChange={(e) => setTargetInflationPct(Number(e.target.value))} className="wt-input !h-7 w-full font-mono" />
+                  </div>
+                  <div>
+                    <label htmlFor="tr-gap" className="block text-[10px] text-[#475569] dark:text-[#8C95AA]">Output Gap (%)</label>
+                    <input id="tr-gap" type="number" step="0.1" value={outputGapPct} onChange={(e) => setOutputGapPct(Number(e.target.value))} className="wt-input !h-7 w-full font-mono" />
+                  </div>
+                </div>
+                <div className="pt-1 border-t border-[#E2E7F0] dark:border-[#232A3B] flex items-center justify-between">
+                  <span className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Taylor Rate: <strong className="font-mono text-[#4F5FEF] dark:text-[#8D9BFF]">{taylor.impliedTaylorRatePct}%</strong></span>
+                  <span className="font-mono text-[10.5px] font-semibold">{taylor.stanceLabel}</span>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'correlations' && (
+        <div className="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          <div className="space-y-2">
+            <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              Korelasi Empiris Lintas Aset Global vs IHSG (6 Bulan Terakhir)
+            </div>
+            {corrLoading ? (
+              <TableSkeleton rows={5} cols={3} />
+            ) : (
+              <div className="overflow-x-auto rounded border border-[#E2E7F0] dark:border-[#232A3B]">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="wt-table-head">
+                      <th className="text-left px-3 py-2 font-medium">Aset Global</th>
+                      <th className="text-right px-3 py-2 font-medium">Observasi</th>
+                      <th className="text-right px-3 py-2 font-medium">Korelasi vs IHSG</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {correlations.map((c) => (
+                      <tr key={c.symbol} className="wt-table-row">
+                        <td className="px-3 py-2">
+                          <div className="font-medium">{c.label}</div>
+                          <div className="font-mono text-[10px] text-[#475569] dark:text-[#8C95AA]">{c.symbol}</div>
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono tabular-nums">{c.observations || '—'}</td>
+                        <td
+                          className={`px-3 py-2 text-right font-mono tabular-nums font-semibold ${
+                            c.corrVsIhsg === null
+                              ? 'text-[#475569] dark:text-[#8C95AA]'
+                              : c.corrVsIhsg >= 0.25
+                                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                : c.corrVsIhsg <= -0.25
+                                  ? 'text-[#D63C49] dark:text-[#F05A66]'
+                                  : ''
+                          }`}
+                        >
+                          {c.status === 'OK' && c.corrVsIhsg !== null ? c.corrVsIhsg.toFixed(3) : 'UNAVAILABLE'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              Estimasi Eksposur Geografis &amp; Valuta Portofolio Aktif
+            </div>
+            {portfolioExposure.length === 0 ? (
+              <div className="p-4 rounded border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA]">
+                Belum ada kepemilikan saham aktif pada portofolio saat ini untuk memetakan eksposur pendapatan FX &amp; domestik.
+              </div>
+            ) : (
+              <div className="space-y-2.5 p-3 rounded border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/50">
+                {portfolioExposure.map((ex) => (
+                  <div key={ex.name} className="space-y-1">
+                    <div className="flex justify-between text-[11px]">
+                      <span className="font-medium">{ex.name}</span>
+                      <span className="font-mono tabular-nums font-semibold">{ex.value.toFixed(1)}%</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-[#E2E7F0] dark:bg-[#1B2030] overflow-hidden">
+                      <div className="h-full bg-[#6C7CFF]" style={{ width: `${Math.min(100, ex.value)}%` }} />
+                    </div>
+                  </div>
+                ))}
+                <p className="text-[10.5px] text-[#475569] dark:text-[#8C95AA] pt-1">
+                  Proksi heuristik berdasarkan struktur sektor IDX-IC emiten aktif (komoditas/energi berkorelasi tinggi dengan pendapatan ekspor USD).
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </Panel>

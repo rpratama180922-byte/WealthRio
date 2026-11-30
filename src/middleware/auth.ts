@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { adminAuth } from '../lib/firebase-admin.ts';
 import { getOrCreateUser } from '../db/users.ts';
-import { ensureUserWorkspaceSeeded } from '../services/marketData/syncService.ts';
+import { ensureUserWorkspaceSeeded, type WorkspaceSeedOptions } from '../services/marketData/syncService.ts';
 import { WORKSPACE_ID_REGEX, sanitizeWorkspaceUserName } from '../lib/workspaceUsers.ts';
 
 export interface AuthRequest extends Request {
@@ -37,12 +37,16 @@ function extractWorkspaceHeader(req: Request): { workspaceId: string; displayNam
   };
 }
 
-export async function provisionWorkspaceUser(workspaceId: string, displayName?: string) {
+export async function provisionWorkspaceUser(
+  workspaceId: string,
+  displayName?: string,
+  seedOptions?: WorkspaceSeedOptions
+) {
   const uid = `ws:${workspaceId}`;
   const email = `${workspaceId}@user.wealthterminal.local`;
   const cleanName = sanitizeWorkspaceUserName(displayName ?? '', 'Investor Utama');
   const dbUser = await getOrCreateUser(uid, email, cleanName);
-  await ensureUserWorkspaceSeeded(dbUser.id);
+  await ensureUserWorkspaceSeeded(dbUser.id, { displayName: cleanName, ...seedOptions });
   return dbUser;
 }
 
@@ -67,7 +71,9 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       }
 
       const dbUser = await getOrCreateUser(decoded.uid, email, decoded.name);
-      await ensureUserWorkspaceSeeded(dbUser.id);
+      await ensureUserWorkspaceSeeded(dbUser.id, {
+        displayName: decoded.name || email.split('@')[0] || 'Investor Utama',
+      });
 
       req.firebaseUser = decoded;
       req.dbUser = dbUser;
@@ -113,7 +119,9 @@ export const optionalAuth = async (req: AuthRequest, _res: Response, next: NextF
         const authorizedEmail = process.env.AUTHORIZED_USER_EMAIL?.trim().toLowerCase();
         if (!authorizedEmail || email.toLowerCase() === authorizedEmail) {
           const dbUser = await getOrCreateUser(decoded.uid, email, decoded.name);
-          await ensureUserWorkspaceSeeded(dbUser.id);
+          await ensureUserWorkspaceSeeded(dbUser.id, {
+            displayName: decoded.name || email.split('@')[0] || 'Investor Utama',
+          });
           req.firebaseUser = decoded;
           req.dbUser = dbUser;
         }

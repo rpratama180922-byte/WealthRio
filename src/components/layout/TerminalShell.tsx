@@ -15,6 +15,9 @@ import {
   PieChart,
   ShieldAlert,
   FlaskConical,
+  Sigma,
+  Landmark,
+  GraduationCap,
   Bookmark,
   BookOpen,
   FileSpreadsheet,
@@ -84,6 +87,9 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/technical', label: 'Analisis Teknikal', icon: CandlestickChart },
       { to: '/risk', label: 'Analitik Risiko', icon: ShieldAlert },
       { to: '/backtest', label: 'Backtesting', icon: FlaskConical },
+      { to: '/quant-lab', label: 'Lab Kuantitatif', icon: Sigma },
+      { to: '/derivatives-bonds', label: 'Obligasi & Derivatif', icon: Landmark },
+      { to: '/academy', label: 'Lab Akademik', icon: GraduationCap },
     ],
   },
   {
@@ -113,8 +119,10 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
     notify,
     stocks,
     portfolios,
+    activePortfolio,
     activePortfolioId,
     setActivePortfolioId,
+    authLoading,
     overview,
     syncingLive,
     syncLiveMarket,
@@ -132,7 +140,10 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [newUserName, setNewUserName] = useState('');
+  const [newPortfolioName, setNewPortfolioName] = useState('');
+  const [newInitialCash, setNewInitialCash] = useState('');
   const [newUserId, setNewUserId] = useState('');
+  const [creatingUser, setCreatingUser] = useState(false);
   const [showAddUser, setShowAddUser] = useState(false);
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editingUserName, setEditingUserName] = useState('');
@@ -177,6 +188,16 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (authLoading || portfolios.length === 0) return;
+    if (!location.pathname.startsWith('/portfolio/')) return;
+    const routeId = location.pathname.slice('/portfolio/'.length).split('/')[0];
+    if (routeId && !portfolios.some((p) => p.id === routeId)) {
+      const targetId = activePortfolio?.id ?? portfolios[0].id;
+      navigate(`/portfolio/${targetId}`, { replace: true });
+    }
+  }, [workspaceUser.id, portfolios, activePortfolio?.id, authLoading, location.pathname, navigate]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -386,7 +407,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 {workspaceUser.name}
               </div>
               <div className="font-mono text-[10px] truncate">
-                Cloud SQL · {workspaceUser.id}
+                {activePortfolio ? `${activePortfolio.name}` : `ID · ${workspaceUser.id}`}
               </div>
             </div>
           </div>
@@ -571,16 +592,41 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                     className="absolute right-0 top-10 z-50 w-[min(calc(100vw-1rem),20rem)] rounded-xl border border-[#E2E7F0] dark:border-[#323C54] bg-white dark:bg-[#141824] shadow-xl p-3 space-y-2.5 text-xs"
                     data-testid="workspace-user-menu"
                   >
-                    <div className="flex items-center justify-between border-b border-[#E2E7F0] dark:border-[#232A3B] pb-2">
-                      <div>
+                    <div className="flex items-center justify-between border-b border-[#E2E7F0] dark:border-[#232A3B] pb-2 gap-2">
+                      <div className="min-w-0">
                         <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                          Workspace Per User
+                          Workspace &amp; Portofolio Per User
                         </div>
                         <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                          Data tersimpan terpisah per user tanpa login Google
+                          Ganti user otomatis mengganti portofolio aktif
                         </div>
+                        {activePortfolio && (
+                          <div className="mt-1 font-mono text-[10px] text-[#4F5FEF] dark:text-[#8D9BFF] truncate">
+                            Aktif: {activePortfolio.name} · {formatCompactIDR(activePortfolio.summary.totalValue)}
+                          </div>
+                        )}
                       </div>
                     </div>
+
+                    {portfolios.length > 0 && (
+                      <div className="sm:hidden pb-1.5 border-b border-[#E2E7F0] dark:border-[#232A3B]">
+                        <label htmlFor="menu-portfolio-select" className="block text-[10px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                          Portofolio Milik {workspaceUser.name}
+                        </label>
+                        <select
+                          id="menu-portfolio-select"
+                          value={activePortfolioId}
+                          onChange={(e) => setActivePortfolioId(e.target.value)}
+                          className="wt-select w-full !h-8 text-xs"
+                        >
+                          {portfolios.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
                     <div className="space-y-1 max-h-52 overflow-y-auto">
                       {workspaceUsers.map((u) => {
@@ -690,14 +736,27 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
 
                     {showAddUser ? (
                       <form
-                        onSubmit={(e) => {
+                        onSubmit={async (e) => {
                           e.preventDefault();
-                          if (!newUserName.trim()) return;
-                          createWorkspaceUser(newUserName, newUserId || undefined);
-                          setNewUserName('');
-                          setNewUserId('');
-                          setShowAddUser(false);
-                          setUserMenuOpen(false);
+                          if (!newUserName.trim() || creatingUser) return;
+                          setCreatingUser(true);
+                          try {
+                            const cashVal = newInitialCash.trim() ? Number(newInitialCash) : undefined;
+                            await createWorkspaceUser(newUserName, newUserId || undefined, {
+                              portfolioName: newPortfolioName.trim() || undefined,
+                              initialCash: cashVal && Number.isFinite(cashVal) && cashVal > 0 ? cashVal : undefined,
+                            });
+                            setNewUserName('');
+                            setNewPortfolioName('');
+                            setNewInitialCash('');
+                            setNewUserId('');
+                            setShowAddUser(false);
+                            setUserMenuOpen(false);
+                          } catch {
+                            // error toast handled by context
+                          } finally {
+                            setCreatingUser(false);
+                          }
                         }}
                         className="pt-2 border-t border-[#E2E7F0] dark:border-[#232A3B] space-y-2"
                       >
@@ -713,13 +772,42 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                             maxLength={60}
                             value={newUserName}
                             onChange={(e) => setNewUserName(e.target.value)}
-                            placeholder="Contoh: Budi / Portofolio Keluarga"
+                            placeholder="Contoh: Budi / Keluarga"
                             className="wt-input w-full !h-8 text-xs"
                           />
                         </div>
                         <div>
+                          <label htmlFor="new-ws-port-name" className="block text-[10px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                            Nama Portofolio Awal (Opsional)
+                          </label>
+                          <input
+                            id="new-ws-port-name"
+                            type="text"
+                            maxLength={80}
+                            value={newPortfolioName}
+                            onChange={(e) => setNewPortfolioName(e.target.value)}
+                            placeholder={`Portofolio ${newUserName.trim() || 'Baru'}`}
+                            className="wt-input w-full !h-8 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="new-ws-init-cash" className="block text-[10px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                            Modal Kas Awal RDN (IDR, Opsional)
+                          </label>
+                          <input
+                            id="new-ws-init-cash"
+                            type="number"
+                            min={0}
+                            step="100000"
+                            value={newInitialCash}
+                            onChange={(e) => setNewInitialCash(e.target.value)}
+                            placeholder="Contoh: 25000000"
+                            className="wt-input w-full !h-8 font-mono text-xs"
+                          />
+                        </div>
+                        <div>
                           <label htmlFor="new-ws-user-id" className="block text-[10px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
-                            ID User Kustom (Opsional, untuk muat ulang data lama)
+                            ID User Kustom (Opsional, muat ulang data lama)
                           </label>
                           <input
                             id="new-ws-user-id"
@@ -739,8 +827,8 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                           >
                             Batal
                           </button>
-                          <button type="submit" className="wt-btn-primary !h-7 !px-3 text-[11px]">
-                            Buat &amp; Masuk
+                          <button type="submit" disabled={creatingUser} className="wt-btn-primary !h-7 !px-3 text-[11px]">
+                            {creatingUser ? 'Membuat...' : 'Buat & Masuk'}
                           </button>
                         </div>
                       </form>

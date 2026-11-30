@@ -18,11 +18,13 @@ import {
   researchNotes,
   userSettings,
   userPreferences,
+  users,
   auditLogs,
   portfolioAlertRules,
   portfolioNotifications,
 } from '../../db/schema.ts';
-import { requireAuth, type AuthRequest } from '../../middleware/auth.ts';
+import { requireAuth, provisionWorkspaceUser, type AuthRequest } from '../../middleware/auth.ts';
+import { WORKSPACE_ID_REGEX, sanitizeWorkspaceUserName } from '../../lib/workspaceUsers.ts';
 import { getLatestPricesMap } from '../../services/marketData/syncService.ts';
 import {
   getUserPortfolioAlertsBundle,
@@ -1274,5 +1276,84 @@ portfolioRouter.delete('/portfolio-notifications/:id', requireAuth, async (req: 
   } catch (error) {
     console.error('Error in DELETE /api/portfolio-notifications/:id:', error);
     res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Gagal menghapus notifikasi.' });
+  }
+});
+
+portfolioRouter.post('/workspace/init', async (req, res) => {
+  try {
+    const schema = z.object({
+      workspaceId: z.string().regex(WORKSPACE_ID_REGEX),
+      displayName: z.string().trim().min(2).max(60),
+      portfolioName: z.string().trim().min(2).max(80).optional(),
+      initialCash: z.number().min(0).max(1_000_000_000_000).optional(),
+      strategyType: z.string().trim().min(2).max(40).optional(),
+    });
+    const parsed = schema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Parameter user & portofolio awal tidak valid.' });
+    }
+    const cleanName = sanitizeWorkspaceUserName(parsed.data.displayName, 'User Baru');
+    const dbUser = await provisionWorkspaceUser(parsed.data.workspaceId, cleanName, {
+      portfolioName: parsed.data.portfolioName,
+      initialCash: parsed.data.initialCash ?? 0,
+      strategyType: parsed.data.strategyType,
+      seedStarterHoldings: false,
+    });
+    const bundle = await loadUserPortfolioBundle(dbUser.id);
+    res.status(201).json({ user: dbUser, ...bundle });
+  } catch (error) {
+    console.error('Error in POST /api/workspace/init:', error);
+    res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Gagal menginisialisasi workspace user & portofolio.' });
+  }
+});
+
+portfolioRouter.patch('/workspace/profile', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const schema = z.object({
+      displayName: z.string().trim().min(2).max(60),
+      previousDisplayName: z.string().trim().min(2).max(60).optional(),
+    });
+    const parsed = schema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Nama user minimal 2 karakter.' });
+    }
+    const cleanName = sanitizeWorkspaceUserName(parsed.data.displayName, '');
+    if (!cleanName) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Nama user tidak valid.' });
+    }
+    const prevName = parsed.data.previousDisplayName || req.dbUser?.displayName || '';
+    await db
+      .update(users)
+      .set({ displayName: cleanName, updatedAt: new Date() })
+      .where(eq(users.id, req.dbUser!.id));
+
+    const targetDefaultName = `Portofolio ${cleanName}`.slice(0, 80);
+    const oldDefaultPrefix = prevName ? `Portofolio ${prevName}` : '';
+    const userPorts = await db
+      .select()
+      .from(portfolios)
+      .where(and(eq(portfolios.userId, req.dbUser!.id), eq(portfolios.isDefault, true)));
+
+    for (const p of userPorts) {
+      const isAutoPersonalDefault =
+        (p.description ?? '').startsWith('Portofolio investasi pribadi milik ') &&
+        p.name.startsWith('Portofolio ');
+      const matchesPrevPrefix = Boolean(oldDefaultPrefix) && p.name === oldDefaultPrefix;
+      if (p.name !== targetDefaultName && (matchesPrevPrefix || isAutoPersonalDefault)) {
+        await db
+          .update(portfolios)
+          .set({
+            name: targetDefaultName,
+            description: `Portofolio investasi pribadi milik ${cleanName} di Bursa Efek Indonesia`,
+            updatedAt: new Date(),
+          })
+          .where(eq(portfolios.id, p.id));
+      }
+    }
+
+    res.json({ ok: true, displayName: cleanName });
+  } catch (error) {
+    console.error('Error in PATCH /api/workspace/profile:', error);
+    res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Gagal memperbarui profil user.' });
   }
 });

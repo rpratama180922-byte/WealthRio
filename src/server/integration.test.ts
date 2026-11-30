@@ -87,6 +87,32 @@ test('Public market overview and stock detail endpoints return live synchronized
     assert.ok(Array.isArray(bbca.prices) && bbca.prices.length >= 200);
     assert.equal(bbca.prices[bbca.prices.length - 1].sourceProvider, 'YAHOO_IDX');
     assert.ok(Array.isArray(bbca.statements) && bbca.statements.length >= 3);
+    assert.ok(
+      bbca.statements.some(
+        (s: { statementType: string; items: unknown[] }) => s.statementType === 'INCOME' && s.items.length >= 2
+      )
+    );
+    assert.ok(
+      bbca.statements.some(
+        (s: { statementType: string; items: unknown[] }) => s.statementType === 'BALANCE' && s.items.length >= 3
+      )
+    );
+    assert.ok(
+      bbca.statements.some(
+        (s: { statementType: string; items: unknown[] }) => s.statementType === 'CASHFLOW' && s.items.length >= 1
+      )
+    );
+
+    const finSyncRes = await fetch(`${baseUrl}/api/market/stocks/BBCA/financials/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(finSyncRes.status, 200);
+    const finSync = await finSyncRes.json();
+    assert.equal(finSync.ok, true);
+    assert.equal(finSync.sourceProvider, 'YAHOO_FUNDAMENTALS');
+    assert.ok(finSync.periodsUpdated >= 3);
   } finally {
     server.close();
   }
@@ -461,6 +487,150 @@ Optimis Terukur: Arus fundamental domestik tetap solid menopang sentimen.`,
   }
 });
 
+test('Market Intelligence Summary endpoint and Search Grounding generator parse IDX news, portfolio impacts, and strategy recommendations', async () => {
+  const {
+    clearMarketIntelSummaryCacheForTest,
+    generateMarketIntelligenceSummaryWithDeps,
+  } = await import('./routes/quant.ts');
+  clearMarketIntelSummaryCacheForTest();
+
+  const prevKey = process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+
+  const { server, baseUrl } = await startTestServer();
+  try {
+    const statusRes = await fetch(
+      `${baseUrl}/api/ai/market-intelligence-summary?portfolioId=core-1&focusMode=ALL`
+    );
+    assert.equal(statusRes.status, 200);
+    const statusData = await statusRes.json();
+    assert.equal(statusData.configured, false);
+    assert.equal(statusData.summary, null);
+    assert.ok(statusData.marketSnapshot?.ihsg?.close > 0);
+
+    const unconfRes = await fetch(`${baseUrl}/api/ai/market-intelligence-summary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        portfolioId: 'core-1',
+        portfolioName: 'Core Dividend',
+        totalValueIdr: 100_000_000,
+        cashPct: 25,
+        holdings: [
+          {
+            symbol: 'BBCA',
+            name: 'Bank Central Asia Tbk',
+            sectorName: 'Keuangan',
+            weightPct: 45,
+            dailyChangePct: 1.2,
+            unrealizedPnlPct: 10.5,
+            marketValue: 45_000_000,
+          },
+        ],
+      }),
+    });
+    assert.equal(unconfRes.status, 503);
+    const unconfJson = await unconfRes.json();
+    assert.equal(unconfJson.error, 'AI_NOT_CONFIGURED');
+
+    let capturedModel = '';
+    let capturedTools: unknown = null;
+    const generated = await generateMarketIntelligenceSummaryWithDeps(
+      {
+        latestDate: statusData.marketSnapshot.latestDate,
+        ihsg: statusData.marketSnapshot.ihsg,
+        lq45: statusData.marketSnapshot.lq45,
+        usdIdr: statusData.marketSnapshot.usdIdr,
+        portfolioId: 'core-1',
+        portfolioName: 'Core Dividend',
+        totalValueIdr: 100_000_000,
+        cashPct: 25,
+        holdings: [
+          {
+            symbol: 'BBCA',
+            name: 'Bank Central Asia Tbk',
+            sectorName: 'Keuangan',
+            weightPct: 45,
+            dailyChangePct: 1.2,
+            unrealizedPnlPct: 10.5,
+            marketValue: 45_000_000,
+          },
+          {
+            symbol: 'TLKM',
+            name: 'Telkom Indonesia Tbk',
+            sectorName: 'Infrastruktur',
+            weightPct: 30,
+            dailyChangePct: -0.5,
+            unrealizedPnlPct: -1.4,
+            marketValue: 30_000_000,
+          },
+        ],
+        focusMode: 'ALL',
+      },
+      {
+        apiKey: 'unit-test-key',
+        generateContentFn: async (params) => {
+          capturedModel = params.model;
+          capturedTools = params.config.tools;
+          return {
+            text: `## Judul Utama
+Aliran Modal Asing ke Perbankan Menjaga Optimisme Portofolio BEI
+
+## Sentimen Pasar IDX
+Optimis Konstruktif: Stabilitas nilai tukar Rupiah dan solidnya penyaluran kredit mendorong minat beli pada saham berkapitalisasi besar.
+
+## Ringkasan Harian Persuasif
+Bursa Efek Indonesia hari ini bergerak sehat seiring masuknya aliran dana asing ke saham unggulan berfundamental kuat. Tetap disiplin pada rencana alokasi agar Anda bisa menikmati pertumbuhan jangka panjang tanpa terburu-buru.
+
+## Berita Terkini IDX
+- [Keuangan | Positif] Penyaluran Kredit Nasional Tetap Tangguh: Menopang prospek laba bersih bank-bank besar IDX.
+- [Infrastruktur | Netral] Belanja Modal Jaringan Data Meningkat: Fokus efisiensi operasional menjadi penentu margin emiten telekomunikasi.
+
+## Dampak Terhadap Saham Portofolio
+- BBCA | Positif | Pertahankan (Hold): Porsi 45% Anda di BBCA diuntungkan langsung oleh sentimen net buy asing pada bank tier-1.
+- TLKM | Netral | Akumulasi Bertahap: Koreksi ringan menjadi kesempatan menata harga rata-rata jika porsi masih sesuai batas risiko.
+
+## Rekomendasi Strategi Portofolio
+- [Alokasi Kas] Pertahankan Penyangga Kas 25%: Simpan ruang likuiditas untuk mengantisipasi rotasi sektor atau peluang buy on weakness.
+- [Menengah] Jaga Batas Konsentrasi Tunggal: Evaluasi pemangkasan ringan bila bobot BBCA melewati 50% total nilai portofolio.`,
+            candidates: [
+              {
+                groundingMetadata: {
+                  webSearchQueries: ['berita terbaru IDX IHSG BBCA TLKM hari ini'],
+                  groundingChunks: [
+                    {
+                      web: {
+                        uri: 'https://www.idx.co.id/id/berita/pengumuman',
+                        title: 'Bursa Efek Indonesia — Berita & Pengumuman Pasar',
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          };
+        },
+      }
+    );
+
+    assert.equal(capturedModel, 'gemini-4-hydrogen');
+    assert.deepEqual(capturedTools, [{ googleSearch: {} }]);
+    assert.equal(generated.groundingActive, true);
+    assert.equal(generated.sentimentLabel, 'Optimis Konstruktif');
+    assert.equal(generated.idxNewsHighlights.length, 2);
+    assert.equal(generated.portfolioImpacts.length, 2);
+    assert.equal(generated.portfolioImpacts[0].symbol, 'BBCA');
+    assert.equal(generated.portfolioImpacts[0].weightPct, 45);
+    assert.equal(generated.strategyRecommendations.length, 2);
+    assert.equal(generated.sources[0].domain, 'idx.co.id');
+  } finally {
+    if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+    else delete process.env.GEMINI_API_KEY;
+    clearMarketIntelSummaryCacheForTest();
+    server.close();
+  }
+});
+
 test('Real-time portfolio alert endpoints enforce auth and deliver WebSocket notifications on drop & target profit', async () => {
   const { default: WebSocket } = await import('ws');
   const { adminAuth } = await import('../lib/firebase-admin.ts');
@@ -773,13 +943,15 @@ test('Per-user X-Workspace-User isolation provisions separate Cloud SQL workspac
   let ws: InstanceType<typeof WebSocket> | null = null;
 
   try {
-    // 1. User A gets automatically provisioned workspace
+    // 1. User A gets automatically provisioned workspace with user-coupled portfolio
     const listARes = await fetch(`${baseUrl}/api/portfolios`, {
       headers: { 'X-Workspace-User': userA, 'X-Workspace-Name': 'Investor%20Alpha' },
     });
     assert.equal(listARes.status, 200);
     const listAData = await listARes.json();
     assert.ok(Array.isArray(listAData.portfolios) && listAData.portfolios.length >= 1);
+    assert.equal(listAData.portfolios[0].name, 'Portofolio Investor Alpha');
+    assert.equal(listAData.portfolios[0].summary.holdings.length, 0);
 
     // 2. User A creates a custom portfolio with 25,000,000 IDR initial cash
     const createARes = await fetch(`${baseUrl}/api/portfolios`, {
@@ -798,26 +970,52 @@ test('Per-user X-Workspace-User isolation provisions separate Cloud SQL workspac
     });
     assert.equal(createARes.status, 201);
 
-    // 3. User B gets separate isolated workspace without seeing User A's portfolio
-    const listBRes = await fetch(`${baseUrl}/api/portfolios`, {
-      headers: { 'X-Workspace-User': userB, 'X-Workspace-Name': 'Investor%20Beta' },
+    // 3. User B initializes via /api/workspace/init with custom portfolio name & initial cash without seeing User A's portfolio
+    const initBRes = await fetch(`${baseUrl}/api/workspace/init`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        workspaceId: userB,
+        displayName: 'Investor Beta',
+        portfolioName: 'Dompet Pensiun Beta',
+        initialCash: 15_000_000,
+      }),
     });
-    assert.equal(listBRes.status, 200);
-    const listBData = await listBRes.json();
-    assert.ok(Array.isArray(listBData.portfolios) && listBData.portfolios.length >= 1);
+    assert.equal(initBRes.status, 201);
+    const initBData = await initBRes.json();
+    assert.equal(initBData.portfolios.length, 1);
+    assert.equal(initBData.portfolios[0].name, 'Dompet Pensiun Beta');
+    assert.equal(initBData.portfolios[0].summary.cashBalance, 15_000_000);
     assert.equal(
-      listBData.portfolios.some((p: { name: string }) => p.name === 'Portofolio Khusus Alpha'),
+      initBData.portfolios.some((p: { name: string }) => p.name === 'Portofolio Khusus Alpha'),
       false
     );
 
-    // 4. WebSocket accepts auth:workspace for User A
+    // 4. Renaming User A via PATCH /api/workspace/profile updates User A's default portfolio name
+    const renameARes = await fetch(`${baseUrl}/api/workspace/profile`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Workspace-User': userA,
+        'X-Workspace-Name': 'Investor%20Alpha%20Pro',
+      },
+      body: JSON.stringify({ displayName: 'Investor Alpha Pro' }),
+    });
+    assert.equal(renameARes.status, 200);
+    const listAAfterRename = await fetch(`${baseUrl}/api/portfolios`, {
+      headers: { 'X-Workspace-User': userA, 'X-Workspace-Name': 'Investor%20Alpha%20Pro' },
+    });
+    const listAAfterRenameData = await listAAfterRename.json();
+    assert.equal(listAAfterRenameData.portfolios[0].name, 'Portofolio Investor Alpha Pro');
+
+    // 5. WebSocket accepts auth:workspace for User A
     ws = new WebSocket(wsUrl);
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('Workspace WS auth timeout')), 5000);
       ws!.on('message', (raw) => {
         const msg = JSON.parse(raw.toString()) as Record<string, unknown>;
         if (msg.type === 'connected') {
-          ws!.send(JSON.stringify({ type: 'auth:workspace', userId: userA, displayName: 'Investor Alpha' }));
+          ws!.send(JSON.stringify({ type: 'auth:workspace', userId: userA, displayName: 'Investor Alpha Pro' }));
         } else if (msg.type === 'auth:ok') {
           clearTimeout(timer);
           resolve();

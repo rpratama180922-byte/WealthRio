@@ -1,7 +1,113 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { getTableColumns, getTableName, is, SQL, Table } from 'drizzle-orm';
 
 type Row = Record<string, unknown>;
+
+const MOCK_DB_SNAPSHOT_PATH = path.resolve(process.cwd(), '.data', 'wealthterminal-mockdb.json');
+const IS_TEST_RUNTIME =
+  process.env.NODE_ENV === 'test' ||
+  process.execArgv.some((a) => a.includes('--test')) ||
+  process.argv.some((a) => a.includes('.test.'));
+
+const PERSISTED_TABLES = new Set([
+  'users',
+  'user_settings',
+  'user_preferences',
+  'exchanges',
+  'sectors',
+  'industries',
+  'assets',
+  'asset_identifiers',
+  'asset_metadata',
+  'market_indices',
+  'benchmark_definitions',
+  'provider_mappings',
+  'company_profiles',
+  'shareholders',
+  'dividends',
+  'corporate_actions',
+  'stock_splits',
+  'portfolios',
+  'investment_accounts',
+  'transactions',
+  'cash_movements',
+  'portfolio_targets',
+  'watchlists',
+  'watchlist_items',
+  'alerts',
+  'custom_screeners',
+  'investment_theses',
+  'research_notes',
+  'portfolio_alert_rules',
+  'portfolio_notifications',
+  'audit_logs',
+  'financial_periods',
+  'financial_statements',
+  'financial_statement_items',
+  'financial_ratios',
+  'data_providers',
+  'data_sync_jobs',
+  'data_sync_logs',
+  'data_source_observations',
+]);
+
+function serializeSnapshotValue(val: unknown): unknown {
+  if (val instanceof Date) return { __wtDate: val.toISOString() };
+  if (Array.isArray(val)) return val.map(serializeSnapshotValue);
+  if (val && typeof val === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      out[k] = serializeSnapshotValue(v);
+    }
+    return out;
+  }
+  return val;
+}
+
+function deserializeSnapshotValue(val: unknown): unknown {
+  if (Array.isArray(val)) return val.map(deserializeSnapshotValue);
+  if (val && typeof val === 'object') {
+    const obj = val as Record<string, unknown>;
+    if (typeof obj.__wtDate === 'string' && Object.keys(obj).length === 1) {
+      return new Date(obj.__wtDate);
+    }
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(obj)) {
+      out[k] = deserializeSnapshotValue(v);
+    }
+    return out;
+  }
+  return val;
+}
+
+let persistTimer: NodeJS.Timeout | null = null;
+
+function scheduleSnapshotSave(tableName: string): void {
+  if (IS_TEST_RUNTIME || !PERSISTED_TABLES.has(tableName)) return;
+  if (persistTimer) clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    try {
+      const store = global._mockSqlTables;
+      if (!store) return;
+      const payload: Record<string, unknown[]> = {};
+      for (const tbl of PERSISTED_TABLES) {
+        const rows = store.get(tbl);
+        if (rows && rows.length > 0) {
+          payload[tbl] = rows.map((r) => serializeSnapshotValue(r));
+        }
+      }
+      fs.mkdirSync(path.dirname(MOCK_DB_SNAPSHOT_PATH), { recursive: true });
+      const tmp = `${MOCK_DB_SNAPSHOT_PATH}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(payload), 'utf8');
+      fs.renameSync(tmp, MOCK_DB_SNAPSHOT_PATH);
+    } catch (err) {
+      console.warn('mockDb snapshot save warning:', err instanceof Error ? err.message : err);
+    }
+  }, 150);
+}
 
 interface TableMeta {
   tableName: string;
@@ -48,6 +154,9 @@ const UNIQUE_KEY_GROUPS: Record<string, string[][]> = {
   fx_rates: [['id'], ['baseCurrency', 'quoteCurrency', 'rateDate']],
   market_statistics: [['id'], ['assetId', 'statDate']],
   company_profiles: [['id'], ['assetId']],
+  shareholders: [['id'], ['assetId', 'holderName', 'asOfDate']],
+  corporate_actions: [['id'], ['assetId', 'actionType', 'effectiveDate']],
+  stock_splits: [['id'], ['assetId', 'effectiveDate']],
   financial_periods: [['id'], ['fiscalYear', 'fiscalQuarter', 'periodType']],
   financial_statements: [['id'], ['assetId', 'periodId', 'statementType']],
   financial_statement_items: [['id'], ['statementId', 'lineCode']],
@@ -69,11 +178,51 @@ const UNIQUE_KEY_GROUPS: Record<string, string[][]> = {
 
 declare global {
   var _mockSqlTables: Map<string, Row[]> | undefined;
+  var _mockSqlSnapshotLoaded: boolean | undefined;
 }
 
 function getStore(): Map<string, Row[]> {
   if (!global._mockSqlTables) {
     global._mockSqlTables = new Map<string, Row[]>();
+  }
+  if (!global._mockSqlSnapshotLoaded && !IS_TEST_RUNTIME) {
+    global._mockSqlSnapshotLoaded = true;
+    try {
+      if (fs.existsSync(MOCK_DB_SNAPSHOT_PATH)) {
+        const raw = JSON.parse(fs.readFileSync(MOCK_DB_SNAPSHOT_PATH, 'utf8')) as Record<string, unknown[]>;
+        for (const [tbl, rows] of Object.entries(raw)) {
+          if (Array.isArray(rows)) {
+            global._mockSqlTables.set(
+              tbl,
+              rows.map((r) => deserializeSnapshotValue(r) as Row)
+            );
+          }
+        }
+        // Guard against legacy snapshots that persisted transactions/statements without master assets
+        const loadedAssets = global._mockSqlTables.get('assets') ?? [];
+        const validAssetIds = new Set(loadedAssets.map((a) => String(a.id)));
+        const loadedTxs = global._mockSqlTables.get('transactions') ?? [];
+        const hasOrphanedTxAsset = loadedTxs.some(
+          (t) => t.assetId !== null && t.assetId !== undefined && !validAssetIds.has(String(t.assetId))
+        );
+        const hasOrphanedFinancials =
+          loadedAssets.length === 0 &&
+          ((global._mockSqlTables.get('financial_statements')?.length ?? 0) > 0 ||
+            (global._mockSqlTables.get('portfolio_targets')?.length ?? 0) > 0 ||
+            (global._mockSqlTables.get('watchlist_items')?.length ?? 0) > 0);
+        if (hasOrphanedTxAsset || hasOrphanedFinancials) {
+          console.warn('mockDb snapshot has orphaned asset references; clearing for clean re-seed.');
+          global._mockSqlTables.clear();
+          try {
+            fs.unlinkSync(MOCK_DB_SNAPSHOT_PATH);
+          } catch {
+            // ignore unlink error
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('mockDb snapshot load warning:', err instanceof Error ? err.message : err);
+    }
   }
   return global._mockSqlTables;
 }
@@ -604,6 +753,9 @@ class MockInsertBuilder {
       }
     }
 
+    if (this.rowsToInsert.length > 0) {
+      scheduleSnapshotSave(meta.tableName);
+    }
     return this.shouldReturn ? affected : [];
   }
 
@@ -662,6 +814,9 @@ class MockUpdateBuilder {
       }
     }
 
+    if (updated.length > 0) {
+      scheduleSnapshotSave(meta.tableName);
+    }
     return this.shouldReturn ? updated : [];
   }
 
@@ -707,6 +862,9 @@ class MockDeleteBuilder {
     }
 
     getStore().set(meta.tableName, remaining);
+    if (deleted.length > 0) {
+      scheduleSnapshotSave(meta.tableName);
+    }
     return deleted;
   }
 

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { and, eq, isNull, sql, desc } from 'drizzle-orm';
+import { and, eq, isNull, sql, desc, inArray } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import {
   exchanges,
@@ -32,6 +32,7 @@ import {
   portfolios,
   investmentAccounts,
   transactions,
+  cashMovements,
   portfolioTargets,
   watchlists,
   watchlistItems,
@@ -59,19 +60,33 @@ export function registerMarketSyncListener(listener: MarketSyncListener): () => 
   };
 }
 
+function deterministicUuid(seedKey: string): string {
+  const hash = crypto.createHash('sha256').update(`wealthterminal:${seedKey}`).digest();
+  hash[6] = (hash[6] & 0x0f) | 0x40;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  const hex = hash.subarray(0, 16).toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
 export async function ensureMarketMasterSeeded(): Promise<void> {
   if (seedPromise) return seedPromise;
   seedPromise = (async () => {
     try {
-      const existingAssets = await db.select({ id: assets.id }).from(assets).limit(1);
-      if (existingAssets.length > 0) {
+      const [existingAssets, existingPrices, existingIndexPrices] = await Promise.all([
+        db.select({ id: assets.id }).from(assets).limit(1),
+        db.select({ id: marketPrices.id }).from(marketPrices).limit(1),
+        db.select({ id: indexPrices.id }).from(indexPrices).limit(1),
+      ]);
+      if (existingAssets.length > 0 && existingPrices.length > 0 && existingIndexPrices.length > 0) {
         return;
       }
+      const hasMasterCatalog = existingAssets.length > 0;
 
       // 1. Exchange
       const [idxExchange] = await db
         .insert(exchanges)
         .values({
+          id: deterministicUuid('exchange:IDX'),
           code: 'IDX',
           name: 'Bursa Efek Indonesia (Indonesia Stock Exchange)',
           country: 'ID',
@@ -94,6 +109,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
         await db
           .insert(sectors)
           .values({
+            id: deterministicUuid(`sector:${sec.code}`),
             code: sec.code,
             name: sec.name,
             nameId: sec.nameId,
@@ -107,6 +123,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
           await db
             .insert(industries)
             .values({
+              id: deterministicUuid(`industry:${ind.code}`),
               sectorId: secRow.id,
               code: ind.code,
               name: ind.name,
@@ -127,7 +144,10 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
       ];
       const periodIds: Array<{ year: number; id: string; endDate: string }> = [];
       for (const ps of periodSpecs) {
-        await db.insert(financialPeriods).values(ps).onConflictDoNothing();
+        await db
+          .insert(financialPeriods)
+          .values({ id: deterministicUuid(`period:${ps.label}`), ...ps })
+          .onConflictDoNothing();
         const [row] = await db
           .select()
           .from(financialPeriods)
@@ -139,6 +159,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
       // 4. Data Providers
       const providersSeed = [
         {
+          id: deterministicUuid('provider:YAHOO_IDX'),
           code: 'YAHOO_IDX',
           name: 'Yahoo Finance IDX Feed (.JK)',
           providerType: 'MARKET_OHLCV',
@@ -147,6 +168,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
           healthStatus: 'HEALTHY',
         },
         {
+          id: deterministicUuid('provider:IDX_REFERENCE'),
           code: 'IDX_REFERENCE',
           name: 'IDX/BEI Master Reference & Disclosure Registry',
           providerType: 'FUNDAMENTAL_MASTER',
@@ -155,6 +177,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
           healthStatus: 'HEALTHY',
         },
         {
+          id: deterministicUuid('provider:BI_MACRO_FEED'),
           code: 'BI_MACRO_FEED',
           name: 'Bank Indonesia FX & Rate Reference',
           providerType: 'MACRO',
@@ -178,11 +201,15 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
       const tradingDates = generateTradingDates('2024-06-03', '2026-11-24');
 
       for (const idxSpec of indicesSeed) {
-        await db.insert(marketIndices).values(idxSpec).onConflictDoNothing();
+        await db
+          .insert(marketIndices)
+          .values({ id: deterministicUuid(`index:${idxSpec.symbol}`), ...idxSpec })
+          .onConflictDoNothing();
         const [idxRow] = await db.select().from(marketIndices).where(eq(marketIndices.symbol, idxSpec.symbol)).limit(1);
         await db
           .insert(benchmarkDefinitions)
           .values({
+            id: deterministicUuid(`benchmark:${idxSpec.symbol}`),
             symbol: idxSpec.symbol,
             name: idxSpec.name,
             description: idxSpec.description,
@@ -233,6 +260,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
         await db
           .insert(assets)
           .values({
+            id: deterministicUuid(`asset:${co.symbol}`),
             exchangeId,
             sectorId,
             industryId,
@@ -281,31 +309,37 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
           })
           .onConflictDoNothing();
 
-        await db
-          .insert(companyProfiles)
-          .values({
-            assetId: assetRow.id,
-            overview: co.overview,
-            businessSegments: co.businessSegments,
-            management: co.management,
-            auditor: co.auditor,
-            competitiveLandscape: `Emiten terkemuka pada sektor ${co.sectorCode} di Bursa Efek Indonesia.`,
-            sourceProvider: 'IDX_REFERENCE',
-          })
-          .onConflictDoNothing();
+        if (!hasMasterCatalog) {
+          await db
+            .insert(companyProfiles)
+            .values({
+              assetId: assetRow.id,
+              overview: co.overview,
+              businessSegments: co.businessSegments,
+              management: co.management,
+              auditor: co.auditor,
+              competitiveLandscape: `Emiten terkemuka pada sektor ${co.sectorCode} di Bursa Efek Indonesia.`,
+              sourceProvider: 'IDX_REFERENCE',
+            })
+            .onConflictDoNothing();
 
-        for (const sh of co.shareholders) {
-          await db.insert(shareholders).values({
-            assetId: assetRow.id,
-            holderName: sh.holderName,
-            holderType: sh.holderType,
-            shares: String(Math.round((co.sharesOutstanding * sh.ownershipPct) / 100)),
-            ownershipPct: sh.ownershipPct.toFixed(4),
-            asOfDate: '2025-12-31',
-          });
+          for (const sh of co.shareholders) {
+            await db
+              .insert(shareholders)
+              .values({
+                assetId: assetRow.id,
+                holderName: sh.holderName,
+                holderType: sh.holderType,
+                shares: String(Math.round((co.sharesOutstanding * sh.ownershipPct) / 100)),
+                ownershipPct: sh.ownershipPct.toFixed(4),
+                asOfDate: '2025-12-31',
+              })
+              .onConflictDoNothing();
+          }
         }
 
         // Statements & Ratios across FY2022-FY2025
+        if (!hasMasterCatalog) {
         const multiScale = [0.78, 0.86, 0.94, 1.0];
         for (let pi = 0; pi < periodIds.length; pi++) {
           const p = periodIds[pi];
@@ -461,25 +495,32 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
         }
 
         for (const ca of co.corporateActions ?? []) {
-          await db.insert(corporateActions).values({
-            assetId: assetRow.id,
-            actionType: ca.actionType,
-            effectiveDate: ca.effectiveDate,
-            ratioNumerator: ca.ratioNumerator ? String(ca.ratioNumerator) : null,
-            ratioDenominator: ca.ratioDenominator ? String(ca.ratioDenominator) : null,
-            description: ca.description,
-            sourceProvider: 'IDX_REFERENCE',
-          });
-          if (ca.actionType === 'STOCK_SPLIT' && ca.ratioNumerator && ca.ratioDenominator) {
-            await db.insert(stockSplits).values({
+          await db
+            .insert(corporateActions)
+            .values({
               assetId: assetRow.id,
+              actionType: ca.actionType,
               effectiveDate: ca.effectiveDate,
-              oldShares: String(ca.ratioDenominator),
-              newShares: String(ca.ratioNumerator),
-              isReverse: false,
-            });
+              ratioNumerator: ca.ratioNumerator ? String(ca.ratioNumerator) : null,
+              ratioDenominator: ca.ratioDenominator ? String(ca.ratioDenominator) : null,
+              description: ca.description,
+              sourceProvider: 'IDX_REFERENCE',
+            })
+            .onConflictDoNothing();
+          if (ca.actionType === 'STOCK_SPLIT' && ca.ratioNumerator && ca.ratioDenominator) {
+            await db
+              .insert(stockSplits)
+              .values({
+                assetId: assetRow.id,
+                effectiveDate: ca.effectiveDate,
+                oldShares: String(ca.ratioDenominator),
+                newShares: String(ca.ratioNumerator),
+                isReverse: false,
+              })
+              .onConflictDoNothing();
           }
         }
+        } // end !hasMasterCatalog
 
         // Baseline historical prices
         const series = buildBaselineSeries(
@@ -534,7 +575,18 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
 
 const userSeedPromises = new Map<string, Promise<void>>();
 
-export async function ensureUserWorkspaceSeeded(userId: string): Promise<void> {
+export interface WorkspaceSeedOptions {
+  displayName?: string;
+  portfolioName?: string;
+  initialCash?: number;
+  strategyType?: string;
+  seedStarterHoldings?: boolean;
+}
+
+export async function ensureUserWorkspaceSeeded(
+  userId: string,
+  options: WorkspaceSeedOptions = {}
+): Promise<void> {
   const inflight = userSeedPromises.get(userId);
   if (inflight) return inflight;
 
@@ -548,139 +600,197 @@ export async function ensureUserWorkspaceSeeded(userId: string): Promise<void> {
     const existingAfter = await db.select({ id: portfolios.id }).from(portfolios).where(eq(portfolios.userId, userId)).limit(1);
     if (existingAfter.length > 0) return;
 
-  const [corePort] = await db
-    .insert(portfolios)
-    .values({
-      userId,
-      name: 'Portofolio Inti BEI',
-      description: 'Alokasi jangka panjang saham blue-chip dan dividen Bursa Efek Indonesia',
-      strategyType: 'CORE_VALUE_DIVIDEND',
-      baseCurrency: 'IDR',
-      costBasisMethod: 'AVG_COST',
-      benchmarkSymbol: '^JKSE',
-      isDefault: true,
-      notes: 'Fokus emiten LQ45 dengan ROE > 15% dan konsistensi dividen.',
-    })
-    .returning();
+    const cleanName = (options.displayName || 'Investor Utama').trim().slice(0, 60) || 'Investor Utama';
+    const isPrimaryDemoUser =
+      cleanName === 'Investor Utama' &&
+      options.initialCash === undefined &&
+      options.seedStarterHoldings !== false &&
+      !options.portfolioName;
 
-  const [stockbitAcc] = await db
-    .insert(investmentAccounts)
-    .values({
-      userId,
-      portfolioId: corePort.id,
-      brokerName: 'Stockbit Sekuritas (XL)',
-      accountCode: 'XL-884102',
-      rdnBank: 'BCA',
-      buyFeePct: '0.001500',
-      sellFeePct: '0.002500',
-    })
-    .returning();
+    const defaultPortfolioName =
+      options.portfolioName?.trim() ||
+      (isPrimaryDemoUser ? 'Portofolio Investor Utama' : `Portofolio ${cleanName}`);
 
-  await db.insert(investmentAccounts).values({
-    userId,
-    portfolioId: corePort.id,
-    brokerName: 'Mandiri Sekuritas (CC)',
-    accountCode: 'CC-309214',
-    rdnBank: 'Mandiri',
-    buyFeePct: '0.001800',
-    sellFeePct: '0.002800',
-  });
-
-  const targetSymbols = ['BBCA', 'BBRI', 'BMRI', 'TLKM', 'ASII', 'ICBP'];
-  const assetRows = await db.select().from(assets);
-  const symToId = new Map(assetRows.map((a) => [a.symbol, a.id]));
-
-  const starterTxs = [
-    { symbol: null, txType: 'DEPOSIT', txDate: new Date('2025-01-10T03:00:00Z'), units: '1', price: '150000000', gross: '150000000', fee: '0', tax: '0', net: '150000000', notes: 'Setoran modal awal RDN BCA' },
-    { symbol: 'BBCA', txType: 'BUY', txDate: new Date('2025-01-15T04:00:00Z'), units: '3500', price: '9250', gross: '32375000', fee: '48562.5', tax: '0', net: '32423562.5', notes: 'Akumulasi inti perbankan CASA tinggi' },
-    { symbol: 'BBRI', txType: 'BUY', txDate: new Date('2025-02-05T04:00:00Z'), units: '6000', price: '4350', gross: '26100000', fee: '39150', tax: '0', net: '26139150', notes: 'Value entry di PBV < 2.1x' },
-    { symbol: 'BMRI', txType: 'BUY', txDate: new Date('2025-03-10T04:00:00Z'), units: '4000', price: '5900', gross: '23600000', fee: '35400', tax: '0', net: '23635400', notes: 'Wholesale banking leader' },
-    { symbol: 'TLKM', txType: 'BUY', txDate: new Date('2025-04-02T04:00:00Z'), units: '7000', price: '2850', gross: '19950000', fee: '29925', tax: '0', net: '19979925', notes: 'Defensive yield + data center catalyst' },
-    { symbol: 'ICBP', txType: 'BUY', txDate: new Date('2025-05-12T04:00:00Z'), units: '1500', price: '10800', gross: '16200000', fee: '24300', tax: '0', net: '16224300', notes: 'Consumer staple defensif' },
-    { symbol: 'BBCA', txType: 'DIVIDEND', txDate: new Date('2025-04-11T04:00:00Z'), units: '3500', price: '250', gross: '875000', fee: '0', tax: '87500', net: '787500', notes: 'Dividen Tunai Final FY2024' },
-    { symbol: 'BMRI', txType: 'DIVIDEND', txDate: new Date('2025-04-25T04:00:00Z'), units: '4000', price: '466', gross: '1864000', fee: '0', tax: '186400', net: '1677600', notes: 'Dividen Tunai Final FY2024' },
-  ];
-
-  for (const t of starterTxs) {
-    await db.insert(transactions).values({
-      userId,
-      portfolioId: corePort.id,
-      accountId: stockbitAcc.id,
-      assetId: t.symbol ? symToId.get(t.symbol) ?? null : null,
-      txType: t.txType,
-      txDate: t.txDate,
-      units: t.units,
-      price: t.price,
-      grossAmount: t.gross,
-      feeAmount: t.fee,
-      taxAmount: t.tax,
-      netAmount: t.net,
-      notes: t.notes,
-    });
-  }
-
-  const targetWeights: Record<string, string> = {
-    BBCA: '25.0000',
-    BBRI: '20.0000',
-    BMRI: '20.0000',
-    TLKM: '15.0000',
-    ASII: '10.0000',
-    ICBP: '10.0000',
-  };
-  for (const sym of targetSymbols) {
-    const aid = symToId.get(sym);
-    if (aid) {
-      await db
-        .insert(portfolioTargets)
-        .values({ portfolioId: corePort.id, assetId: aid, targetWeightPct: targetWeights[sym] })
-        .onConflictDoNothing();
-    }
-  }
-
-  // Default Watchlist
-  const [wl] = await db
-    .insert(watchlists)
-    .values({ userId, name: 'LQ45 Pantauan Utama', description: 'Saham berkualitas tinggi siap akumulasi saat koreksi' })
-    .returning();
-
-  for (const sym of ['BBCA', 'BMRI', 'UNTR', 'MIKA', 'ACES']) {
-    const aid = symToId.get(sym);
-    if (aid) {
-      await db.insert(watchlistItems).values({ watchlistId: wl.id, assetId: aid, note: 'Kualitas neraca kuat' }).onConflictDoNothing();
-    }
-  }
-
-  // Default Thesis & Research Note
-  const bbcaId = symToId.get('BBCA');
-  if (bbcaId) {
-    const [thesis] = await db
-      .insert(investmentTheses)
+    const [corePort] = await db
+      .insert(portfolios)
       .values({
         userId,
-        assetId: bbcaId,
-        portfolioId: corePort.id,
-        title: 'Tesis Akumulasi Jangka Panjang BBCA — Dominasi CASA & Kualitas Aset',
-        conviction: 'HIGH',
-        horizon: '3-5 Tahun',
-        targetPrice: '11500',
-        entryRationale: 'CASA di atas 80% menjaga Cost of Fund terendah di industri; ROE > 20% konsisten.',
-        exitRationale: 'Evaluasi ulang jika NPL naik di atas 2.5% atau PBV melampaui 5.5x tanpa akselerasi pertumbuhan laba.',
-        riskFactors: 'Perlambatan kredit korporasi nasional dan arus keluar modal asing.',
-        catalysts: 'Pertumbuhan transaksi digital myBCA & ekspansi margin bunga bersih.',
+        name: defaultPortfolioName.slice(0, 80),
+        description: isPrimaryDemoUser
+          ? 'Alokasi jangka panjang saham blue-chip dan dividen Bursa Efek Indonesia'
+          : `Portofolio investasi pribadi milik ${cleanName} di Bursa Efek Indonesia`,
+        strategyType: options.strategyType || (isPrimaryDemoUser ? 'CORE_VALUE_DIVIDEND' : 'CORE_VALUE'),
+        baseCurrency: 'IDR',
+        costBasisMethod: 'AVG_COST',
+        benchmarkSymbol: '^JKSE',
+        isDefault: true,
+        notes: isPrimaryDemoUser
+          ? 'Fokus emiten LQ45 dengan ROE > 15% dan konsistensi dividen.'
+          : `Workspace terisolasi milik ${cleanName}. Catat setoran RDN dan transaksi beli/jual secara mandiri.`,
       })
       .returning();
 
-    await db.insert(researchNotes).values({
-      userId,
-      thesisId: thesis.id,
-      assetId: bbcaId,
-      portfolioId: corePort.id,
-      title: 'Catatan Tinjauan Kinerja Kuartalan BBCA',
-      category: 'RESEARCH',
-      content: 'Rasio efisiensi (BOPO) terjaga rendah; pertumbuhan kredit korporasi dan konsumer seimbang dengan pencadangan solid.',
-      tags: ['banking', 'core', 'lq45'],
-    });
-  }
+    const shortCode = userId.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase() || '884102';
+    const [stockbitAcc] = await db
+      .insert(investmentAccounts)
+      .values({
+        userId,
+        portfolioId: corePort.id,
+        brokerName: 'Stockbit Sekuritas (XL)',
+        accountCode: `XL-${shortCode}`,
+        rdnBank: 'BCA',
+        buyFeePct: '0.001500',
+        sellFeePct: '0.002500',
+      })
+      .returning();
+
+    const assetRows = await db.select().from(assets);
+    const symToId = new Map(assetRows.map((a) => [a.symbol, a.id]));
+
+    if (isPrimaryDemoUser) {
+      await db.insert(investmentAccounts).values({
+        userId,
+        portfolioId: corePort.id,
+        brokerName: 'Mandiri Sekuritas (CC)',
+        accountCode: `CC-${shortCode}`,
+        rdnBank: 'Mandiri',
+        buyFeePct: '0.001800',
+        sellFeePct: '0.002800',
+      });
+
+      const targetSymbols = ['BBCA', 'BBRI', 'BMRI', 'TLKM', 'ASII', 'ICBP'];
+      const starterTxs = [
+        { symbol: null, txType: 'DEPOSIT', txDate: new Date('2025-01-10T03:00:00Z'), units: '1', price: '150000000', gross: '150000000', fee: '0', tax: '0', net: '150000000', notes: 'Setoran modal awal RDN BCA' },
+        { symbol: 'BBCA', txType: 'BUY', txDate: new Date('2025-01-15T04:00:00Z'), units: '3500', price: '9250', gross: '32375000', fee: '48562.5', tax: '0', net: '32423562.5', notes: 'Akumulasi inti perbankan CASA tinggi' },
+        { symbol: 'BBRI', txType: 'BUY', txDate: new Date('2025-02-05T04:00:00Z'), units: '6000', price: '4350', gross: '26100000', fee: '39150', tax: '0', net: '26139150', notes: 'Value entry di PBV < 2.1x' },
+        { symbol: 'BMRI', txType: 'BUY', txDate: new Date('2025-03-10T04:00:00Z'), units: '4000', price: '5900', gross: '23600000', fee: '35400', tax: '0', net: '23635400', notes: 'Wholesale banking leader' },
+        { symbol: 'TLKM', txType: 'BUY', txDate: new Date('2025-04-02T04:00:00Z'), units: '7000', price: '2850', gross: '19950000', fee: '29925', tax: '0', net: '19979925', notes: 'Defensive yield + data center catalyst' },
+        { symbol: 'ICBP', txType: 'BUY', txDate: new Date('2025-05-12T04:00:00Z'), units: '1500', price: '10800', gross: '16200000', fee: '24300', tax: '0', net: '16224300', notes: 'Consumer staple defensif' },
+        { symbol: 'BBCA', txType: 'DIVIDEND', txDate: new Date('2025-04-11T04:00:00Z'), units: '3500', price: '250', gross: '875000', fee: '0', tax: '87500', net: '787500', notes: 'Dividen Tunai Final FY2024' },
+        { symbol: 'BMRI', txType: 'DIVIDEND', txDate: new Date('2025-04-25T04:00:00Z'), units: '4000', price: '466', gross: '1864000', fee: '0', tax: '186400', net: '1677600', notes: 'Dividen Tunai Final FY2024' },
+      ];
+
+      for (const t of starterTxs) {
+        await db.insert(transactions).values({
+          userId,
+          portfolioId: corePort.id,
+          accountId: stockbitAcc.id,
+          assetId: t.symbol ? symToId.get(t.symbol) ?? null : null,
+          txType: t.txType,
+          txDate: t.txDate,
+          units: t.units,
+          price: t.price,
+          grossAmount: t.gross,
+          feeAmount: t.fee,
+          taxAmount: t.tax,
+          netAmount: t.net,
+          notes: t.notes,
+        });
+      }
+
+      const targetWeights: Record<string, string> = {
+        BBCA: '25.0000',
+        BBRI: '20.0000',
+        BMRI: '20.0000',
+        TLKM: '15.0000',
+        ASII: '10.0000',
+        ICBP: '10.0000',
+      };
+      for (const sym of targetSymbols) {
+        const aid = symToId.get(sym);
+        if (aid) {
+          await db
+            .insert(portfolioTargets)
+            .values({ portfolioId: corePort.id, assetId: aid, targetWeightPct: targetWeights[sym] })
+            .onConflictDoNothing();
+        }
+      }
+
+      const [wl] = await db
+        .insert(watchlists)
+        .values({ userId, name: 'LQ45 Pantauan Utama', description: 'Saham berkualitas tinggi siap akumulasi saat koreksi' })
+        .returning();
+
+      for (const sym of ['BBCA', 'BMRI', 'UNTR', 'MIKA', 'ACES']) {
+        const aid = symToId.get(sym);
+        if (aid) {
+          await db.insert(watchlistItems).values({ watchlistId: wl.id, assetId: aid, note: 'Kualitas neraca kuat' }).onConflictDoNothing();
+        }
+      }
+
+      const bbcaId = symToId.get('BBCA');
+      if (bbcaId) {
+        const [thesis] = await db
+          .insert(investmentTheses)
+          .values({
+            userId,
+            assetId: bbcaId,
+            portfolioId: corePort.id,
+            title: 'Tesis Akumulasi Jangka Panjang BBCA — Dominasi CASA & Kualitas Aset',
+            conviction: 'HIGH',
+            horizon: '3-5 Tahun',
+            targetPrice: '11500',
+            entryRationale: 'CASA di atas 80% menjaga Cost of Fund terendah di industri; ROE > 20% konsisten.',
+            exitRationale: 'Evaluasi ulang jika NPL naik di atas 2.5% atau PBV melampaui 5.5x tanpa akselerasi pertumbuhan laba.',
+            riskFactors: 'Perlambatan kredit korporasi nasional dan arus keluar modal asing.',
+            catalysts: 'Pertumbuhan transaksi digital myBCA & ekspansi margin bunga bersih.',
+          })
+          .returning();
+
+        await db.insert(researchNotes).values({
+          userId,
+          thesisId: thesis.id,
+          assetId: bbcaId,
+          portfolioId: corePort.id,
+          title: 'Catatan Tinjauan Kinerja Kuartalan BBCA',
+          category: 'RESEARCH',
+          content: 'Rasio efisiensi (BOPO) terjaga rendah; pertumbuhan kredit korporasi dan konsumer seimbang dengan pencadangan solid.',
+          tags: ['banking', 'core', 'lq45'],
+        });
+      }
+    } else {
+      const initialCash =
+        options.initialCash !== undefined && Number.isFinite(options.initialCash) && options.initialCash > 0
+          ? options.initialCash
+          : 0;
+      if (initialCash > 0) {
+        const now = new Date();
+        const [depTx] = await db
+          .insert(transactions)
+          .values({
+            userId,
+            portfolioId: corePort.id,
+            accountId: stockbitAcc.id,
+            assetId: null,
+            txType: 'DEPOSIT',
+            txDate: now,
+            units: '1.0000',
+            price: initialCash.toFixed(4),
+            grossAmount: initialCash.toFixed(4),
+            feeAmount: '0.0000',
+            taxAmount: '0.0000',
+            netAmount: initialCash.toFixed(4),
+            notes: `Setoran modal awal RDN ${cleanName}`,
+          })
+          .returning();
+
+        await db.insert(cashMovements).values({
+          portfolioId: corePort.id,
+          accountId: stockbitAcc.id,
+          transactionId: depTx.id,
+          movementType: 'CREDIT',
+          amount: initialCash.toFixed(4),
+          movementDate: now,
+          description: `Setoran modal awal RDN ${cleanName}`,
+        });
+      }
+
+      await db.insert(watchlists).values({
+        userId,
+        name: `Pantauan ${cleanName}`,
+        description: `Daftar pantauan saham pribadi milik ${cleanName}`,
+      });
+    }
   })();
 
   userSeedPromises.set(userId, run);
@@ -1162,6 +1272,11 @@ export class DataSynchronizationService {
         }
       }
 
+      // Kick off non-blocking annual financial statements sync from Yahoo Fundamentals for stale/baseline symbols
+      this.syncCatalogFinancials(requestedSymbols).catch((finErr) => {
+        console.warn('Background financial statements sync warning:', finErr instanceof Error ? finErr.message : finErr);
+      });
+
       return { jobId: job.id, status: finalStatus, processed, rejected, updatedSymbols, errors };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Error tidak terduga pada sinkronisasi';
@@ -1172,6 +1287,322 @@ export class DataSynchronizationService {
       throw err;
     }
   }
+
+  async syncStockFinancials(
+    symbol: string,
+    opts?: { force?: boolean }
+  ): Promise<{ ok: boolean; symbol: string; periodsUpdated: number; sourceProvider: string; error?: string }> {
+    await ensureMarketMasterSeeded();
+    const cleanSym = symbol.toUpperCase().replace(/\.JK$/i, '');
+    const [asset] = await db.select().from(assets).where(eq(assets.symbol, cleanSym)).limit(1);
+    if (!asset) {
+      return { ok: false, symbol: cleanSym, periodsUpdated: 0, sourceProvider: 'IDX_REFERENCE', error: 'Emiten tidak ditemukan.' };
+    }
+
+    if (!opts?.force) {
+      const existingYahoo = await db
+        .select({ id: financialStatements.id })
+        .from(financialStatements)
+        .where(and(eq(financialStatements.assetId, asset.id), eq(financialStatements.sourceProvider, 'YAHOO_FUNDAMENTALS')))
+        .limit(1);
+      if (existingYahoo.length > 0) {
+        return { ok: true, symbol: cleanSym, periodsUpdated: 0, sourceProvider: 'YAHOO_FUNDAMENTALS' };
+      }
+    }
+
+    const [latestFx] = await db
+      .select()
+      .from(fxRates)
+      .where(eq(fxRates.baseCurrency, 'USD'))
+      .orderBy(desc(fxRates.rateDate))
+      .limit(1);
+    const fxUsdIdr = latestFx && Number(latestFx.rate) > 1000 ? Number(latestFx.rate) : 15850;
+
+    const webRes = await this.yahoo.fetchAnnualFinancialStatements(asset.symbol, asset.yahooSymbol, fxUsdIdr);
+    if (!webRes.ok || webRes.periods.length === 0) {
+      return { ok: false, symbol: cleanSym, periodsUpdated: 0, sourceProvider: 'IDX_REFERENCE', error: webRes.error };
+    }
+
+    const existingStmts = await db.select().from(financialStatements).where(eq(financialStatements.assetId, asset.id));
+    if (existingStmts.length > 0) {
+      await db.delete(financialStatementItems).where(inArray(financialStatementItems.statementId, existingStmts.map((s) => s.id)));
+      await db.delete(financialStatements).where(eq(financialStatements.assetId, asset.id));
+    }
+
+    const [latestPrice] = await db
+      .select()
+      .from(marketPrices)
+      .where(eq(marketPrices.assetId, asset.id))
+      .orderBy(desc(marketPrices.priceDate))
+      .limit(1);
+    const [latestDiv] = await db
+      .select()
+      .from(dividends)
+      .where(eq(dividends.assetId, asset.id))
+      .orderBy(desc(dividends.fiscalYear))
+      .limit(1);
+
+    const refPrice = latestPrice ? Number(latestPrice.close) : 0;
+    const refShares =
+      webRes.periods[webRes.periods.length - 1]?.dilutedShares ??
+      (asset.sharesOutstanding ? Number(asset.sharesOutstanding) : 0);
+    const refDps = latestDiv ? Number(latestDiv.dps) : 0;
+
+    let updatedCount = 0;
+    for (let i = 0; i < webRes.periods.length; i++) {
+      const p = webRes.periods[i];
+      const prev = i > 0 ? webRes.periods[i - 1] : null;
+      const periodLabel = `FY ${p.fiscalYear}`;
+      await db
+        .insert(financialPeriods)
+        .values({
+          fiscalYear: p.fiscalYear,
+          fiscalQuarter: 0,
+          periodType: 'ANNUAL',
+          periodEndDate: p.asOfDate,
+          label: periodLabel,
+        })
+        .onConflictDoNothing();
+      const [periodRow] = await db
+        .select()
+        .from(financialPeriods)
+        .where(eq(financialPeriods.label, periodLabel))
+        .limit(1);
+      if (!periodRow) continue;
+
+      const [incStmt] = await db
+        .insert(financialStatements)
+        .values({
+          assetId: asset.id,
+          periodId: periodRow.id,
+          statementType: 'INCOME',
+          currency: 'IDR',
+          publicationDate: p.publicationDate,
+          sourceProvider: 'YAHOO_FUNDAMENTALS',
+          isAudited: true,
+        })
+        .returning();
+
+      if (incStmt) {
+        const incItems: Array<{ statementId: string; lineCode: string; lineName: string; amount: string; displayOrder: number }> = [
+          { statementId: incStmt.id, lineCode: 'REVENUE', lineName: 'Pendapatan Usaha', amount: String(p.revenue), displayOrder: 1 },
+        ];
+        if (p.grossProfit !== null) {
+          incItems.push({ statementId: incStmt.id, lineCode: 'GROSS_PROFIT', lineName: 'Laba Bruto', amount: String(p.grossProfit), displayOrder: 2 });
+        }
+        if (p.operatingIncome !== null) {
+          incItems.push({ statementId: incStmt.id, lineCode: 'OPERATING_PROFIT', lineName: 'Laba Usaha', amount: String(p.operatingIncome), displayOrder: 3 });
+        }
+        incItems.push({ statementId: incStmt.id, lineCode: 'NET_INCOME', lineName: 'Laba Bersih Tahun Berjalan', amount: String(p.netIncome), displayOrder: 4 });
+        await db.insert(financialStatementItems).values(incItems).onConflictDoNothing();
+      }
+
+      const [balStmt] = await db
+        .insert(financialStatements)
+        .values({
+          assetId: asset.id,
+          periodId: periodRow.id,
+          statementType: 'BALANCE',
+          currency: 'IDR',
+          publicationDate: p.publicationDate,
+          sourceProvider: 'YAHOO_FUNDAMENTALS',
+          isAudited: true,
+        })
+        .returning();
+
+      if (balStmt) {
+        await db
+          .insert(financialStatementItems)
+          .values([
+            { statementId: balStmt.id, lineCode: 'CASH', lineName: 'Kas & Setara Kas', amount: String(p.cash), displayOrder: 1 },
+            { statementId: balStmt.id, lineCode: 'TOTAL_ASSETS', lineName: 'Total Aset', amount: String(p.totalAssets), displayOrder: 2 },
+            { statementId: balStmt.id, lineCode: 'TOTAL_DEBT', lineName: 'Total Utang Berbunga', amount: String(p.totalDebt), displayOrder: 3 },
+            { statementId: balStmt.id, lineCode: 'TOTAL_LIABILITIES', lineName: 'Total Liabilitas', amount: String(p.totalLiabilities), displayOrder: 4 },
+            { statementId: balStmt.id, lineCode: 'TOTAL_EQUITY', lineName: 'Total Ekuitas', amount: String(p.totalEquity), displayOrder: 5 },
+          ])
+          .onConflictDoNothing();
+      }
+
+      const [cfStmt] = await db
+        .insert(financialStatements)
+        .values({
+          assetId: asset.id,
+          periodId: periodRow.id,
+          statementType: 'CASHFLOW',
+          currency: 'IDR',
+          publicationDate: p.publicationDate,
+          sourceProvider: 'YAHOO_FUNDAMENTALS',
+          isAudited: true,
+        })
+        .returning();
+
+      if (cfStmt) {
+        const cfItems: Array<{ statementId: string; lineCode: string; lineName: string; amount: string; displayOrder: number }> = [];
+        if (p.cfo !== null) {
+          cfItems.push({ statementId: cfStmt.id, lineCode: 'CFO', lineName: 'Arus Kas Operasi (CFO)', amount: String(p.cfo), displayOrder: 1 });
+        }
+        if (p.capex !== null) {
+          cfItems.push({ statementId: cfStmt.id, lineCode: 'CAPEX', lineName: 'Belanja Modal (CapEx)', amount: String(-Math.abs(p.capex)), displayOrder: 2 });
+        }
+        if (p.fcf !== null) {
+          cfItems.push({ statementId: cfStmt.id, lineCode: 'FCF', lineName: 'Free Cash Flow (FCF)', amount: String(p.fcf), displayOrder: 3 });
+        }
+        if (cfItems.length > 0) {
+          await db.insert(financialStatementItems).values(cfItems).onConflictDoNothing();
+        }
+      }
+
+      const sharesForPeriod = p.dilutedShares ?? refShares;
+      const eps =
+        p.basicEps !== null && Number.isFinite(p.basicEps)
+          ? p.basicEps
+          : sharesForPeriod > 0
+            ? p.netIncome / sharesForPeriod
+            : 0;
+      const bvps = sharesForPeriod > 0 ? p.totalEquity / sharesForPeriod : 0;
+      const per = eps > 0 && refPrice > 0 ? refPrice / eps : null;
+      const pbv = bvps > 0 && refPrice > 0 ? refPrice / bvps : null;
+      const roe = p.totalEquity > 0 ? (p.netIncome / p.totalEquity) * 100 : 0;
+      const roa = p.totalAssets > 0 ? (p.netIncome / p.totalAssets) * 100 : 0;
+      const opBase = p.operatingIncome ?? p.netIncome * 1.25;
+      const roic = p.totalEquity + p.totalDebt > 0 ? ((opBase * 0.78) / (p.totalEquity + p.totalDebt)) * 100 : 0;
+      const der = p.totalEquity > 0 ? p.totalDebt / p.totalEquity : 0;
+      const grossMargin = p.revenue > 0 && p.grossProfit !== null ? (p.grossProfit / p.revenue) * 100 : null;
+      const opMargin = p.revenue > 0 && p.operatingIncome !== null ? (p.operatingIncome / p.revenue) * 100 : null;
+      const netMargin = p.revenue > 0 ? (p.netIncome / p.revenue) * 100 : 0;
+      const revGrowth = prev && prev.revenue > 0 ? ((p.revenue - prev.revenue) / prev.revenue) * 100 : 0;
+      const niGrowth =
+        prev && Math.abs(prev.netIncome) > 0 ? ((p.netIncome - prev.netIncome) / Math.abs(prev.netIncome)) * 100 : 0;
+      const dpsAnnual =
+        p.cashDividendsPaid && sharesForPeriod > 0
+          ? p.cashDividendsPaid / sharesForPeriod
+          : refDps;
+      const divYield = refPrice > 0 && dpsAnnual > 0 ? (dpsAnnual / refPrice) * 100 : 0;
+      const payout = eps > 0 && dpsAnnual > 0 ? (dpsAnnual / eps) * 100 : 0;
+      const marketCap = refPrice > 0 && sharesForPeriod > 0 ? refPrice * sharesForPeriod : 0;
+      const ev = marketCap + p.totalDebt - p.cash;
+      const ebitdaApprox = opBase > 0 ? opBase * 1.15 : 0;
+      const evEbitda = ebitdaApprox > 0 && ev > 0 ? ev / ebitdaApprox : null;
+      const peg = per !== null && niGrowth > 1 ? per / niGrowth : null;
+
+      await db
+        .insert(financialRatios)
+        .values({
+          assetId: asset.id,
+          periodId: periodRow.id,
+          asOfDate: p.asOfDate,
+          per: per !== null ? per.toFixed(4) : null,
+          pbv: pbv !== null ? pbv.toFixed(4) : null,
+          peg: peg !== null ? peg.toFixed(4) : null,
+          evEbitda: evEbitda !== null ? evEbitda.toFixed(4) : null,
+          roePct: roe.toFixed(4),
+          roaPct: roa.toFixed(4),
+          roicPct: roic.toFixed(4),
+          der: der.toFixed(4),
+          currentRatio: '1.5000',
+          grossMarginPct: grossMargin !== null ? grossMargin.toFixed(4) : null,
+          operatingMarginPct: opMargin !== null ? opMargin.toFixed(4) : null,
+          netMarginPct: netMargin.toFixed(4),
+          revenueGrowthPct: revGrowth.toFixed(4),
+          epsGrowthPct: niGrowth.toFixed(4),
+          netIncomeGrowthPct: niGrowth.toFixed(4),
+          dividendYieldPct: divYield.toFixed(4),
+          payoutRatioPct: payout.toFixed(4),
+          eps: eps.toFixed(4),
+          bvps: bvps.toFixed(4),
+          freeCashFlow: p.fcf !== null ? p.fcf.toFixed(2) : null,
+          sourceProvider: 'YAHOO_FUNDAMENTALS',
+        })
+        .onConflictDoUpdate({
+          target: [financialRatios.assetId, financialRatios.periodId],
+          set: {
+            asOfDate: sql`excluded.as_of_date`,
+            per: sql`excluded.per`,
+            pbv: sql`excluded.pbv`,
+            peg: sql`excluded.peg`,
+            evEbitda: sql`excluded.ev_ebitda`,
+            roePct: sql`excluded.roe_pct`,
+            roaPct: sql`excluded.roa_pct`,
+            roicPct: sql`excluded.roic_pct`,
+            der: sql`excluded.der`,
+            grossMarginPct: sql`excluded.gross_margin_pct`,
+            operatingMarginPct: sql`excluded.operating_margin_pct`,
+            netMarginPct: sql`excluded.net_margin_pct`,
+            revenueGrowthPct: sql`excluded.revenue_growth_pct`,
+            epsGrowthPct: sql`excluded.eps_growth_pct`,
+            netIncomeGrowthPct: sql`excluded.net_income_growth_pct`,
+            dividendYieldPct: sql`excluded.dividend_yield_pct`,
+            payoutRatioPct: sql`excluded.payout_ratio_pct`,
+            eps: sql`excluded.eps`,
+            bvps: sql`excluded.bvps`,
+            freeCashFlow: sql`excluded.free_cash_flow`,
+            sourceProvider: sql`excluded.source_provider`,
+          },
+        });
+      updatedCount++;
+    }
+
+    await db.insert(dataSourceObservations).values({
+      providerCode: 'YAHOO_FUNDAMENTALS',
+      entityType: 'ANNUAL_FINANCIALS',
+      entityKey: asset.symbol,
+      payloadHash: crypto
+        .createHash('sha256')
+        .update(JSON.stringify(webRes.periods.map((x) => [x.fiscalYear, x.revenue, x.netIncome])))
+        .digest('hex')
+        .slice(0, 16),
+      isValid: true,
+    });
+
+    return { ok: true, symbol: cleanSym, periodsUpdated: updatedCount, sourceProvider: 'YAHOO_FUNDAMENTALS' };
+  }
+
+  async syncCatalogFinancials(requestedSymbols?: string[]): Promise<{ updated: number; failed: number }> {
+    await ensureMarketMasterSeeded();
+    const allAssets = await db.select().from(assets);
+    const targets = requestedSymbols?.length
+      ? allAssets.filter((a) => requestedSymbols.includes(a.symbol))
+      : allAssets;
+
+    let updated = 0;
+    let failed = 0;
+    for (const asset of targets) {
+      try {
+        const res = await this.syncStockFinancials(asset.symbol);
+        if (res.ok) updated++;
+        else failed++;
+      } catch {
+        failed++;
+      }
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    return { updated, failed };
+  }
+}
+
+const financialSyncInflight = new Map<string, Promise<void>>();
+
+export async function ensureAssetFinancialsLive(symbol: string): Promise<void> {
+  const cleanSym = symbol.toUpperCase().replace(/\.JK$/i, '');
+  const existing = financialSyncInflight.get(cleanSym);
+  if (existing) {
+    await Promise.race([existing, new Promise<void>((r) => setTimeout(r, 6000))]);
+    return;
+  }
+
+  const run = (async () => {
+    try {
+      const svc = new DataSynchronizationService();
+      await svc.syncStockFinancials(cleanSym);
+    } catch (err) {
+      console.warn(`Annual financials sync skipped for ${cleanSym}:`, err instanceof Error ? err.message : err);
+    } finally {
+      financialSyncInflight.delete(cleanSym);
+    }
+  })();
+
+  financialSyncInflight.set(cleanSym, run);
+  await Promise.race([run, new Promise<void>((r) => setTimeout(r, 6000))]);
 }
 
 export async function getLatestPricesMap(): Promise<{

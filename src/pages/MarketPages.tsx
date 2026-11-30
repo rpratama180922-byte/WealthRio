@@ -523,29 +523,65 @@ interface StockDetailPayload {
   prices: Array<LWBar & { adjClose: number; sourceProvider: string }>;
 }
 
+function matchesStatementType(
+  rawType: string,
+  target: 'INCOME' | 'BALANCE' | 'CASHFLOW'
+): boolean {
+  const norm = rawType.toUpperCase();
+  if (target === 'INCOME') return norm === 'INCOME' || norm === 'INCOME_STATEMENT';
+  if (target === 'BALANCE') return norm === 'BALANCE' || norm === 'BALANCE_SHEET';
+  return norm === 'CASHFLOW' || norm === 'CASH_FLOW';
+}
+
 export function StockDetailPage() {
   const { symbol } = useParams<{ symbol: string }>();
   const navigate = useNavigate();
-  const { watchlists, addWatchlistItem, theses, notes } = useTerminal();
+  const { watchlists, addWatchlistItem, theses, notes, notify } = useTerminal();
 
   const [detail, setDetail] = useState<StockDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'FINANCIALS' | 'VALUATION' | 'DIVIDENDS' | 'NOTES'>('OVERVIEW');
-  const [stmtTab, setStmtTab] = useState<'INCOME_STATEMENT' | 'BALANCE_SHEET' | 'CASH_FLOW'>('INCOME_STATEMENT');
+  const [stmtTab, setStmtTab] = useState<'INCOME' | 'BALANCE' | 'CASHFLOW'>('INCOME');
+  const [syncingFinancials, setSyncingFinancials] = useState(false);
   const [txOpen, setTxOpen] = useState(false);
+
+  const loadStockDetail = async (sym: string) => {
+    const d = await fetchJson<StockDetailPayload>(`/api/market/stocks/${encodeURIComponent(sym.toUpperCase())}`);
+    setDetail(d);
+  };
 
   useEffect(() => {
     if (!symbol) return;
     setLoading(true);
     setError(null);
-    fetchJson<StockDetailPayload>(`/api/market/stocks/${encodeURIComponent(symbol.toUpperCase())}`)
-      .then((d) => {
-        setDetail(d);
-      })
+    loadStockDetail(symbol)
       .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat emiten.'))
       .finally(() => setLoading(false));
   }, [symbol]);
+
+  const handleSyncFinancials = async () => {
+    if (!detail) return;
+    setSyncingFinancials(true);
+    try {
+      const res = await fetchJson<{ ok: boolean; periodsUpdated: number; sourceProvider: string; error?: string }>(
+        `/api/market/stocks/${encodeURIComponent(detail.asset.symbol)}/financials/sync`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }
+      );
+      await loadStockDetail(detail.asset.symbol);
+      notify(
+        'success',
+        `Laporan keuangan tahunan ${detail.asset.symbol} diperbarui dari web (${res.periodsUpdated} tahun · ${res.sourceProvider}).`
+      );
+    } catch (err) {
+      notify(
+        'error',
+        err instanceof Error ? err.message : `Gagal menyinkronkan laporan keuangan ${detail.asset.symbol} dari web.`
+      );
+    } finally {
+      setSyncingFinancials(false);
+    }
+  };
 
   const closes = useMemo(() => (detail?.prices ?? []).map((p) => p.close), [detail]);
   const sma20 = useMemo(() => computeSMA(closes, 20), [closes]);
@@ -571,13 +607,33 @@ export function StockDetailPage() {
   const latestRatio = detail.ratios[detail.ratios.length - 1];
 
   // Statements grouped by fiscalYear
-  const years = Array.from(new Set(detail.statements.map((s) => s.fiscalYear))).sort((a, b) => a - b);
-  const activeStmts = detail.statements.filter((s) => s.statementType === stmtTab);
-  const lineCodes = activeStmts[0]?.items.map((i) => ({ code: i.lineCode, name: i.lineName })) ?? [];
+  const years = Array.from(new Set(detail.statements.map((s) => s.fiscalYear)))
+    .filter((yr) => yr > 0)
+    .sort((a, b) => a - b);
+  const activeStmts = detail.statements.filter((s) => matchesStatementType(s.statementType, stmtTab));
+  const lineCodeMap = new Map<string, string>();
+  for (const st of activeStmts) {
+    for (const it of st.items) {
+      if (!lineCodeMap.has(it.lineCode)) {
+        lineCodeMap.set(it.lineCode, it.lineName);
+      }
+    }
+  }
+  const lineCodes = Array.from(lineCodeMap.entries()).map(([code, name]) => ({ code, name }));
+
+  const financialSourceProvider =
+    activeStmts.find((s) => s.sourceProvider)?.sourceProvider ??
+    detail.statements.find((s) => s.sourceProvider)?.sourceProvider ??
+    'IDX_REFERENCE';
+  const yearSpanLabel = years.length > 0 ? `FY${years[0]} – FY${years[years.length - 1]}` : 'Tahunan';
+  const sourceLabel =
+    financialSourceProvider === 'YAHOO_FUNDAMENTALS'
+      ? 'Sumber Web: Yahoo Finance Fundamentals (Terverifikasi)'
+      : `Sumber: ${financialSourceProvider}`;
 
   // Latest Balance Sheet for net debt in quick DCF
   const latestBs = detail.statements
-    .filter((s) => s.statementType === 'BALANCE_SHEET')
+    .filter((s) => matchesStatementType(s.statementType, 'BALANCE'))
     .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
   const cashItem = latestBs?.items.find((i) => i.lineCode === 'CASH')?.amount ?? 0;
   const debtItem = latestBs?.items.find((i) => i.lineCode === 'TOTAL_DEBT')?.amount ?? 0;
@@ -695,7 +751,7 @@ export function StockDetailPage() {
         {(
           [
             ['OVERVIEW', 'Ringkasan & Grafik'],
-            ['FINANCIALS', 'Laporan Keuangan (4 Tahun)'],
+            ['FINANCIALS', `Laporan Keuangan (${years.length || 4} Tahun)`],
             ['VALUATION', 'Valuasi DCF & DDM'],
             ['DIVIDENDS', 'Dividen & Aksi Korporasi'],
             ['NOTES', `Tesis & Catatan (${symTheses.length + symNotes.length})`],
@@ -851,48 +907,69 @@ export function StockDetailPage() {
           <Panel>
             <SectionHeader
               title="Laporan Keuangan Tahunan (IDR)"
-              meta={['FY2022 – FY2025']}
+              meta={[yearSpanLabel, sourceLabel]}
               actions={
-                <SegmentedControl
-                  value={stmtTab}
-                  onChange={setStmtTab}
-                  ariaLabel="Jenis laporan keuangan"
-                  options={[
-                    { value: 'INCOME_STATEMENT', label: 'Laba Rugi' },
-                    { value: 'BALANCE_SHEET', label: 'Neraca' },
-                    { value: 'CASH_FLOW', label: 'Arus Kas' },
-                  ]}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <SegmentedControl
+                    value={stmtTab}
+                    onChange={setStmtTab}
+                    ariaLabel="Jenis laporan keuangan"
+                    options={[
+                      { value: 'INCOME', label: 'Laba Rugi' },
+                      { value: 'BALANCE', label: 'Neraca' },
+                      { value: 'CASHFLOW', label: 'Arus Kas' },
+                    ]}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSyncFinancials}
+                    disabled={syncingFinancials}
+                    className="wt-btn-secondary !h-7 !px-2.5 text-[11px]"
+                    title="Ambil ulang laporan keuangan tahunan langsung dari Yahoo Finance Fundamentals"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${syncingFinancials ? 'animate-spin' : ''}`} />
+                    <span>{syncingFinancials ? 'Mengambil...' : 'Segarkan dari Web'}</span>
+                  </button>
+                </div>
               }
             />
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="wt-table-head">
-                    <th className="text-left px-3 sm:px-4 py-2.5 font-medium wt-sticky-col">Akun Laporan Keuangan</th>
-                    {years.map((yr) => (
-                      <th key={yr} className="text-right px-3 sm:px-4 py-2.5 font-medium font-mono whitespace-nowrap">FY{yr}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {lineCodes.map((lc) => (
-                    <tr key={lc.code} className="wt-table-row">
-                      <td className="px-3 sm:px-4 py-2.5 font-medium wt-sticky-col max-w-[155px] sm:max-w-none truncate">{lc.name}</td>
-                      {years.map((yr) => {
-                        const stmt = activeStmts.find((s) => s.fiscalYear === yr);
-                        const val = stmt?.items.find((it) => it.lineCode === lc.code)?.amount ?? null;
-                        return (
-                          <td key={yr} className="px-3 sm:px-4 py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
-                            {formatCompactIDR(val)}
-                          </td>
-                        );
-                      })}
+            {lineCodes.length === 0 ? (
+              <EmptyState
+                title="Laporan Keuangan Belum Tersedia"
+                description="Klik tombol di bawah untuk mengambil laporan keuangan tahunan emiten langsung dari web tepercaya."
+                actionLabel={syncingFinancials ? 'Mengambil Data...' : 'Segarkan dari Web'}
+                onAction={handleSyncFinancials}
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="wt-table-head">
+                      <th className="text-left px-3 sm:px-4 py-2.5 font-medium wt-sticky-col">Akun Laporan Keuangan</th>
+                      {years.map((yr) => (
+                        <th key={yr} className="text-right px-3 sm:px-4 py-2.5 font-medium font-mono whitespace-nowrap">FY{yr}</th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {lineCodes.map((lc) => (
+                      <tr key={lc.code} className="wt-table-row">
+                        <td className="px-3 sm:px-4 py-2.5 font-medium wt-sticky-col max-w-[155px] sm:max-w-none truncate">{lc.name}</td>
+                        {years.map((yr) => {
+                          const stmt = activeStmts.find((s) => s.fiscalYear === yr);
+                          const val = stmt?.items.find((it) => it.lineCode === lc.code)?.amount ?? null;
+                          return (
+                            <td key={yr} className="px-3 sm:px-4 py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
+                              {val !== null ? formatCompactIDR(val) : '—'}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </Panel>
 
           <Panel>

@@ -197,8 +197,12 @@ interface TerminalContextValue {
   workspaceUser: WorkspaceUser;
   workspaceUsers: WorkspaceUser[];
   switchWorkspaceUser: (userId: string) => void;
-  createWorkspaceUser: (name: string, customId?: string) => WorkspaceUser;
-  renameWorkspaceUser: (userId: string, newName: string) => void;
+  createWorkspaceUser: (
+    name: string,
+    customId?: string,
+    opts?: { portfolioName?: string; initialCash?: number }
+  ) => Promise<WorkspaceUser>;
+  renameWorkspaceUser: (userId: string, newName: string) => Promise<void>;
   deleteWorkspaceUser: (userId: string) => void;
   isAuthenticated: boolean;
   authLoading: boolean;
@@ -722,7 +726,11 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createWorkspaceUser = useCallback(
-    (name: string, customId?: string): WorkspaceUser => {
+    async (
+      name: string,
+      customId?: string,
+      opts?: { portfolioName?: string; initialCash?: number }
+    ): Promise<WorkspaceUser> => {
       const cleanName = sanitizeWorkspaceUserName(name, 'User Baru');
       let id = customId ? sanitizeWorkspaceUserId(customId) : '';
       if (!id || !WORKSPACE_ID_REGEX.test(id)) {
@@ -735,33 +743,81 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         notify('info', `Workspace "${existing.name}" (${existing.id}) diaktifkan.`);
         return existing;
       }
-      const newUser: WorkspaceUser = {
-        id,
-        name: cleanName,
-        createdAt: new Date().toISOString(),
-      };
-      activeUserRef.current = newUser;
-      setWorkspaceUsers((prev) => [...prev, newUser]);
-      setActiveWorkspaceUserId(newUser.id);
-      notify('success', `User baru "${newUser.name}" dibuat & tersinkron ke Cloud SQL.`);
-      return newUser;
+
+      const portfolioName = opts?.portfolioName?.trim() || undefined;
+      const initialCash =
+        opts?.initialCash && Number.isFinite(opts.initialCash) && opts.initialCash > 0
+          ? opts.initialCash
+          : undefined;
+
+      try {
+        const res = await fetchJson<{ portfolios?: PortfolioRecord[] }>('/api/workspace/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            workspaceId: id,
+            displayName: cleanName,
+            portfolioName,
+            initialCash,
+          }),
+        });
+        const newUser: WorkspaceUser = {
+          id,
+          name: cleanName,
+          createdAt: new Date().toISOString(),
+        };
+        if (Array.isArray(res.portfolios) && res.portfolios[0]?.id) {
+          writeStorage(`wt_active_portfolio_${newUser.id}`, res.portfolios[0].id);
+        }
+        activeUserRef.current = newUser;
+        setWorkspaceUsers((prev) => [...prev, newUser]);
+        setActiveWorkspaceUserId(newUser.id);
+        const portLabel = res.portfolios?.[0]?.name ?? portfolioName ?? `Portofolio ${newUser.name}`;
+        notify('success', `User "${newUser.name}" & "${portLabel}" siap digunakan.`);
+        return newUser;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Gagal membuat workspace user & portofolio baru.';
+        notify('error', msg);
+        throw err;
+      }
     },
     [workspaceUsers, notify]
   );
 
   const renameWorkspaceUser = useCallback(
-    (userId: string, newName: string) => {
+    async (userId: string, newName: string): Promise<void> => {
       const cleanName = sanitizeWorkspaceUserName(newName, '');
       if (!cleanName) return;
+      const prevUser = workspaceUsers.find((u) => u.id === userId);
+      const previousDisplayName = prevUser?.name;
       setWorkspaceUsers((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, name: cleanName } : u))
       );
       if (activeUserRef.current.id === userId) {
         activeUserRef.current = { ...activeUserRef.current, name: cleanName };
       }
-      notify('success', `Nama user diperbarui menjadi "${cleanName}".`);
+      try {
+        await fetchJson('/api/workspace/profile', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Workspace-User': userId,
+            'X-Workspace-Name': encodeURIComponent(cleanName),
+          },
+          body: JSON.stringify({
+            displayName: cleanName,
+            previousDisplayName,
+          }),
+        });
+        if (activeUserRef.current.id === userId) {
+          await refreshPortfolios();
+        }
+        notify('success', `Nama user & portofolio default diperbarui menjadi "${cleanName}".`);
+      } catch (err: unknown) {
+        notify('error', err instanceof Error ? err.message : 'Gagal menyimpan pembaruan nama user ke server.');
+      }
     },
-    [notify]
+    [workspaceUsers, notify, refreshPortfolios]
   );
 
   const deleteWorkspaceUser = useCallback(
@@ -772,6 +828,13 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
       }
       const remaining = workspaceUsers.filter((u) => u.id !== userId);
       setWorkspaceUsers(remaining);
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.removeItem(`wt_active_portfolio_${userId}`);
+        } catch {
+          // ignore storage removal errors
+        }
+      }
       if (activeUserRef.current.id === userId) {
         activeUserRef.current = remaining[0];
         setActiveWorkspaceUserId(remaining[0].id);

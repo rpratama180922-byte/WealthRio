@@ -9,17 +9,17 @@ declare global {
 
 const hasSqlConfig = Boolean(process.env.SQL_HOST || process.env.DATABASE_URL);
 
-export const createPool = (): Pool => {
-  if (!hasSqlConfig) {
-    return mockPool as unknown as Pool;
-  }
+let realPool: Pool | null = null;
+let realDb: NodePgDatabase<typeof schema> | null = null;
+
+if (hasSqlConfig) {
   if (!global._postgresPool) {
     global._postgresPool = new Pool(
       process.env.DATABASE_URL
         ? {
             connectionString: process.env.DATABASE_URL,
             max: 10,
-            connectionTimeoutMillis: 15000,
+            connectionTimeoutMillis: 4000,
           }
         : {
             host: process.env.SQL_HOST,
@@ -27,7 +27,7 @@ export const createPool = (): Pool => {
             password: process.env.SQL_PASSWORD,
             database: process.env.SQL_DB_NAME,
             max: 10,
-            connectionTimeoutMillis: 15000,
+            connectionTimeoutMillis: 4000,
           }
     );
 
@@ -35,17 +35,131 @@ export const createPool = (): Pool => {
       console.error('Unexpected error on idle SQL pool client:', err);
     });
   }
-  return global._postgresPool;
-};
-
-const pool = createPool();
-
-let db: NodePgDatabase<typeof schema>;
-if (hasSqlConfig) {
-  db = drizzle(pool, { schema });
-} else {
-  console.warn('[AI Studio] SQL_HOST/DATABASE_URL not configured — using in-memory database fallback');
-  db = mockDb as unknown as NodePgDatabase<typeof schema>;
+  realPool = global._postgresPool;
+  realDb = drizzle(realPool, { schema });
 }
+
+let isResolved = !hasSqlConfig;
+let activeDb: NodePgDatabase<typeof schema> =
+  hasSqlConfig && realDb ? realDb : (mockDb as unknown as NodePgDatabase<typeof schema>);
+let activePool: Pool =
+  hasSqlConfig && realPool ? realPool : (mockPool as unknown as Pool);
+let resolvePromise: Promise<void> | null = null;
+
+if (!hasSqlConfig) {
+  console.warn('[AI Studio] SQL_HOST/DATABASE_URL not configured — using in-memory database fallback');
+}
+
+export async function resolveDatabaseBackend(): Promise<void> {
+  if (isResolved) return;
+  if (resolvePromise) return resolvePromise;
+
+  resolvePromise = (async () => {
+    if (!hasSqlConfig || !realPool || !realDb) {
+      activeDb = mockDb as unknown as NodePgDatabase<typeof schema>;
+      activePool = mockPool as unknown as Pool;
+      isResolved = true;
+      return;
+    }
+
+    try {
+      const check = await realPool.query("SELECT to_regclass('public.assets') AS tbl");
+      const hasAssetsTable = Boolean(check.rows?.[0]?.tbl);
+      if (hasAssetsTable) {
+        activeDb = realDb;
+        activePool = realPool;
+      } else {
+        console.warn(
+          '[AI Studio] PostgreSQL connected but schema tables not initialized — using in-memory database fallback'
+        );
+        activeDb = mockDb as unknown as NodePgDatabase<typeof schema>;
+        activePool = mockPool as unknown as Pool;
+      }
+    } catch (err) {
+      console.warn(
+        `[AI Studio] PostgreSQL unreachable (${err instanceof Error ? err.message : String(err)}) — using in-memory database fallback`
+      );
+      activeDb = mockDb as unknown as NodePgDatabase<typeof schema>;
+      activePool = mockPool as unknown as Pool;
+      if (global._postgresPool === realPool) {
+        global._postgresPool = undefined;
+      }
+      realPool.end().catch(() => {});
+    } finally {
+      isResolved = true;
+    }
+  })();
+
+  return resolvePromise;
+}
+
+export const createPool = (): Pool => activePool;
+
+const pool = new Proxy(mockPool as unknown as Pool, {
+  get(_target, prop) {
+    if (prop === 'query') {
+      return async (...args: unknown[]) => {
+        await resolveDatabaseBackend();
+        return (activePool as any).query(...args);
+      };
+    }
+    const target = activePool as any;
+    const val = target[prop];
+    return typeof val === 'function' ? val.bind(target) : val;
+  },
+});
+
+function makeDeferredBuilder(rootMethod: string, rootArgs: unknown[]) {
+  const steps: Array<{ method: string; args: unknown[] }> = [];
+  const proxy: any = new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        if (prop === 'then') {
+          return (onFulfilled?: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) =>
+            resolveDatabaseBackend()
+              .then(() => {
+                let q = (activeDb as any)[rootMethod](...rootArgs);
+                for (const s of steps) {
+                  q = q[s.method](...s.args);
+                }
+                return q;
+              })
+              .then(onFulfilled, onRejected);
+        }
+        if (prop === 'catch') {
+          return (onRejected?: (e: unknown) => unknown) =>
+            proxy.then(undefined, onRejected);
+        }
+        return (...args: unknown[]) => {
+          steps.push({ method: String(prop), args });
+          return proxy;
+        };
+      },
+    }
+  );
+  return proxy;
+}
+
+const db = new Proxy({} as NodePgDatabase<typeof schema>, {
+  get(_target, prop) {
+    const method = String(prop);
+    if (isResolved) {
+      const val = (activeDb as any)[method];
+      return typeof val === 'function' ? val.bind(activeDb) : val;
+    }
+    if (method === 'execute') {
+      return async (...args: unknown[]) => {
+        await resolveDatabaseBackend();
+        return (activeDb as any).execute(...args);
+      };
+    }
+    if (['select', 'selectDistinct', 'insert', 'update', 'delete'].includes(method)) {
+      return (...args: unknown[]) => makeDeferredBuilder(method, args);
+    }
+    const val = (activeDb as any)[method];
+    return typeof val === 'function' ? val.bind(activeDb) : val;
+  },
+});
 
 export { db, pool };

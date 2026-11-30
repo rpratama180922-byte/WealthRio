@@ -175,6 +175,232 @@ export class YahooFinanceIDXProvider implements MarketDataProvider {
       };
     }
   }
+
+  async fetchAnnualFinancialStatements(
+    symbol: string,
+    yahooSymbol: string,
+    fxUsdIdr = 15850
+  ): Promise<{
+    ok: boolean;
+    providerCode: string;
+    reportedCurrency: string;
+    periods: Array<{
+      fiscalYear: number;
+      asOfDate: string;
+      publicationDate: string;
+      revenue: number;
+      grossProfit: number | null;
+      operatingIncome: number | null;
+      pretaxIncome: number | null;
+      netIncome: number;
+      totalAssets: number;
+      totalLiabilities: number;
+      totalEquity: number;
+      totalDebt: number;
+      cash: number;
+      cfo: number | null;
+      capex: number | null;
+      fcf: number | null;
+      cashDividendsPaid: number | null;
+      basicEps: number | null;
+      dilutedShares: number | null;
+    }>;
+    error?: string;
+  }> {
+    const types = [
+      'annualTotalRevenue',
+      'annualOperatingRevenue',
+      'annualGrossProfit',
+      'annualOperatingIncome',
+      'annualPretaxIncome',
+      'annualNetIncome',
+      'annualNetIncomeCommonStockholders',
+      'annualTotalAssets',
+      'annualTotalLiabilitiesNetMinorityInterest',
+      'annualStockholdersEquity',
+      'annualTotalEquityGrossMinorityInterest',
+      'annualTotalDebt',
+      'annualCashAndCashEquivalents',
+      'annualCashCashEquivalentsAndShortTermInvestments',
+      'annualOperatingCashFlow',
+      'annualCapitalExpenditure',
+      'annualFreeCashFlow',
+      'annualCashDividendsPaid',
+      'annualBasicEPS',
+      'annualDilutedAverageShares',
+    ].join(',');
+
+    try {
+      const p1 = Math.floor(new Date('2020-01-01T00:00:00Z').getTime() / 1000);
+      const p2 = Math.floor(Date.now() / 1000);
+      const path = `/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(
+        yahooSymbol
+      )}?type=${types}&period1=${p1}&period2=${p2}`;
+      const res = await yahooChartFetch(path, 10000);
+      if (!res.ok) {
+        return {
+          ok: false,
+          providerCode: 'YAHOO_FUNDAMENTALS',
+          reportedCurrency: 'IDR',
+          periods: [],
+          error: `HTTP ${res.status} dari Yahoo Fundamentals API untuk ${yahooSymbol}`,
+        };
+      }
+
+      const json = (await res.json()) as {
+        timeseries?: {
+          result?: Array<
+            {
+              meta?: { symbol?: string[]; type?: string[] };
+            } & Record<string, unknown>
+          >;
+          error?: { description?: string } | null;
+        };
+      };
+
+      const seriesList = json.timeseries?.result ?? [];
+      if (seriesList.length === 0) {
+        return {
+          ok: false,
+          providerCode: 'YAHOO_FUNDAMENTALS',
+          reportedCurrency: 'IDR',
+          periods: [],
+          error: json.timeseries?.error?.description || `Data laporan keuangan kosong untuk ${symbol}`,
+        };
+      }
+
+      const byDate = new Map<
+        string,
+        {
+          asOfDate: string;
+          currency: string;
+          values: Record<string, number>;
+        }
+      >();
+
+      let detectedCurrency = 'IDR';
+      for (const series of seriesList) {
+        const key = series.meta?.type?.[0];
+        if (!key) continue;
+        const points = series[key];
+        if (!Array.isArray(points)) continue;
+        for (const pt of points) {
+          if (!pt || typeof pt !== 'object') continue;
+          const p = pt as {
+            asOfDate?: string;
+            currencyCode?: string;
+            reportedValue?: { raw?: number };
+          };
+          const rawVal = p.reportedValue?.raw;
+          if (!p.asOfDate || typeof rawVal !== 'number' || !Number.isFinite(rawVal)) continue;
+          const ccy = p.currencyCode || 'IDR';
+          if (ccy && ccy !== 'IDR') detectedCurrency = ccy;
+          let rec = byDate.get(p.asOfDate);
+          if (!rec) {
+            rec = { asOfDate: p.asOfDate, currency: ccy, values: {} };
+            byDate.set(p.asOfDate, rec);
+          }
+          rec.values[key] = rawVal;
+        }
+      }
+
+      const periods = Array.from(byDate.values())
+        .sort((a, b) => a.asOfDate.localeCompare(b.asOfDate))
+        .slice(-4)
+        .map((rec) => {
+          const v = rec.values;
+          const year = Number(rec.asOfDate.slice(0, 4));
+          const mul = rec.currency === 'USD' ? fxUsdIdr : 1;
+          const scale = (val: number | undefined): number | null =>
+            typeof val === 'number' && Number.isFinite(val) ? Math.round(val * mul) : null;
+
+          const revenue = scale(v.annualTotalRevenue ?? v.annualOperatingRevenue) ?? 0;
+          const netIncome = scale(v.annualNetIncome ?? v.annualNetIncomeCommonStockholders) ?? 0;
+          const totalAssets = scale(v.annualTotalAssets) ?? 0;
+          const totalEquity =
+            scale(v.annualStockholdersEquity ?? v.annualTotalEquityGrossMinorityInterest) ?? 0;
+          const totalLiabilities =
+            scale(v.annualTotalLiabilitiesNetMinorityInterest) ??
+            Math.max(0, totalAssets - totalEquity);
+          const totalDebt = scale(v.annualTotalDebt) ?? 0;
+          const cash =
+            scale(v.annualCashAndCashEquivalents ?? v.annualCashCashEquivalentsAndShortTermInvestments) ?? 0;
+
+          const capexRaw = scale(v.annualCapitalExpenditure);
+          const capexAbs = capexRaw !== null ? Math.abs(capexRaw) : null;
+          let cfo = scale(v.annualOperatingCashFlow);
+          let fcf = scale(v.annualFreeCashFlow);
+          if (cfo === null && fcf !== null && capexAbs !== null) {
+            cfo = fcf + capexAbs;
+          }
+          if (fcf === null && cfo !== null && capexAbs !== null) {
+            fcf = cfo - capexAbs;
+          }
+
+          const grossProfit = scale(v.annualGrossProfit);
+          const pretaxIncome = scale(v.annualPretaxIncome);
+          const operatingIncome = scale(v.annualOperatingIncome) ?? pretaxIncome;
+          const cashDividendsPaid = scale(v.annualCashDividendsPaid);
+          const rawEps = v.annualBasicEPS;
+          const basicEps =
+            typeof rawEps === 'number' && Number.isFinite(rawEps)
+              ? Number((rawEps * mul).toFixed(4))
+              : null;
+          const dilutedShares =
+            typeof v.annualDilutedAverageShares === 'number' && Number.isFinite(v.annualDilutedAverageShares)
+              ? Math.round(v.annualDilutedAverageShares)
+              : null;
+
+          return {
+            fiscalYear: year,
+            asOfDate: rec.asOfDate,
+            publicationDate: `${year + 1}-03-28`,
+            revenue,
+            grossProfit,
+            operatingIncome,
+            pretaxIncome,
+            netIncome,
+            totalAssets,
+            totalLiabilities,
+            totalEquity,
+            totalDebt,
+            cash,
+            cfo,
+            capex: capexAbs,
+            fcf,
+            cashDividendsPaid: cashDividendsPaid !== null ? Math.abs(cashDividendsPaid) : null,
+            basicEps,
+            dilutedShares,
+          };
+        })
+        .filter((p) => p.fiscalYear >= 2020 && (p.revenue > 0 || p.totalAssets > 0 || p.netIncome !== 0));
+
+      if (periods.length === 0) {
+        return {
+          ok: false,
+          providerCode: 'YAHOO_FUNDAMENTALS',
+          reportedCurrency: detectedCurrency,
+          periods: [],
+          error: `Tidak ada laporan tahunan valid untuk ${yahooSymbol}`,
+        };
+      }
+
+      return {
+        ok: true,
+        providerCode: 'YAHOO_FUNDAMENTALS',
+        reportedCurrency: detectedCurrency,
+        periods,
+      };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        providerCode: 'YAHOO_FUNDAMENTALS',
+        reportedCurrency: 'IDR',
+        periods: [],
+        error: err instanceof Error ? err.message : 'Gagal mengambil laporan keuangan dari web',
+      };
+    }
+  }
 }
 
 export class IDXOfficialReferenceProvider implements MarketDataProvider {

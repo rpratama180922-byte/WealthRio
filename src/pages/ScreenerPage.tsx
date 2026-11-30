@@ -8,10 +8,13 @@ import {
   PageHeader,
   SegmentedControl,
   AdaptiveColumnToggle,
+  EChartBox,
   EmptyState,
 } from '../components/ui/TerminalPrimitives.tsx';
+import { MethodologyPopover } from '../components/ui/MethodologyPopover.tsx';
 import { formatIDR, formatCompactIDR, formatPct } from '../lib/finance.ts';
 import { exportWorkbookSheets } from '../lib/exporters.ts';
+import { computeUniverseFundamentalScores } from '../lib/quantModels.ts';
 
 type FilterField =
   | 'per'
@@ -151,11 +154,15 @@ export function ScreenerPage() {
     },
   ]);
   const [screenerName, setScreenerName] = useState('');
-  const [sortCol, setSortCol] = useState<'symbol' | 'marketCap' | 'per' | 'pbv' | 'roePct' | 'dividendYieldPct' | 'rsi14'>('roePct');
+  const [sortCol, setSortCol] = useState<'symbol' | 'marketCap' | 'per' | 'pbv' | 'roePct' | 'dividendYieldPct' | 'rsi14' | 'fScore' | 'magicFormula'>('roePct');
   const [sortAsc, setSortAsc] = useState(false);
   const [page, setPage] = useState(1);
   const [showAllCols, setShowAllCols] = useState(false);
+  const [viewMode, setViewMode] = useState<'table' | 'scatter'>('table');
+  const [minFScore, setMinFScore] = useState<number>(0);
   const pageSize = 12;
+
+  const scoresBySymbol = useMemo(() => computeUniverseFundamentalScores(stocks), [stocks]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -176,6 +183,10 @@ export function ScreenerPage() {
       if (indexMembership !== 'ALL' && !s.indicesMembership.includes(indexMembership)) return false;
       if (goldenCrossOnly && !s.technicals.goldenCross) return false;
       if (volumeBreakoutOnly && !s.technicals.volumeBreakout) return false;
+      if (minFScore > 0) {
+        const fs = scoresBySymbol[s.symbol]?.piotroskiFScore;
+        if (fs === null || fs === undefined || fs < minFScore) return false;
+      }
 
       if (rules.length > 0) {
         const evalRule = (r: ScreenerRule) => {
@@ -199,6 +210,8 @@ export function ScreenerPage() {
         if (sortCol === 'symbol') return x.symbol;
         if (sortCol === 'marketCap') return x.marketCap ?? 0;
         if (sortCol === 'rsi14') return x.technicals.rsi14 ?? 0;
+        if (sortCol === 'fScore') return scoresBySymbol[x.symbol]?.piotroskiFScore ?? -1;
+        if (sortCol === 'magicFormula') return scoresBySymbol[x.symbol]?.magicFormulaScore ?? -1;
         return x.ratios?.[sortCol] ?? (sortAsc ? 9999 : -9999);
       };
       const va = val(a);
@@ -206,7 +219,43 @@ export function ScreenerPage() {
       if (typeof va === 'string' && typeof vb === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
       return sortAsc ? Number(va) - Number(vb) : Number(vb) - Number(va);
     });
-  }, [stocks, sector, indexMembership, goldenCrossOnly, volumeBreakoutOnly, rules, logic, customExpr, sortCol, sortAsc]);
+  }, [stocks, sector, indexMembership, goldenCrossOnly, volumeBreakoutOnly, minFScore, scoresBySymbol, rules, logic, customExpr, sortCol, sortAsc]);
+
+  const scatterOption = useMemo(() => {
+    const pts = filtered
+      .filter((s) => s.ratios?.pbv && s.ratios.pbv > 0 && s.ratios.pbv < 15 && s.ratios.roePct !== null && s.ratios.roePct > -30 && s.ratios.roePct < 60)
+      .map((s) => ({
+        name: s.symbol,
+        value: [
+          Number(s.ratios!.pbv!.toFixed(2)),
+          Number(s.ratios!.roePct!.toFixed(2)),
+          Math.max(8, Math.min(34, Math.sqrt((s.marketCap ?? 1e12) / 1e12) * 2.2)),
+          scoresBySymbol[s.symbol]?.piotroskiFScore ?? null,
+        ],
+      }));
+
+    return {
+      tooltip: {
+        trigger: 'item',
+        formatter: (p: { name?: string; value?: Array<number | null> }) => {
+          const v = p.value ?? [];
+          return `<b>${p.name}</b><br/>PBV: ${v[0]}x<br/>ROE: ${v[1]}%<br/>Piotroski F-Score: ${v[3] ?? '—'}/9`;
+        },
+      },
+      grid: { left: 52, right: 24, top: 24, bottom: 42 },
+      xAxis: { type: 'value', name: 'PBV (x)', nameLocation: 'middle', nameGap: 24, scale: true },
+      yAxis: { type: 'value', name: 'ROE (%)', scale: true },
+      series: [
+        {
+          type: 'scatter',
+          data: pts,
+          symbolSize: (val: number[]) => val[2] ?? 12,
+          itemStyle: { color: '#6C7CFF', opacity: 0.85 },
+          label: { show: pts.length <= 20, position: 'top', formatter: '{b}', fontSize: 10 },
+        },
+      ],
+    };
+  }, [filtered, scoresBySymbol]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -275,12 +324,43 @@ export function ScreenerPage() {
       {/* Presets & Saved */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="text-[#475569] dark:text-[#8C95AA] font-medium">Preset:</span>
+        <button
+          type="button"
+          onClick={() => {
+            setLogic('AND');
+            setMinFScore(7);
+            setRules([{ id: 'p-fscore', field: 'roePct', op: '>=', value: 10 }]);
+            setCustomExpr('');
+            setPage(1);
+          }}
+          className="wt-btn-secondary !h-7 !px-2.5"
+        >
+          Piotroski Kuat (F-Score &gt;= 7)
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setLogic('AND');
+            setMinFScore(0);
+            setRules([
+              { id: 'p-mf1', field: 'pbv', op: '<=', value: 2.5 },
+              { id: 'p-mf2', field: 'roicPct', op: '>=', value: 12 },
+            ]);
+            setSortCol('magicFormula');
+            setSortAsc(false);
+            setPage(1);
+          }}
+          className="wt-btn-secondary !h-7 !px-2.5"
+        >
+          Magic Formula (Value + ROIC)
+        </button>
         {savedScreeners.map((sc) => (
           <button
             key={sc.id}
             type="button"
             onClick={() => {
               setLogic(sc.logicOperator);
+              setMinFScore(0);
               setRules(sc.conditions);
               setCustomExpr(sc.customFormula ?? '');
               setPage(1);
@@ -290,6 +370,7 @@ export function ScreenerPage() {
             {sc.name}
           </button>
         ))}
+        <MethodologyPopover metricId="piotroski_altman" label="Metodologi F/Z-Score" />
       </div>
 
       {/* Filter Builder */}
@@ -328,7 +409,7 @@ export function ScreenerPage() {
         />
 
         <div className="p-4 space-y-3 text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <select
               value={sector}
               onChange={(e) => {
@@ -358,6 +439,21 @@ export function ScreenerPage() {
               <option value="IDX30">IDX30</option>
               <option value="IDX80">IDX80</option>
               <option value="ISSI">ISSI (Syariah)</option>
+            </select>
+
+            <select
+              value={minFScore}
+              onChange={(e) => {
+                setMinFScore(Number(e.target.value));
+                setPage(1);
+              }}
+              aria-label="Minimum Piotroski F-Score"
+              className="wt-select w-full"
+            >
+              <option value={0}>Semua Piotroski F-Score</option>
+              <option value={5}>F-Score &gt;= 5 (Moderat)</option>
+              <option value={7}>F-Score &gt;= 7 (Kuat)</option>
+              <option value={8}>F-Score &gt;= 8 (Sangat Kuat)</option>
             </select>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -485,21 +581,39 @@ export function ScreenerPage() {
         </div>
       </Panel>
 
-      {/* Results Table */}
+      {/* Results Table or Valuation-Quality Scatter */}
       <Panel>
         <SectionHeader
-          title="Hasil Multi-Factor Screener"
-          meta={[`${filtered.length} emiten lolos`]}
+          title="Hasil Multi-Factor Screener & Skor Kualitas Institusional"
+          meta={[`${filtered.length} emiten lolos`, 'Piotroski F · Altman Z · Magic Formula']}
           actions={
-            paged.length > 0 ? (
-              <AdaptiveColumnToggle
-                showAllColumns={showAllCols}
-                onToggle={() => setShowAllCols((v) => !v)}
+            <div className="flex items-center gap-2">
+              <SegmentedControl
+                value={viewMode}
+                onChange={setViewMode}
+                ariaLabel="Mode tampilan hasil screener"
+                options={[
+                  { value: 'table', label: 'Tabel Rasio' },
+                  { value: 'scatter', label: 'Peta PBV vs ROE' },
+                ]}
               />
-            ) : undefined
+              {viewMode === 'table' && paged.length > 0 && (
+                <AdaptiveColumnToggle
+                  showAllColumns={showAllCols}
+                  onToggle={() => setShowAllCols((v) => !v)}
+                />
+              )}
+            </div>
           }
         />
-        {paged.length === 0 ? (
+        {viewMode === 'scatter' ? (
+          <div className="p-3 sm:p-4 space-y-2">
+            <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">
+              Kiri-atas menunjukkan kombinasi ideal (PBV relatif rendah dengan ROE tinggi). Ukuran titik merepresentasikan kapitalisasi pasar.
+            </div>
+            <EChartBox option={scatterOption} height={360} testId="screener-scatter-chart" />
+          </div>
+        ) : paged.length === 0 ? (
           <EmptyState
             title="Tidak Ada Emiten Memenuhi Kriteria"
             description="Longgarkan sebagian ambang rasio fundamental atau ubah operator logika ke OR."
@@ -543,7 +657,27 @@ export function ScreenerPage() {
                         <SortIcon active={sortCol === 'roePct'} asc={sortAsc} />
                       </button>
                     </th>
-                    <th className={`text-right px-3 py-2 sm:py-2.5 font-medium whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>DER</th>
+                    <th className="text-right px-3 py-2 sm:py-2.5 font-medium whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('fScore')}
+                        className="inline-flex items-center gap-1 ml-auto hover:text-[#0F172A] dark:hover:text-[#F1F5F9] transition-colors"
+                      >
+                        <span>F-Score</span>
+                        <SortIcon active={sortCol === 'fScore'} asc={sortAsc} />
+                      </button>
+                    </th>
+                    <th className={`text-right px-3 py-2 sm:py-2.5 font-medium whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>Z-Score</th>
+                    <th className={`text-right px-3 py-2 sm:py-2.5 font-medium whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('magicFormula')}
+                        className="inline-flex items-center gap-1 ml-auto hover:text-[#0F172A] dark:hover:text-[#F1F5F9] transition-colors"
+                      >
+                        <span>Magic Rank</span>
+                        <SortIcon active={sortCol === 'magicFormula'} asc={sortAsc} />
+                      </button>
+                    </th>
                     <th className={`text-right px-3 py-2 sm:py-2.5 font-medium whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
                       <button
                         type="button"
@@ -554,12 +688,13 @@ export function ScreenerPage() {
                         <SortIcon active={sortCol === 'dividendYieldPct'} asc={sortAsc} />
                       </button>
                     </th>
-                    <th className={`text-right px-3 py-2 sm:py-2.5 font-medium whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>RSI (14)</th>
                     <th className="text-right px-3 sm:px-4 py-2 sm:py-2.5 font-medium whitespace-nowrap">Watchlist</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {paged.map((s) => (
+                  {paged.map((s) => {
+                    const qScore = scoresBySymbol[s.symbol];
+                    return (
                     <tr key={s.symbol} className="wt-table-row">
                       <td className="px-3 sm:px-4 py-2 sm:py-2.5 wt-sticky-col">
                         <Link
@@ -592,14 +727,47 @@ export function ScreenerPage() {
                       <td className="px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
                         {s.ratios?.roePct ? `${s.ratios.roePct.toFixed(1)}%` : '—'}
                       </td>
+                      <td className="px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
+                        {qScore?.piotroskiFScore !== null && qScore?.piotroskiFScore !== undefined ? (
+                          <span
+                            className={`font-semibold ${
+                              qScore.piotroskiFScore >= 7
+                                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                : qScore.piotroskiFScore >= 5
+                                  ? 'text-[#D97706] dark:text-[#E5A93B]'
+                                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                            }`}
+                          >
+                            {qScore.piotroskiFScore}/9
+                          </span>
+                        ) : '—'}
+                      </td>
                       <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
-                        {s.ratios?.der !== null && s.ratios?.der !== undefined ? `${s.ratios.der.toFixed(2)}x` : '—'}
+                        {qScore?.altmanZone === 'NOT_APPLICABLE_BANK' ? (
+                          <span className="text-[10px] text-[#475569] dark:text-[#8C95AA]" title={qScore.altmanCaveat ?? ''}>
+                            N/A (Bank)
+                          </span>
+                        ) : qScore?.altmanZScore !== null && qScore?.altmanZScore !== undefined ? (
+                          <span
+                            className={
+                              qScore.altmanZone === 'SAFE'
+                                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                : qScore.altmanZone === 'GREY'
+                                  ? 'text-[#D97706] dark:text-[#E5A93B]'
+                                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                            }
+                          >
+                            {qScore.altmanZScore.toFixed(2)}
+                          </span>
+                        ) : '—'}
+                      </td>
+                      <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
+                        {qScore?.magicFormulaScore !== null && qScore?.magicFormulaScore !== undefined
+                          ? `${qScore.magicFormulaScore.toFixed(0)}/100`
+                          : '—'}
                       </td>
                       <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums text-[#0D946C] dark:text-[#1FD195] whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
                         {s.ratios?.dividendYieldPct ? `${s.ratios.dividendYieldPct.toFixed(2)}%` : '—'}
-                      </td>
-                      <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
-                        {s.technicals.rsi14 ? s.technicals.rsi14.toFixed(1) : '—'}
                       </td>
                       <td className="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
                         {watchlists[0] && (
@@ -614,7 +782,8 @@ export function ScreenerPage() {
                         )}
                       </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>
