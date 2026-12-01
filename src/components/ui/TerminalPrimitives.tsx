@@ -70,15 +70,24 @@ export function Panel({
   children,
   className = '',
   testId,
+  variant = 'glass',
 }: {
   children: React.ReactNode;
   className?: string;
   testId?: string;
+  variant?: 'default' | 'glass' | 'bento';
 }) {
+  const variantClass =
+    variant === 'bento'
+      ? 'wt-bento-tile'
+      : variant === 'glass'
+        ? 'wt-glass rounded-xl'
+        : 'bg-white dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] rounded-xl';
+
   return (
     <section
       data-testid={testId}
-      className={`bg-white dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] rounded-xl min-w-0 ${className}`}
+      className={`${variantClass} min-w-0 ${className}`}
     >
       {children}
     </section>
@@ -95,7 +104,7 @@ export function SectionHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 border-b border-[#E2E7F0] dark:border-[#232A3B]">
+    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 border-b border-[#E2E7F0]/80 dark:border-[#232A3B]/80">
       <div className="min-w-0">
         <h2 className="font-heading text-xs sm:text-[13px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
           {title}
@@ -145,7 +154,7 @@ export function MetricStrip({
 
   return (
     <Panel testId={testId} className={`overflow-hidden ${className}`}>
-      <div className={`grid ${colClasses} gap-px bg-[#E2E7F0] dark:bg-[#232A3B]`}>
+      <div className={`grid ${colClasses} gap-px bg-[#E2E7F0]/75 dark:bg-[#232A3B]/80`}>
         {items.map((item) => {
           const toneClass =
             item.tone === 'positive'
@@ -156,7 +165,7 @@ export function MetricStrip({
                   ? 'text-[#D97706] dark:text-[#E5A93B]'
                   : 'text-[#0F172A] dark:text-[#F1F5F9]';
           return (
-            <div key={item.label} className="px-3 py-2.5 sm:px-4 sm:py-3 min-w-0 bg-white dark:bg-[#141824]">
+            <div key={item.label} className="px-3 py-2.5 sm:px-4 sm:py-3 min-w-0 bg-[var(--wt-glass-bg)]">
               <div className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA] leading-snug truncate">
                 {item.label}
               </div>
@@ -199,7 +208,7 @@ export function KpiMetric({
           : 'text-[#0F172A] dark:text-[#F1F5F9]';
 
   return (
-    <div className="px-3 py-2.5 sm:px-4 sm:py-3 bg-white dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] rounded-xl min-w-0">
+    <div className="wt-bento-tile px-3 py-2.5 sm:px-4 sm:py-3 min-w-0">
       <div className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA]">
         {label}
       </div>

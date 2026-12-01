@@ -28,6 +28,9 @@ const FixedIncomeDerivativesPage = lazy(() =>
 const AcademicResearchLabPage = lazy(() =>
   import('./pages/AcademicResearchLabPage.tsx').then((m) => ({ default: m.AcademicResearchLabPage }))
 );
+const LearningHubPage = lazy(() =>
+  import('./pages/LearningHubPage.tsx').then((m) => ({ default: m.LearningHubPage }))
+);
 const WatchlistsPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.WatchlistsPage })));
 const JournalPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.JournalPage })));
 const ReportsPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.ReportsPage })));
@@ -117,6 +120,7 @@ export default function App() {
                 <Route path="/quant-lab" element={<QuantLabPage />} />
                 <Route path="/derivatives-bonds" element={<FixedIncomeDerivativesPage />} />
                 <Route path="/academy" element={<AcademicResearchLabPage />} />
+                <Route path="/learning" element={<LearningHubPage />} />
                 <Route path="/watchlists" element={<WatchlistsPage />} />
                 <Route path="/journal" element={<JournalPage />} />
                 <Route path="/reports" element={<ReportsPage />} />

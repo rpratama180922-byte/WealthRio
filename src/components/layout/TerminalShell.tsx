@@ -18,6 +18,7 @@ import {
   Sigma,
   Landmark,
   GraduationCap,
+  BookOpenCheck,
   Bookmark,
   BookOpen,
   FileSpreadsheet,
@@ -90,6 +91,7 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/quant-lab', label: 'Lab Kuantitatif', icon: Sigma },
       { to: '/derivatives-bonds', label: 'Obligasi & Derivatif', icon: Landmark },
       { to: '/academy', label: 'Lab Akademik', icon: GraduationCap },
+      { to: '/learning', label: 'Modul Pembelajaran', icon: BookOpenCheck },
     ],
   },
   {
@@ -147,6 +149,14 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
   const [showAddUser, setShowAddUser] = useState(false);
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editingUserName, setEditingUserName] = useState('');
+  const [surfaceFx, setSurfaceFx] = useState<'glass' | 'matte'>(() => {
+    try {
+      const saved = localStorage.getItem('wt_surface_fx_v1');
+      return saved === 'matte' ? 'matte' : 'glass';
+    } catch {
+      return 'glass';
+    }
+  });
   const [dbStatus, setDbStatus] = useState<{
     state: 'checking' | 'connected' | 'error';
     latencyMs: number | null;
@@ -244,8 +254,27 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
 
   const userInitial = (workspaceUser.name || 'U').trim().charAt(0).toUpperCase();
 
+  const toggleSurfaceFx = () => {
+    setSurfaceFx((prev) => {
+      const next = prev === 'glass' ? 'matte' : 'glass';
+      try {
+        localStorage.setItem('wt_surface_fx_v1', next);
+      } catch {
+        // ignore storage restrictions
+      }
+      return next;
+    });
+  };
+
   return (
-    <div className="wt-dvh-shell flex bg-[#F5F7FA] dark:bg-[#0B0D13] text-[#0F172A] dark:text-[#F1F5F9]">
+    <div
+      className={`wt-dvh-shell wt-ambient-canvas flex text-[#0F172A] dark:text-[#F1F5F9] ${
+        surfaceFx === 'matte' ? 'wt-fx-matte' : ''
+      }`}
+    >
+      {/* Subtle Non-Interactive Film Grain Texture */}
+      <div className="wt-grain-overlay" aria-hidden="true" />
+
       {/* Mobile drawer overlay */}
       {mobileOpen && (
         <div
@@ -257,7 +286,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
 
       {/* Persistent Left Navigation Rail (Desktop) + Slide Drawer (Mobile) */}
       <aside
-        className={`print:hidden fixed lg:sticky top-0 left-0 z-50 h-[100dvh] flex flex-col bg-white dark:bg-[#10131C] border-r border-[#E2E7F0] dark:border-[#232A3B] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] wt-safe-top wt-safe-bottom ${
+        className={`print:hidden fixed lg:sticky top-0 left-0 z-50 h-[100dvh] flex flex-col wt-glass-rail border-r border-[var(--wt-glass-border)] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] wt-safe-top wt-safe-bottom ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${collapsed ? 'w-[68px]' : 'w-[220px]'} shrink-0`}
         aria-label="Navigasi Utama"
@@ -417,7 +446,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Compact Sticky Single-Row Top Bar */}
-        <header className="print:hidden sticky top-0 z-30 wt-safe-top bg-white/95 dark:bg-[#10131C]/95 backdrop-blur-sm border-b border-[#E2E7F0] dark:border-[#232A3B]">
+        <header className="print:hidden sticky top-0 z-30 wt-safe-top wt-glass-rail border-b border-[var(--wt-glass-border)]">
           <div className="h-11 sm:h-12 px-2 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
             {/* Left Zone: Mobile toggle + Global Stock Search */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0 max-w-md" ref={searchWrapRef}>
@@ -458,7 +487,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 />
 
                 {searchOpen && searchResults.length > 0 && (
-                  <div className="absolute left-0 right-0 top-9 z-50 bg-white dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#323C54] rounded-xl shadow-xl max-h-80 overflow-y-auto">
+                  <div className="absolute left-0 right-0 top-9 z-50 wt-glass-strong rounded-xl shadow-xl max-h-80 overflow-y-auto">
                     {searchResults.map((s) => (
                       <button
                         key={s.symbol}
@@ -589,7 +618,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
 
                 {userMenuOpen && (
                   <div
-                    className="absolute right-0 top-10 z-50 w-[min(calc(100vw-1rem),20rem)] rounded-xl border border-[#E2E7F0] dark:border-[#323C54] bg-white dark:bg-[#141824] shadow-xl p-3 space-y-2.5 text-xs"
+                    className="absolute right-0 top-10 z-50 w-[min(calc(100vw-1rem),20rem)] rounded-xl wt-glass-strong shadow-xl p-3 space-y-2.5 text-xs"
                     data-testid="workspace-user-menu"
                   >
                     <div className="flex items-center justify-between border-b border-[#E2E7F0] dark:border-[#232A3B] pb-2 gap-2">
@@ -833,14 +862,27 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                         </div>
                       </form>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => setShowAddUser(true)}
-                        className="wt-btn-primary w-full !h-8 text-xs"
-                      >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        <span>Tambah / Muat User Lain</span>
-                      </button>
+                      <div className="space-y-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowAddUser(true)}
+                          className="wt-btn-primary w-full !h-8 text-xs"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          <span>Tambah / Muat User Lain</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="surface-fx-toggle"
+                          onClick={toggleSurfaceFx}
+                          className="wt-btn-secondary w-full !h-7.5 justify-between px-2.5 text-[11px]"
+                        >
+                          <span>Tampilan Glass &amp; Grain</span>
+                          <span className="font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                            {surfaceFx === 'glass' ? 'Aktif' : 'Matte'}
+                          </span>
+                        </button>
+                      </div>
                     )}
                   </div>
                 )}
@@ -853,7 +895,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
         <div
           data-testid="market-overview-strip"
           aria-label="Strip Ringkasan Pasar BEI"
-          className="print:hidden bg-[#F1F4F9] dark:bg-[#0B0D13] border-b border-[#E2E7F0] dark:border-[#232A3B] px-2.5 sm:px-6"
+          className="print:hidden wt-glass-rail border-b border-[var(--wt-glass-border)] px-2.5 sm:px-6"
         >
           <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-3 py-1.5 overflow-x-auto wt-no-scrollbar text-[10.5px] sm:text-[11px] font-mono tabular-nums whitespace-nowrap">
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -937,7 +979,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
       <nav
         aria-label="Navigasi Cepat Seluler"
         data-testid="mobile-bottom-nav"
-        className="print:hidden lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#10131C]/95 backdrop-blur-md border-t border-[#E2E7F0] dark:border-[#232A3B] wt-safe-bottom"
+        className="print:hidden lg:hidden fixed bottom-0 left-0 right-0 z-40 wt-glass-rail border-t border-[var(--wt-glass-border)] wt-safe-bottom"
       >
         <div className="grid grid-cols-5 h-14 items-center">
           {[
@@ -995,7 +1037,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
           {toasts.map((t) => (
             <div
               key={t.id}
-              className="pointer-events-auto flex items-start gap-2.5 p-3 rounded-xl border bg-white dark:bg-[#141824] border-[#E2E7F0] dark:border-[#323C54] shadow-xl text-xs"
+              className="pointer-events-auto flex items-start gap-2.5 p-3 rounded-xl wt-glass-strong shadow-xl text-xs"
             >
               {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#1FD195] shrink-0 mt-0.5" />}
               {t.type === 'error' && <AlertCircle className="w-4 h-4 text-[#F05A66] shrink-0 mt-0.5" />}

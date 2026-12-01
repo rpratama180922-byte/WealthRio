@@ -17,6 +17,16 @@
     --wt-muted: #475569;
     --wt-border: #E2E7F0;
     --wt-border-strong: #CBD5E1;
+    --wt-glass-bg: rgba(255, 255, 255, 0.74);
+    --wt-glass-strong: rgba(255, 255, 255, 0.86);
+    --wt-glass-rail: rgba(255, 255, 255, 0.80);
+    --wt-glass-border: rgba(203, 213, 225, 0.72);
+    --wt-glass-highlight: rgba(255, 255, 255, 0.85);
+    --wt-glass-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --wt-ambient-a: rgba(79, 95, 239, 0.065);
+    --wt-ambient-b: rgba(8, 145, 178, 0.055);
+    --wt-ambient-c: rgba(13, 148, 108, 0.035);
+    --wt-grain-opacity: 0.024;
     color-scheme: light;
   }
 
@@ -35,6 +45,16 @@
     --wt-muted: #8C95AA;
     --wt-border: #232A3B;
     --wt-border-strong: #323C54;
+    --wt-glass-bg: rgba(20, 24, 36, 0.68);
+    --wt-glass-strong: rgba(20, 24, 36, 0.84);
+    --wt-glass-rail: rgba(16, 19, 28, 0.78);
+    --wt-glass-border: rgba(50, 60, 84, 0.65);
+    --wt-glass-highlight: rgba(255, 255, 255, 0.06);
+    --wt-glass-shadow: 0 12px 36px -14px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --wt-ambient-a: rgba(108, 124, 255, 0.11);
+    --wt-ambient-b: rgba(34, 211, 238, 0.065);
+    --wt-ambient-c: rgba(31, 209, 149, 0.045);
+    --wt-grain-opacity: 0.036;
     color-scheme: dark;
   }
 
@@ -79,6 +99,47 @@
   .wt-dvh-shell {
     min-height: 100vh;
     min-height: 100dvh;
+  }
+
+  /* Subtle Atmospheric Canvas supporting Glass Refraction */
+  .wt-ambient-canvas {
+    position: relative;
+    background-color: var(--wt-bg);
+    background-image:
+      radial-gradient(62% 48% at 12% 4%, var(--wt-ambient-a), transparent 70%),
+      radial-gradient(50% 44% at 92% 10%, var(--wt-ambient-b), transparent 68%),
+      radial-gradient(55% 40% at 52% 96%, var(--wt-ambient-c), transparent 72%);
+    background-attachment: fixed;
+  }
+
+  /* Tactile Non-Interactive SVG Film Grain Overlay */
+  .wt-grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: var(--wt-grain-opacity);
+    background-repeat: repeat;
+    background-size: 180px 180px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  .wt-fx-matte .wt-ambient-canvas {
+    background-image: none;
+  }
+
+  .wt-fx-matte .wt-grain-overlay {
+    display: none;
+  }
+
+  .wt-fx-matte .wt-glass,
+  .wt-fx-matte .wt-glass-strong,
+  .wt-fx-matte .wt-glass-rail,
+  .wt-fx-matte .wt-bento-tile {
+    background-color: var(--wt-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
   }
 
   .wt-reference-dashboard {
@@ -137,6 +198,62 @@
     background-color: var(--wt-surface);
     border: 1px solid var(--wt-border);
     border-radius: 0.75rem;
+  }
+
+  .wt-glass {
+    background-color: var(--wt-glass-bg);
+    border: 1px solid var(--wt-glass-border);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--wt-glass-shadow);
+  }
+
+  .wt-glass-strong {
+    background-color: var(--wt-glass-strong);
+    border: 1px solid var(--wt-glass-border);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: var(--wt-glass-shadow);
+  }
+
+  .wt-glass-rail {
+    background-color: var(--wt-glass-rail);
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+  }
+
+  .wt-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+
+  @media (min-width: 768px) {
+    .wt-bento-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .wt-bento-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .wt-bento-tile {
+    background-color: var(--wt-glass-bg);
+    border: 1px solid var(--wt-glass-border);
+    border-radius: 0.875rem;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--wt-glass-shadow);
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wt-bento-tile:hover {
+    border-color: color-mix(in srgb, var(--wt-blue) 40%, var(--wt-glass-border));
   }
 
   .wt-input,

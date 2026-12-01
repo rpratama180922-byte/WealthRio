@@ -8,6 +8,8 @@ import {
   ArrowDownRight,
   Search,
   RefreshCw,
+  BookOpenCheck,
+  GraduationCap,
 } from 'lucide-react';
 import { useTerminal } from '../context/TerminalContext.tsx';
 import { fetchJson } from '../lib/apiClient.ts';
@@ -850,11 +852,11 @@ export function DashboardPage() {
             />
           )}
 
-          {/* IMAGE 2 & 3 INSPIRED 4-PANEL EXECUTIVE BENTO ROW */}
+          {/* BENTO GRID ROW: 4 EXECUTIVE TILES + INTERACTIVE LEARNING HUB LAUNCHER */}
           {widgets.allocation && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-              {/* Card 1: Top Gainers / Losers BEI */}
-              <Panel className="p-3.5 flex flex-col justify-between">
+            <div className="wt-bento-grid">
+              {/* Card 1: Top Gainers / Losers BEI (3 cols) */}
+              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -881,7 +883,7 @@ export function DashboardPage() {
                       </Link>
                     ))}
                   </div>
-                  <div className="space-y-1.5 border-l border-[#E2E7F0] dark:border-[#232A3B] pl-3">
+                  <div className="space-y-1.5 border-l border-[#E2E7F0]/75 dark:border-[#232A3B]/75 pl-3">
                     {(overview?.topLosers ?? []).slice(0, 4).map((l) => (
                       <Link
                         key={l.symbol}
@@ -896,8 +898,8 @@ export function DashboardPage() {
                 </div>
               </Panel>
 
-              {/* Card 2: Asset Allocation Donut (Amber/Indigo/Emerald) */}
-              <Panel className="p-3.5 flex flex-col justify-between">
+              {/* Card 2: Asset Allocation Donut (3 cols) */}
+              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-1">
                   <div>
                     <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -926,8 +928,8 @@ export function DashboardPage() {
                 )}
               </Panel>
 
-              {/* Card 3: Semi-Circle Portfolio Health Gauge (Image 3 style) */}
-              <Panel className="p-3.5 flex flex-col justify-between">
+              {/* Card 3: Semi-Circle Portfolio Health Gauge (3 cols) */}
+              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-1">
                   <div>
                     <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -950,8 +952,8 @@ export function DashboardPage() {
                 </div>
               </Panel>
 
-              {/* Card 4: Period Performance Area Sparkline (Image 2 & 3 style) */}
-              <Panel className="p-3.5 flex flex-col justify-between">
+              {/* Card 4: Period Performance Area Sparkline (3 cols) */}
+              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -984,6 +986,45 @@ export function DashboardPage() {
                   </div>
                 )}
               </Panel>
+
+              {/* Card 5 (Full-width Bento Learning Strip): Direct Curriculum Integration */}
+              <Panel variant="bento" testId="dashboard-learning-bento" className="md:col-span-6 xl:col-span-12 p-3.5">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#4F5FEF]/12 dark:bg-[#6C7CFF]/18 border border-[#4F5FEF]/25 dark:border-[#6C7CFF]/30 flex items-center justify-center shrink-0">
+                      <BookOpenCheck className="w-4 h-4 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <h2 className="font-heading text-xs sm:text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                          Modul Pembelajaran &amp; Kurikulum Institusional BEI
+                        </h2>
+                        <span className="text-[10.5px] font-mono text-[#475569] dark:text-[#8C95AA]">
+                          12 Modul A–H · 20 Topik Teori · Latihan Level 1–5 · Capstone Rp 1 Miliar
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#475569] dark:text-[#8C95AA] mt-0.5 leading-snug">
+                        Pelajari formula XIRR, DCF/DDM, Faktor Kuantitatif, Euler Risk, hingga Backtest Python lengkap dengan studi kasus saham BEI dan kuis interaktif.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <Link to="/valuation" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
+                      Lab DCF &amp; DDM
+                    </Link>
+                    <Link to="/quant-lab" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
+                      Lab Kuantitatif
+                    </Link>
+                    <Link to="/risk" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
+                      Risiko &amp; VaR
+                    </Link>
+                    <Link to="/learning" className="wt-btn-primary !h-7 !px-3 text-[11px]">
+                      <GraduationCap className="w-3.5 h-3.5" />
+                      <span>Buka Modul Pembelajaran</span>
+                    </Link>
+                  </div>
+                </div>
+              </Panel>
             </div>
           )}
 
@@ -1006,8 +1047,8 @@ export function DashboardPage() {
                     }}
                     className={`min-w-[136px] max-w-[162px] shrink-0 text-left px-3 py-2.5 rounded-xl border transition-colors duration-150 ${
                       isSelected
-                        ? 'bg-[#4F5FEF]/10 dark:bg-[#6C7CFF]/15 border-[#4F5FEF] dark:border-[#6C7CFF]'
-                        : 'bg-white dark:bg-[#141824] border-[#E2E7F0] dark:border-[#232A3B] hover:border-[#CBD5E1] dark:hover:border-[#323C54]'
+                        ? 'bg-[#4F5FEF]/14 dark:bg-[#6C7CFF]/18 border-[#4F5FEF] dark:border-[#6C7CFF] backdrop-blur-md'
+                        : 'wt-bento-tile'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1.5">
