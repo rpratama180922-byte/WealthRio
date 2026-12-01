@@ -38,6 +38,10 @@ import {
   computeSMA,
   computeRSI,
 } from '../lib/finance.ts';
+import { calculateExtendedValuationSuite } from '../lib/quantExpansion.ts';
+import { calculateTwoStageDDM, calculateAPVValuation } from '../lib/quantModels.ts';
+import { buildFundamentalNarrativeReport } from '../lib/fundamentalNarrative.ts';
+import { FundamentalNarrativePanel } from '../components/research/FundamentalNarrativePanel.tsx';
 
 function SortArrow({ active, dir }: { active: boolean; dir: 'asc' | 'desc' }) {
   if (!active) return <ArrowUpDown className="w-3 h-3 opacity-45 shrink-0" aria-hidden="true" />;
@@ -536,12 +540,12 @@ function matchesStatementType(
 export function StockDetailPage() {
   const { symbol } = useParams<{ symbol: string }>();
   const navigate = useNavigate();
-  const { watchlists, addWatchlistItem, theses, notes, notify } = useTerminal();
+  const { watchlists, addWatchlistItem, theses, notes, notify, stocks, activePortfolio } = useTerminal();
 
   const [detail, setDetail] = useState<StockDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'FINANCIALS' | 'VALUATION' | 'DIVIDENDS' | 'NOTES'>('OVERVIEW');
+  const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'FINANCIALS' | 'VALUATION' | 'NARRATIVE' | 'DIVIDENDS' | 'NOTES'>('OVERVIEW');
   const [stmtTab, setStmtTab] = useState<'INCOME' | 'BALANCE' | 'CASHFLOW'>('INCOME');
   const [syncingFinancials, setSyncingFinancials] = useState(false);
   const [txOpen, setTxOpen] = useState(false);
@@ -587,6 +591,137 @@ export function StockDetailPage() {
   const sma20 = useMemo(() => computeSMA(closes, 20), [closes]);
   const sma50 = useMemo(() => computeSMA(closes, 50), [closes]);
   const rsi14 = useMemo(() => computeRSI(closes, 14), [closes]);
+
+  const fundamentalNarrativeReport = useMemo(() => {
+    if (!detail) return null;
+    const latestP = detail.prices[detail.prices.length - 1]?.close ?? 0;
+    const latestR = detail.ratios[detail.ratios.length - 1];
+    const latestBsStmt = detail.statements
+      .filter((s) => matchesStatementType(s.statementType, 'BALANCE'))
+      .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
+    const latestIsStmt = detail.statements
+      .filter((s) => matchesStatementType(s.statementType, 'INCOME'))
+      .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
+    const latestCfStmt = detail.statements
+      .filter((s) => matchesStatementType(s.statementType, 'CASHFLOW'))
+      .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
+
+    const findLine = (stmt: typeof latestIsStmt, codes: string[]) => {
+      if (!stmt) return null;
+      for (const c of codes) {
+        const hit = stmt.items.find((i) => i.lineCode.toUpperCase() === c.toUpperCase());
+        if (hit) return hit.amount;
+      }
+      return null;
+    };
+
+    const cashVal = findLine(latestBsStmt, ['CASH']) ?? 0;
+    const debtVal = findLine(latestBsStmt, ['TOTAL_DEBT']) ?? 0;
+    const netDebtVal = debtVal - cashVal;
+    const sharesVal = detail.asset.sharesOutstanding ?? null;
+    const fcfVal = latestR?.freeCashFlow ?? findLine(latestCfStmt, ['FCF']);
+
+    const baseDcfVal = calculateDCF({
+      freeCashFlow: fcfVal,
+      sharesOutstanding: sharesVal,
+      netDebt: netDebtVal,
+      growthRate5Y: 0.08,
+      terminalGrowthRate: 0.04,
+      wacc: 0.105,
+      currentPrice: latestP,
+    });
+    const bullDcfVal = calculateDCF({
+      freeCashFlow: fcfVal,
+      sharesOutstanding: sharesVal,
+      netDebt: netDebtVal,
+      growthRate5Y: 0.11,
+      terminalGrowthRate: 0.045,
+      wacc: 0.095,
+      currentPrice: latestP,
+    });
+    const bearDcfVal = calculateDCF({
+      freeCashFlow: fcfVal,
+      sharesOutstanding: sharesVal,
+      netDebt: netDebtVal,
+      growthRate5Y: 0.05,
+      terminalGrowthRate: 0.035,
+      wacc: 0.12,
+      currentPrice: latestP,
+    });
+
+    const latestDivVal = detail.dividends[0]?.dps ?? null;
+    const ddmVal = calculateDDM(latestDivVal, 0.05, 0.11, latestP);
+    const twoStageDdmVal = calculateTwoStageDDM({
+      dps0: latestDivVal,
+      highGrowthRatePct: 10,
+      highGrowthYears: 5,
+      stableGrowthRatePct: 5,
+      costOfEquityPct: 11,
+      currentPrice: latestP,
+    });
+    const apvValRes = calculateAPVValuation({
+      freeCashFlow: fcfVal,
+      sharesOutstanding: sharesVal,
+      totalDebt: debtVal,
+      cash: cashVal,
+      unleveredKePct: 11,
+      growth5yPct: 8,
+      terminalGrowthPct: 4,
+      taxRatePct: 22,
+      distressProbPct: 3,
+      distressCostPctOfEv: 20,
+      currentPrice: latestP,
+    });
+    const extSuite = calculateExtendedValuationSuite({
+      symbol: detail.asset.symbol,
+      sectorName: detail.asset.sectorName,
+      currentPrice: latestP,
+      sharesOutstanding: sharesVal,
+      netDebt: netDebtVal,
+      freeCashFlow: fcfVal,
+      netIncome: findLine(latestIsStmt, ['NET_INCOME', 'PROFIT_FOR_YEAR']),
+      operatingCashFlow: findLine(latestCfStmt, ['CFO', 'OCF', 'OPERATING_CASH_FLOW']),
+      capex: findLine(latestCfStmt, ['CAPEX', 'CAPITAL_EXPENDITURE']),
+      totalEquity: findLine(latestBsStmt, ['TOTAL_EQUITY', 'EQUITY']),
+      eps: latestR?.eps ?? null,
+      bvps: latestR?.bvps ?? null,
+      roePct: latestR?.roePct ?? null,
+      historicalRevGrowthPct: latestR?.revenueGrowthPct ?? null,
+      waccPct: 10.5,
+      costOfEquityPct: 11,
+      terminalGrowthPct: 4,
+    });
+
+    const stockMeta = stocks.find((s) => s.symbol === detail.asset.symbol) ?? null;
+
+    return buildFundamentalNarrativeReport({
+      symbol: detail.asset.symbol,
+      companyName: detail.asset.name,
+      sectorName: detail.asset.sectorName,
+      currentPrice: latestP,
+      sharesOutstanding: sharesVal,
+      stock: stockMeta,
+      stocksUniverse: stocks,
+      activePortfolio,
+      statements: detail.statements,
+      ratios: detail.ratios,
+      dividends: detail.dividends,
+      dcf: baseDcfVal,
+      bullDcf: bullDcfVal,
+      bearDcf: bearDcfVal,
+      ddm: ddmVal,
+      twoStageDdm: twoStageDdmVal,
+      apvVal: apvValRes,
+      extendedSuite: extSuite,
+      valuationAssumptions: {
+        waccPct: 10.5,
+        growth5yPct: 8.0,
+        terminalGrowthPct: 4.0,
+        costOfEquityPct: 11.0,
+        ddmGrowthPct: 5.0,
+      },
+    });
+  }, [detail, stocks, activePortfolio]);
 
   if (loading) return <TableSkeleton rows={8} cols={4} />;
   if (error || !detail) {
@@ -753,6 +888,7 @@ export function StockDetailPage() {
             ['OVERVIEW', 'Ringkasan & Grafik'],
             ['FINANCIALS', `Laporan Keuangan (${years.length || 4} Tahun)`],
             ['VALUATION', 'Valuasi DCF & DDM'],
+            ['NARRATIVE', 'Narrative Analysis & Putusan'],
             ['DIVIDENDS', 'Dividen & Aksi Korporasi'],
             ['NOTES', `Tesis & Catatan (${symTheses.length + symNotes.length})`],
           ] as const
@@ -978,10 +1114,15 @@ export function StockDetailPage() {
               <EChartBox option={ratioChartOption} height={240} />
             </div>
           </Panel>
+
+          {fundamentalNarrativeReport && (
+            <FundamentalNarrativePanel report={fundamentalNarrativeReport} />
+          )}
         </div>
       )}
 
       {activeTab === 'VALUATION' && (
+        <div className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <Panel>
             <SectionHeader
@@ -1062,6 +1203,15 @@ export function StockDetailPage() {
             </div>
           </Panel>
         </div>
+
+        {fundamentalNarrativeReport && (
+          <FundamentalNarrativePanel report={fundamentalNarrativeReport} />
+        )}
+        </div>
+      )}
+
+      {activeTab === 'NARRATIVE' && fundamentalNarrativeReport && (
+        <FundamentalNarrativePanel report={fundamentalNarrativeReport} />
       )}
 
       {activeTab === 'DIVIDENDS' && (

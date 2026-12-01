@@ -20,12 +20,15 @@ import {
   MultiPerspectivePanel,
   FinancialCopilotPanel,
 } from '../components/research/ResearchCommandPanels.tsx';
+import { FundamentalNarrativePanel } from '../components/research/FundamentalNarrativePanel.tsx';
+import { buildFundamentalNarrativeReport } from '../lib/fundamentalNarrative.ts';
 
 // 1. /valuation — DCF, Bull/Base/Bear, 2D Sensitivity Matrix, DDM & Peer Comparison
 export function ValuationPage() {
   const [searchParams] = useSearchParams();
-  const { stocks } = useTerminal();
+  const { stocks, activePortfolio } = useTerminal();
   const initialSym = (searchParams.get('symbol') || 'BBCA').toUpperCase();
+  const [viewMode, setViewMode] = useState<'ALL' | 'NARRATIVE' | 'MODELS'>('ALL');
 
   const [symbol, setSymbol] = useState(initialSym);
   const [growth5yPct, setGrowth5yPct] = useState(9);
@@ -40,13 +43,26 @@ export function ValuationPage() {
 
   const [detail, setDetail] = useState<{
     asset: { symbol: string; name: string; sectorName: string; sharesOutstanding: number | null };
-    statements: Array<{ statementType: string; fiscalYear: number; items: Array<{ lineCode: string; amount: number }> }>;
+    statements: Array<{ statementType: string; fiscalYear: number; periodLabel?: string; items: Array<{ lineCode: string; lineName?: string; amount: number }> }>;
     ratios: Array<{
       fiscalYear: number;
+      periodLabel?: string;
       per: number | null;
       pbv: number | null;
+      evEbitda?: number | null;
       roePct: number | null;
+      roaPct?: number | null;
+      roicPct?: number | null;
+      der: number | null;
+      currentRatio?: number | null;
+      grossMarginPct?: number | null;
+      operatingMarginPct?: number | null;
+      netMarginPct?: number | null;
       revenueGrowthPct?: number | null;
+      netIncomeGrowthPct?: number | null;
+      epsGrowthPct?: number | null;
+      dividendYieldPct?: number | null;
+      payoutRatioPct?: number | null;
       freeCashFlow: number | null;
       eps: number | null;
       bvps: number | null;
@@ -253,13 +269,75 @@ export function ValuationPage() {
     };
   }, [close, bearDcf, baseDcf, bullDcf, ddm, twoStageDdm, extendedSuite, apvVal]);
 
+  const fundamentalNarrativeReport = useMemo(
+    () =>
+      buildFundamentalNarrativeReport({
+        symbol,
+        companyName: detail?.asset?.name ?? stockMeta?.name ?? symbol,
+        sectorName: detail?.asset?.sectorName ?? stockMeta?.sectorName ?? 'Lainnya',
+        currentPrice: close,
+        sharesOutstanding: shares,
+        stock: stockMeta ?? null,
+        stocksUniverse: stocks,
+        activePortfolio,
+        statements: detail?.statements ?? [],
+        ratios: detail?.ratios ?? [],
+        dividends: detail?.dividends ?? [],
+        dcf: baseDcf,
+        bullDcf,
+        bearDcf,
+        ddm,
+        twoStageDdm,
+        apvVal,
+        extendedSuite,
+        valuationAssumptions: {
+          waccPct,
+          growth5yPct,
+          terminalGrowthPct,
+          costOfEquityPct: ddmKePct,
+          ddmGrowthPct,
+        },
+      }),
+    [
+      symbol,
+      detail,
+      stockMeta,
+      close,
+      shares,
+      stocks,
+      activePortfolio,
+      baseDcf,
+      bullDcf,
+      bearDcf,
+      ddm,
+      twoStageDdm,
+      apvVal,
+      extendedSuite,
+      waccPct,
+      growth5yPct,
+      terminalGrowthPct,
+      ddmKePct,
+      ddmGrowthPct,
+    ]
+  );
+
   return (
     <div className="space-y-4">
       <PageHeader
         title="Fair Value Lab — Cek Apakah Saham Masih Murah"
         subtitle="Hitung perkiraan harga wajar saham lewat simulasi cashflow (DCF), dividen, dan perbandingan dengan kompetitor sejenis."
         actions={
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <SegmentedControl
+              value={viewMode}
+              onChange={setViewMode}
+              ariaLabel="Mode tampilan lab valuasi"
+              options={[
+                { value: 'ALL', label: 'Semua' },
+                { value: 'NARRATIVE', label: 'Narrative & Putusan' },
+                { value: 'MODELS', label: 'Model DCF & DDM' },
+              ]}
+            />
             <label htmlFor="val-symbol" className="font-medium text-[#475569] dark:text-[#8C95AA]">
               Emiten:
             </label>
@@ -318,6 +396,12 @@ export function ValuationPage() {
             ]}
           />
 
+          {(viewMode === 'ALL' || viewMode === 'NARRATIVE') && (
+            <FundamentalNarrativePanel report={fundamentalNarrativeReport} />
+          )}
+
+          {(viewMode === 'ALL' || viewMode === 'MODELS') && (
+          <>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Parameter Inputs */}
             <Panel>
@@ -791,6 +875,8 @@ export function ValuationPage() {
               </table>
             </div>
           </Panel>
+          </>
+          )}
         </>
       )}
     </div>
