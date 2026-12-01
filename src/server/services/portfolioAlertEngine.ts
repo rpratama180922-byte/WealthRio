@@ -55,6 +55,10 @@ function sendJson(ws: WebSocket, payload: Record<string, unknown>) {
   }
 }
 
+export function getRealtimeClientCount(): number {
+  return clients.size;
+}
+
 export function pushNotificationsToUser(userId: string, notifications: PortfolioNotificationEvent[]) {
   if (notifications.length === 0) return;
   for (const client of clients.values()) {

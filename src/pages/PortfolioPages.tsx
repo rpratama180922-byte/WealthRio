@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Plus, Trash2, ArrowRight, RefreshCw, AlertCircle, Bell } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, RefreshCw, AlertCircle, Bell, Download } from 'lucide-react';
 import { useTerminal } from '../context/TerminalContext.tsx';
 import { fetchJson } from '../lib/apiClient.ts';
+import { exportToCSV } from '../lib/exporters.ts';
 import {
   Panel,
   SectionHeader,
@@ -913,10 +914,39 @@ export function HoldingsPage() {
           meta={[`Metode ${basisOverride}`, `${activeHoldings.length} Emiten Aktif`]}
           actions={
             activeHoldings.length > 0 ? (
-              <AdaptiveColumnToggle
-                showAllColumns={showAllCols}
-                onToggle={() => setShowAllCols((v) => !v)}
-              />
+              <div className="flex items-center gap-1.5">
+                <AdaptiveColumnToggle
+                  showAllColumns={showAllCols}
+                  onToggle={() => setShowAllCols((v) => !v)}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportToCSV(
+                      `Holdings_${activePortfolio?.name ?? 'Portfolio'}`,
+                      ['Kode', 'Emiten', 'Sektor', 'Lot', 'Lembar', 'AvgCost', 'Pasar', 'Modal', 'NilaiPasar', 'UnrealizedPnL', 'ReturnPct', 'BobotPct'],
+                      activeHoldings.map((h) => [
+                        h.symbol,
+                        h.assetName,
+                        h.sectorName,
+                        h.lots,
+                        h.units,
+                        h.avgCost,
+                        h.marketPrice ?? '',
+                        h.costBasisTotal,
+                        h.marketValue ?? '',
+                        h.unrealizedPnl ?? '',
+                        h.unrealizedPnlPct ?? '',
+                        h.weightPct ?? '',
+                      ])
+                    )
+                  }
+                  className="wt-btn-secondary !h-7 !px-2 text-[11px]"
+                >
+                  <Download className="w-3 h-3" />
+                  <span className="hidden sm:inline">CSV</span>
+                </button>
+              </div>
             ) : undefined
           }
         />
@@ -928,9 +958,9 @@ export function HoldingsPage() {
             onAction={() => setTxModalOpen(true)}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-auto max-h-[580px]">
             <table className="w-full text-[11px] sm:text-xs">
-              <thead>
+              <thead className="sticky top-0 z-20">
                 <tr className="wt-table-head">
                   <th className="text-left px-2.5 sm:px-3 py-2 font-medium whitespace-nowrap wt-sticky-col">Emiten</th>
                   <th className={`text-left px-1.5 py-2 font-medium whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>Sektor</th>
@@ -1151,14 +1181,30 @@ export function TransactionsPage() {
             aria-label="Cari kode saham atau catatan transaksi"
             className="wt-input w-full sm:w-64"
           />
-          <div className="ml-auto text-[#475569] dark:text-[#8C95AA] font-mono tabular-nums">
-            {txs.length} transaksi ditampilkan
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                exportToCSV(
+                  `Transaksi_${activePortfolio?.name ?? 'Portfolio'}`,
+                  ['Tanggal', 'Tipe', 'Emiten', 'Unit', 'Harga', 'Fee', 'Pajak', 'Catatan'],
+                  txs.map((t) => [t.txDate.slice(0, 10), t.txType, t.symbol ?? 'KAS RDN', t.units, t.price, t.feeAmount, t.taxAmount, t.notes ?? ''])
+                )
+              }
+              className="wt-btn-secondary !h-7 !px-2 text-[11px]"
+            >
+              <Download className="w-3 h-3" />
+              <span>CSV</span>
+            </button>
+            <div className="text-[#475569] dark:text-[#8C95AA] font-mono tabular-nums">
+              {txs.length} transaksi ditampilkan
+            </div>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-auto max-h-[580px]">
           <table className="w-full text-xs">
-            <thead>
+            <thead className="sticky top-0 z-20">
               <tr className="wt-table-head">
                 <th className="text-left px-3 sm:px-4 py-2.5 font-medium whitespace-nowrap wt-sticky-col">Tanggal</th>
                 <th className="text-left px-3 py-2.5 font-medium whitespace-nowrap">Tipe</th>

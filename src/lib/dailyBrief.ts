@@ -4,11 +4,16 @@ export interface DailyBriefSource {
   domain: string;
 }
 
+export interface GroundedSourceInsight extends DailyBriefSource {
+  snippets: string[];
+}
+
 export interface MacroNewsHeadline {
   title: string;
   url: string;
   sourceName: string;
   publishedAt: string | null;
+  snippet?: string;
 }
 
 export interface DailyBriefMarketContext {
@@ -64,7 +69,19 @@ function decodeXmlEntities(str: string): string {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/gi, ' ')
     .trim();
+}
+
+function cleanRssSnippet(rawDesc: string, title: string): string {
+  const decoded = decodeXmlEntities(rawDesc)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!decoded) return '';
+  const normTitle = title.replace(/\s+-\s+[^-]+$/, '').trim().toLowerCase();
+  if (decoded.toLowerCase() === normTitle || decoded.length < 18) return '';
+  return decoded.slice(0, 320);
 }
 
 export function parseRssNewsItems(xml: string, limit = 8): MacroNewsHeadline[] {
@@ -79,18 +96,20 @@ export function parseRssNewsItems(xml: string, limit = 8): MacroNewsHeadline[] {
     const linkRaw = block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] ?? '';
     const pubDateRaw = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i)?.[1] ?? '';
     const sourceRaw = block.match(/<source[^>]*>([\s\S]*?)<\/source>/i)?.[1] ?? '';
+    const descRaw = block.match(/<description>([\s\S]*?)<\/description>/i)?.[1] ?? '';
 
     const title = decodeXmlEntities(titleRaw);
     const url = decodeXmlEntities(linkRaw);
     const sourceName = decodeXmlEntities(sourceRaw) || extractDomain(url) || 'Berita Ekonomi';
     const publishedAt = pubDateRaw ? decodeXmlEntities(pubDateRaw) : null;
+    const snippet = cleanRssSnippet(descRaw, title);
 
     if (!title || !/^https?:\/\//i.test(url)) continue;
     const normKey = title.toLowerCase();
     if (seenTitles.has(normKey)) continue;
     seenTitles.add(normKey);
 
-    items.push({ title, url, sourceName, publishedAt });
+    items.push({ title, url, sourceName, publishedAt, ...(snippet ? { snippet } : {}) });
     if (items.length >= limit) break;
   }
 
@@ -103,36 +122,67 @@ export function extractGroundingSources(
 ): {
   sources: DailyBriefSource[];
   searchQueries: string[];
+  sourceInsights: GroundedSourceInsight[];
 } {
   const seenUrls = new Set<string>();
   const sources: DailyBriefSource[] = [];
+  const chunkIndexToSource = new Map<number, GroundedSourceInsight>();
 
   if (groundingMetadata && typeof groundingMetadata === 'object') {
     const meta = groundingMetadata as {
       groundingChunks?: Array<{ web?: { uri?: string; title?: string } }>;
+      groundingSupports?: Array<{
+        segment?: { text?: string };
+        groundingChunkIndices?: number[];
+      }>;
       webSearchQueries?: unknown;
     };
 
-    for (const chunk of meta.groundingChunks ?? []) {
+    const chunks = meta.groundingChunks ?? [];
+    chunks.forEach((chunk, idx) => {
       const uri = chunk?.web?.uri?.trim();
-      if (!uri || !/^https?:\/\//i.test(uri)) continue;
-      if (seenUrls.has(uri)) continue;
-      seenUrls.add(uri);
-
+      if (!uri || !/^https?:\/\//i.test(uri)) return;
       const domain = extractDomain(uri);
       const title = (chunk?.web?.title?.trim() || domain || 'Sumber Berita Ekonomi').slice(0, 140);
-      sources.push({ title, url: uri, domain });
-      if (sources.length >= 6) break;
+
+      if (!seenUrls.has(uri) && sources.length < 8) {
+        seenUrls.add(uri);
+        const entry: GroundedSourceInsight = { title, url: uri, domain, snippets: [] };
+        sources.push({ title, url: uri, domain });
+        chunkIndexToSource.set(idx, entry);
+      } else {
+        const existing = [...chunkIndexToSource.values()].find((s) => s.url === uri);
+        if (existing) chunkIndexToSource.set(idx, existing);
+      }
+    });
+
+    for (const sup of meta.groundingSupports ?? []) {
+      const segText = sup?.segment?.text?.replace(/\s+/g, ' ').trim();
+      if (!segText || segText.length < 16) continue;
+      for (const idx of sup.groundingChunkIndices ?? []) {
+        const target = chunkIndexToSource.get(idx);
+        if (target && target.snippets.length < 3 && !target.snippets.includes(segText)) {
+          target.snippets.push(segText.slice(0, 260));
+        }
+      }
     }
 
     const searchQueries = Array.isArray(meta.webSearchQueries)
       ? meta.webSearchQueries
           .filter((q): q is string => typeof q === 'string' && q.trim().length > 0)
-          .slice(0, 5)
+          .slice(0, 6)
       : [];
 
     if (sources.length > 0) {
-      return { sources, searchQueries };
+      const uniqueInsights: GroundedSourceInsight[] = [];
+      const seenInsightUrls = new Set<string>();
+      for (const entry of chunkIndexToSource.values()) {
+        if (!seenInsightUrls.has(entry.url)) {
+          seenInsightUrls.add(entry.url);
+          uniqueInsights.push(entry);
+        }
+      }
+      return { sources, searchQueries, sourceInsights: uniqueInsights };
     }
 
     for (const item of fallbackNews) {
@@ -143,10 +193,17 @@ export function extractGroundingSources(
         url: item.url,
         domain: item.sourceName || extractDomain(item.url),
       });
-      if (sources.length >= 5) break;
+      if (sources.length >= 6) break;
     }
 
-    return { sources, searchQueries };
+    return {
+      sources,
+      searchQueries,
+      sourceInsights: sources.map((s) => {
+        const fb = fallbackNews.find((f) => f.url === s.url);
+        return { ...s, snippets: fb?.snippet ? [fb.snippet] : [] };
+      }),
+    };
   }
 
   for (const item of fallbackNews) {
@@ -157,10 +214,17 @@ export function extractGroundingSources(
       url: item.url,
       domain: item.sourceName || extractDomain(item.url),
     });
-    if (sources.length >= 5) break;
+    if (sources.length >= 6) break;
   }
 
-  return { sources, searchQueries: [] };
+  return {
+    sources,
+    searchQueries: [],
+    sourceInsights: sources.map((s) => {
+      const fb = fallbackNews.find((f) => f.url === s.url);
+      return { ...s, snippets: fb?.snippet ? [fb.snippet] : [] };
+    }),
+  };
 }
 
 function cleanBulletLine(line: string): string {

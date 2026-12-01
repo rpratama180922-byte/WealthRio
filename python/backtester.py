@@ -166,15 +166,32 @@ def is_eligible_at_date(asset: Dict[str, Any], dt_str: str, universe: str) -> bo
     return True
 
 
+def resolve_fundamentals_at_date(asset: Dict[str, Any], dt_str: Optional[str] = None) -> Dict[str, Any]:
+    """Select latest fundamental snapshot published on or before dt_str to prevent look-ahead bias."""
+    history = asset.get("fundamentalHistory") or []
+    if history and dt_str:
+        eligible = [
+            row
+            for row in history
+            if isinstance(row, dict) and str(row.get("publicationDate") or "") <= dt_str
+        ]
+        if eligible:
+            eligible.sort(key=lambda r: str(r.get("publicationDate") or ""))
+            return eligible[-1]
+        return {}
+    return asset.get("fundamentals") or {}
+
+
 def score_asset(
     strategy_type: str,
     asset: Dict[str, Any],
     price_history: List[float],
     custom_weights: Dict[str, float],
+    dt_str: Optional[str] = None,
 ) -> Optional[float]:
     if len(price_history) < 2:
         return None
-    fund = asset.get("fundamentals") or {}
+    fund = resolve_fundamentals_at_date(asset, dt_str)
     per = fund.get("per")
     pbv = fund.get("pbv")
     roe = fund.get("roePct")
@@ -419,7 +436,7 @@ def run_backtest(payload: Dict[str, Any]) -> Dict[str, Any]:
                 px = last_known_price[sym]
                 if px <= 0:
                     continue
-                sc = score_asset(strategy_type, a, rolling_closes[sym], custom_weights)
+                sc = score_asset(strategy_type, a, rolling_closes[sym], custom_weights, dt_str=dt_str)
                 if sc is not None:
                     # Estimate inverse vol for INV_VOL sizing
                     hist = rolling_closes[sym][-21:]
@@ -695,6 +712,8 @@ def run_backtest(payload: Dict[str, Any]) -> Dict[str, Any]:
         "message": f"Backtest selesai: {len(dates)} hari observasi, {len(trades)} eksekusi transaksi, Return {summary['totalReturnPct']:.2f}% vs IHSG {summary['benchmarkReturnPct']:.2f}%.",
     })
 
+    has_pit_fundamentals = any(bool(a.get("fundamentalHistory")) for a in assets)
+
     return {
         "engineVersion": ENGINE_VERSION,
         "metrics": {
@@ -716,6 +735,17 @@ def run_backtest(payload: Dict[str, Any]) -> Dict[str, Any]:
         "walkForward": walk_forward,
         "monteCarlo": monte_carlo,
         "logs": logs,
+        "methodologyNotes": {
+            "observedHistoricalPrices": True,
+            "simulatedOrderExecution": True,
+            "pointInTimeFundamentalsUsed": has_pit_fundamentals,
+            "estimatedBeiFeesAndSlippage": {
+                "buyFeePct": round(buy_fee_pct * 100.0, 4),
+                "sellFeePct": round(sell_fee_pct * 100.0, 4),
+                "slippagePct": round(slippage_pct * 100.0, 4),
+                "lotSize": lot_size,
+            },
+        },
         "disclaimer": "Simulasi historis berbasis data masa lalu bukan jaminan kinerja masa depan. Hasil sudah memperhitungkan asumsi biaya transaksi dan pajak penjualan BEI.",
     }
 

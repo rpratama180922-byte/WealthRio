@@ -9,9 +9,11 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
+  Download,
 } from 'lucide-react';
 import { useTerminal } from '../context/TerminalContext.tsx';
 import { fetchJson } from '../lib/apiClient.ts';
+import { exportToCSV } from '../lib/exporters.ts';
 import {
   Panel,
   SectionHeader,
@@ -306,6 +308,32 @@ export function StocksListPage() {
               showAllColumns={showAllCols}
               onToggle={() => setShowAllCols((v) => !v)}
             />
+            <button
+              type="button"
+              onClick={() =>
+                exportToCSV(
+                  'WealthTerminal_IDX_Stocks',
+                  ['Kode', 'Nama', 'Sektor', 'Harga_IDR', 'Change_1D_Pct', 'MarketCap_IDR', 'PER', 'PBV', 'ROE_Pct', 'DivYield_Pct'],
+                  filtered.map((s) => [
+                    s.symbol,
+                    s.name,
+                    s.sectorName,
+                    s.close,
+                    s.changePct,
+                    s.marketCap ?? '',
+                    s.ratios?.per ?? '',
+                    s.ratios?.pbv ?? '',
+                    s.ratios?.roePct ?? '',
+                    s.ratios?.dividendYieldPct ?? '',
+                  ])
+                )
+              }
+              className="wt-btn-secondary !h-7 !px-2 text-[11px]"
+              title="Ekspor daftar emiten ke CSV"
+            >
+              <Download className="w-3 h-3" />
+              <span className="hidden sm:inline">CSV</span>
+            </button>
             <span className="font-mono tabular-nums text-[#475569] dark:text-[#8C95AA]">
               {filtered.length} emiten
             </span>
@@ -315,9 +343,9 @@ export function StocksListPage() {
         {marketLoading ? (
           <TableSkeleton rows={8} cols={7} />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-auto max-h-[640px]">
             <table className="w-full text-xs">
-              <thead>
+              <thead className="sticky top-0 z-20">
                 <tr className="wt-table-head">
                   <th className="text-left px-3 sm:px-4 py-2 sm:py-2.5 font-medium wt-sticky-col">
                     <button

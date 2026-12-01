@@ -16,13 +16,19 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function withCacheBust(input: RequestInfo | URL, attempt: number): RequestInfo | URL {
+  if (attempt <= 0 || typeof input !== 'string') return input;
+  const sep = input.includes('?') ? '&' : '?';
+  return `${input}${sep}_cb=${Date.now()}_${attempt}`;
+}
+
 export async function fetchJson<T = unknown>(
   input: RequestInfo | URL,
   init: RequestInit = {},
   options: FetchJsonOptions = {}
 ): Promise<T> {
-  const retries = options.retries ?? 2;
-  const retryDelayMs = options.retryDelayMs ?? 600;
+  const retries = options.retries ?? 3;
+  const retryDelayMs = options.retryDelayMs ?? 750;
   const doFetch = options.fetchFn ?? fetch;
   const method = (init.method ?? 'GET').toUpperCase();
   const isIdempotent = method === 'GET' || method === 'HEAD';
@@ -31,12 +37,25 @@ export async function fetchJson<T = unknown>(
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await doFetch(input, init);
+      const headers = new Headers(init.headers);
+      if (!headers.has('Accept')) {
+        headers.set('Accept', 'application/json');
+      }
+      if (attempt > 0 && isIdempotent) {
+        headers.set('Cache-Control', 'no-cache, no-store');
+        headers.set('Pragma', 'no-cache');
+      }
+      const target = isIdempotent ? withCacheBust(input, attempt) : input;
+      const res = await doFetch(target, {
+        ...init,
+        headers,
+        cache: attempt > 0 ? 'no-store' : init.cache ?? 'no-store',
+      });
       const contentType = res.headers.get('content-type') || '';
       const rawText = await res.text();
       const htmlResponse = isHtmlPayload(contentType, rawText);
 
-      // Reverse proxies / dev server restarts occasionally return an HTML 502/503/504 or splash page.
+      // Reverse proxies / dev server restarts occasionally return an HTML 200/502/503/504 splash page.
       // Retry cleanly on transient HTML responses or idempotent 5xx/429 responses.
       const shouldRetry =
         attempt < retries &&

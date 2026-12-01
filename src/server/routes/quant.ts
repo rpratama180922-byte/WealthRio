@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { spawn } from 'node:child_process';
-import { eq, and, asc, desc } from 'drizzle-orm';
+import { eq, and, asc, desc, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { db } from '../../db/index.ts';
@@ -42,6 +42,8 @@ import {
 } from '../../lib/dailyBrief.ts';
 import {
   buildMarketIntelligenceSummaryPrompt,
+  buildMultiSourceDigest,
+  buildResilientMultiSourceSummary,
   parseMarketIntelligenceMarkdown,
   type MarketIntelligenceSummaryContext,
   type MarketIntelligenceSummaryPayload,
@@ -151,12 +153,40 @@ quantRouter.post('/backtest/run', optionalAuth, async (req: AuthRequest, res) =>
     const metaRows = await db.select().from(assetMetadata);
     const metaMap = new Map(metaRows.map((m) => [m.assetId, m]));
 
-    const periods = await db.select().from(financialPeriods).orderBy(desc(financialPeriods.fiscalYear));
-    const latestPeriod = periods[0];
-    const ratioRows = latestPeriod
-      ? await db.select().from(financialRatios).where(eq(financialRatios.periodId, latestPeriod.id))
-      : [];
-    const ratioMap = new Map(ratioRows.map((r) => [r.assetId, r]));
+    const periods = await db.select().from(financialPeriods).orderBy(asc(financialPeriods.fiscalYear), asc(financialPeriods.fiscalQuarter));
+    const periodMap = new Map(periods.map((p) => [p.id, p]));
+    const ratioRows = await db.select().from(financialRatios);
+
+    type PitFundamentalRow = {
+      publicationDate: string;
+      fiscalYear: number;
+      per: number | null;
+      pbv: number | null;
+      roePct: number | null;
+      dividendYieldPct: number | null;
+      netMarginPct: number | null;
+      der: number | null;
+    };
+    const fundamentalHistoryByAsset = new Map<string, PitFundamentalRow[]>();
+    for (const r of ratioRows) {
+      const p = periodMap.get(r.periodId);
+      const pubDate = String(r.asOfDate || p?.periodEndDate || (p ? `${p.fiscalYear}-12-31` : '1900-01-01')).slice(0, 10);
+      const arr = fundamentalHistoryByAsset.get(r.assetId) ?? [];
+      arr.push({
+        publicationDate: pubDate,
+        fiscalYear: p?.fiscalYear ?? 0,
+        per: r.per ? Number(r.per) : null,
+        pbv: r.pbv ? Number(r.pbv) : null,
+        roePct: r.roePct ? Number(r.roePct) : null,
+        dividendYieldPct: r.dividendYieldPct ? Number(r.dividendYieldPct) : null,
+        netMarginPct: r.netMarginPct ? Number(r.netMarginPct) : null,
+        der: r.der ? Number(r.der) : null,
+      });
+      fundamentalHistoryByAsset.set(r.assetId, arr);
+    }
+    for (const arr of fundamentalHistoryByAsset.values()) {
+      arr.sort((a, b) => a.publicationDate.localeCompare(b.publicationDate));
+    }
 
     const divRows = await db.select().from(dividends);
     const divByAsset = new Map<string, Array<{ exDate: string; dps: number }>>();
@@ -192,7 +222,8 @@ quantRouter.post('/backtest/run', optionalAuth, async (req: AuthRequest, res) =>
     }
 
     const pythonAssets = filteredAssets.map((a) => {
-      const rat = ratioMap.get(a.id);
+      const pitHistory = fundamentalHistoryByAsset.get(a.id) ?? [];
+      const latestFund = pitHistory[pitHistory.length - 1];
       const meta = metaMap.get(a.id);
       const histIdx = (meta?.extra as { historicalIndices?: Array<{ index: string; from: string; to: string | null }> } | null)
         ?.historicalIndices ?? [];
@@ -203,16 +234,17 @@ quantRouter.post('/backtest/run', optionalAuth, async (req: AuthRequest, res) =>
         delistingDate: a.delistingDate,
         indicesMembership: a.indicesMembership ?? [],
         historicalIndices: histIdx,
-        fundamentals: rat
+        fundamentals: latestFund
           ? {
-              per: rat.per ? Number(rat.per) : null,
-              pbv: rat.pbv ? Number(rat.pbv) : null,
-              roePct: rat.roePct ? Number(rat.roePct) : null,
-              dividendYieldPct: rat.dividendYieldPct ? Number(rat.dividendYieldPct) : null,
-              netMarginPct: rat.netMarginPct ? Number(rat.netMarginPct) : null,
-              der: rat.der ? Number(rat.der) : null,
+              per: latestFund.per,
+              pbv: latestFund.pbv,
+              roePct: latestFund.roePct,
+              dividendYieldPct: latestFund.dividendYieldPct,
+              netMarginPct: latestFund.netMarginPct,
+              der: latestFund.der,
             }
           : {},
+        fundamentalHistory: pitHistory,
         dividends: divByAsset.get(a.id) ?? [],
         prices: pricesByAsset.get(a.id) ?? [],
       };
@@ -356,7 +388,11 @@ quantRouter.get('/backtests', requireAuth, async (req: AuthRequest, res) => {
       .where(eq(backtestRuns.userId, req.dbUser!.id))
       .orderBy(desc(backtestRuns.createdAt));
 
-    const metrics = await db.select().from(backtestMetrics);
+    const runIds = runs.map((r) => r.id);
+    const metrics =
+      runIds.length > 0
+        ? await db.select().from(backtestMetrics).where(inArray(backtestMetrics.runId, runIds))
+        : [];
     const metricMap = new Map(metrics.map((m) => [m.runId, m]));
 
     res.json({
@@ -1312,24 +1348,61 @@ export function clearMarketIntelSummaryCacheForTest() {
   inFlightMarketIntelSummaries.clear();
 }
 
-async function fetchLiveIdxAndTickerNews(symbols: string[]): Promise<MacroNewsHeadline[]> {
+async function fetchRssUrl(url: string, label: string, limit: number): Promise<MacroNewsHeadline[]> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4_500);
-    const cleanSyms = symbols
-      .map((s) => s.replace(/[^A-Z0-9]/gi, '').toUpperCase())
-      .filter((s) => s.length >= 3 && s.length <= 6)
-      .slice(0, 4);
-    const symClause = cleanSyms.length > 0 ? `+OR+${cleanSyms.join('+OR+')}` : '';
-    const rssUrl = `https://news.google.com/rss/search?q=IHSG+OR+IDX+OR+%22Bursa+Efek+Indonesia%22${symClause}&hl=id&gl=ID&ceid=ID:id`;
-    const resp = await fetch(rssUrl, {
+    const resp = await fetch(url, {
       signal: controller.signal,
       headers: { 'User-Agent': 'WealthTerminal/1.0' },
     });
     clearTimeout(timer);
     if (!resp.ok) return [];
     const xml = await resp.text();
-    return parseRssNewsItems(xml, 6);
+    const items = parseRssNewsItems(xml, limit);
+    return items.map((item) => ({
+      ...item,
+      sourceName: item.sourceName && item.sourceName !== 'Berita Ekonomi' ? item.sourceName : label,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function fetchLiveIdxAndTickerNews(symbols: string[]): Promise<MacroNewsHeadline[]> {
+  try {
+    const cleanSyms = symbols
+      .map((s) => s.replace(/[^A-Z0-9]/gi, '').toUpperCase())
+      .filter((s) => s.length >= 3 && s.length <= 6)
+      .slice(0, 4);
+    const symClause = cleanSyms.length > 0 ? `+OR+${cleanSyms.join('+OR+')}` : '';
+    const googleUrl = `https://news.google.com/rss/search?q=IHSG+OR+IDX+OR+%22Bursa+Efek+Indonesia%22${symClause}&hl=id&gl=ID&ceid=ID:id`;
+
+    const [cnbcItems, antaraItems, googleItems] = await Promise.all([
+      fetchRssUrl('https://www.cnbcindonesia.com/market/rss', 'CNBC Indonesia', 4),
+      fetchRssUrl('https://www.antaranews.com/rss/ekonomi-bursa.xml', 'ANTARA Ekonomi', 4),
+      fetchRssUrl(googleUrl, 'Google News IDX', 6),
+    ]);
+
+    // Interleave across publishers so diverse financial media sources appear up front
+    const merged: MacroNewsHeadline[] = [];
+    const seen = new Set<string>();
+    const queues = [cnbcItems, antaraItems, googleItems];
+    let added = true;
+    while (added && merged.length < 10) {
+      added = false;
+      for (const q of queues) {
+        const nextItem = q.shift();
+        if (!nextItem) continue;
+        added = true;
+        const norm = nextItem.title.replace(/\s+-\s+[^-]+$/, '').trim().toLowerCase();
+        if (seen.has(norm)) continue;
+        seen.add(norm);
+        merged.push(nextItem);
+        if (merged.length >= 10) break;
+      }
+    }
+    return merged;
   } catch {
     return [];
   }
@@ -1413,28 +1486,33 @@ export async function generateMarketIntelligenceSummaryWithDeps(
 
   let usedModel = 'gemini-4-hydrogen';
   let usedSearchTool = true;
-  let response: GeminiContentResponseLike;
+  let response: GeminiContentResponseLike | null = null;
+  let lastErr: unknown = null;
 
-  try {
-    response = await runGemini('gemini-4-hydrogen', true, 26_000);
-  } catch (err1: unknown) {
-    if (!isTransientOrToolError(err1)) throw err1;
-    await waitIfLive(350);
+  const attempts: Array<{ model: string; search: boolean; timeout: number; delay: number }> = [
+    { model: 'gemini-4-hydrogen', search: true, timeout: 26_000, delay: 0 },
+    { model: 'gemini-4-hydrogen', search: true, timeout: 30_000, delay: 350 },
+    { model: 'gemini-3.5-flash', search: true, timeout: 28_000, delay: 450 },
+    { model: 'gemini-3.1-flash-lite', search: true, timeout: 30_000, delay: 500 },
+    { model: 'gemini-4-hydrogen', search: false, timeout: 24_000, delay: 400 },
+    { model: 'gemini-3.1-flash-lite', search: false, timeout: 32_000, delay: 650 },
+  ];
+
+  for (const step of attempts) {
+    if (step.delay > 0) await waitIfLive(step.delay);
     try {
-      response = await runGemini('gemini-4-hydrogen', true, 30_000);
-    } catch (err2: unknown) {
-      if (!isTransientOrToolError(err2)) throw err2;
-      await waitIfLive(500);
-      usedSearchTool = false;
-      try {
-        response = await runGemini('gemini-4-hydrogen', false, 24_000);
-      } catch (err3: unknown) {
-        if (!isTransientOrToolError(err3)) throw err3;
-        await waitIfLive(850);
-        usedModel = 'gemini-3.1-flash-lite';
-        response = await runGemini('gemini-3.1-flash-lite', false, 32_000);
-      }
+      usedModel = step.model;
+      usedSearchTool = step.search;
+      response = await runGemini(step.model, step.search, step.timeout);
+      break;
+    } catch (err) {
+      lastErr = err;
+      if (!isTransientOrToolError(err)) throw err;
     }
+  }
+
+  if (!response) {
+    throw lastErr ?? new Error('Gagal menghubungi layanan Gemini AI.');
   }
 
   const rawText = response.text?.trim() ?? '';
@@ -1444,16 +1522,24 @@ export async function generateMarketIntelligenceSummaryWithDeps(
 
   const parsed = parseMarketIntelligenceMarkdown(rawText, ctx.holdings);
   const groundingMeta = response.candidates?.[0]?.groundingMetadata;
-  const { sources, searchQueries } = extractGroundingSources(groundingMeta, liveIdxNews);
+  const { sources, searchQueries, sourceInsights } = extractGroundingSources(groundingMeta, liveIdxNews);
   const rawChunksCount =
     groundingMeta &&
     typeof groundingMeta === 'object' &&
     Array.isArray((groundingMeta as { groundingChunks?: unknown[] }).groundingChunks)
       ? (groundingMeta as { groundingChunks: unknown[] }).groundingChunks.length
       : 0;
+  const groundingActive = usedSearchTool && (rawChunksCount > 0 || searchQueries.length > 0);
+  const { enrichedHighlights, sourceDigest } = buildMultiSourceDigest(
+    parsed.idxNewsHighlights,
+    sourceInsights,
+    liveIdxNews,
+    groundingActive
+  );
 
   return {
     ...parsed,
+    idxNewsHighlights: enrichedHighlights,
     generatedAt: new Date().toISOString(),
     model: usedModel,
     marketDate: ctx.latestDate,
@@ -1464,8 +1550,9 @@ export async function generateMarketIntelligenceSummaryWithDeps(
     ihsgChangePct: ctx.ihsg?.changePct ?? null,
     usdIdrRate: ctx.usdIdr?.rate ?? null,
     sources,
+    sourceDigest,
     searchQueries,
-    groundingActive: usedSearchTool && (rawChunksCount > 0 || searchQueries.length > 0),
+    groundingActive,
     cached: false,
   };
 }
@@ -1591,38 +1678,54 @@ quantRouter.post('/ai/market-intelligence-summary', optionalAuth, async (req: Au
       return res.json({ ...cachedEntry.payload, cached: true });
     }
 
-    let pending = !forceRefresh ? inFlightMarketIntelSummaries.get(cacheKey) : undefined;
-    if (!pending) {
-      pending = generateMarketIntelligenceSummaryWithDeps(
-        {
-          latestDate: marketCtx.latestDate,
-          ihsg: marketCtx.ihsg,
-          lq45: marketCtx.lq45,
-          usdIdr: marketCtx.usdIdr,
-          portfolioId,
-          portfolioName,
-          totalValueIdr,
-          cashPct,
-          holdings: cleanHoldings,
-          liveIdxNews,
-          focusMode,
-        },
-        { apiKey }
-      ).finally(() => {
-        if (inFlightMarketIntelSummaries.get(cacheKey) === pending) {
-          inFlightMarketIntelSummaries.delete(cacheKey);
-        }
+    const summaryCtx: MarketIntelligenceSummaryContext = {
+      latestDate: marketCtx.latestDate,
+      ihsg: marketCtx.ihsg,
+      lq45: marketCtx.lq45,
+      usdIdr: marketCtx.usdIdr,
+      portfolioId,
+      portfolioName,
+      totalValueIdr,
+      cashPct,
+      holdings: cleanHoldings,
+      liveIdxNews,
+      focusMode,
+    };
+
+    try {
+      let pending = !forceRefresh ? inFlightMarketIntelSummaries.get(cacheKey) : undefined;
+      if (!pending) {
+        pending = generateMarketIntelligenceSummaryWithDeps(summaryCtx, { apiKey }).finally(() => {
+          if (inFlightMarketIntelSummaries.get(cacheKey) === pending) {
+            inFlightMarketIntelSummaries.delete(cacheKey);
+          }
+        });
+        inFlightMarketIntelSummaries.set(cacheKey, pending);
+      }
+
+      const payload = await pending;
+      cachedMarketIntelSummaries.set(cacheKey, {
+        expiresAt: Date.now() + MARKET_INTEL_CACHE_TTL_MS,
+        payload,
       });
-      inFlightMarketIntelSummaries.set(cacheKey, pending);
+
+      return res.json(payload);
+    } catch (geminiErr: unknown) {
+      const mapped = formatGeminiErrorForUser(geminiErr);
+      if (
+        (mapped.status === 429 || mapped.status === 503 || mapped.status === 504) &&
+        liveIdxNews.length > 0
+      ) {
+        console.warn('Gemini Search Grounding degraded, returning live multi-source RSS summary:', mapped.code);
+        const fallbackPayload = buildResilientMultiSourceSummary(
+          summaryCtx,
+          liveIdxNews,
+          `${mapped.message} Menampilkan ringkasan isi berita terverifikasi lintas media BEI (CNBC Indonesia, ANTARA, Kontan/Google News) dan dampak portofolio aktual.`
+        );
+        return res.json(fallbackPayload);
+      }
+      throw geminiErr;
     }
-
-    const payload = await pending;
-    cachedMarketIntelSummaries.set(cacheKey, {
-      expiresAt: Date.now() + MARKET_INTEL_CACHE_TTL_MS,
-      payload,
-    });
-
-    res.json(payload);
   } catch (error: unknown) {
     console.error('Gemini Market Intelligence Summary API error:', error);
     const mapped = formatGeminiErrorForUser(error);

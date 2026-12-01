@@ -291,14 +291,14 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
         }
       />
 
-      {errorMsg && (
+      {(errorMsg || summaryData?.notice) && (
         <div
           role="alert"
           className="mx-4 mt-4 px-3.5 py-2.5 rounded-lg border border-[#E5A93B]/50 bg-[#E5A93B]/10 flex items-center justify-between gap-3 text-xs text-[#0F172A] dark:text-[#F1F5F9]"
         >
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
-            <span>{errorMsg}</span>
+            <span>{errorMsg || summaryData?.notice}</span>
           </div>
           <button
             type="button"
@@ -321,7 +321,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
           </div>
           <p className="text-xs text-[#475569] dark:text-[#8C95AA]">
             {generating
-              ? 'Mengambil berita terkini Bursa Efek Indonesia (IDX) dengan Google Search Grounding dan menghitung dampaknya ke saham portofolio Anda...'
+              ? 'Mengambil berita terkini Bursa Efek Indonesia (IDX) dari berbagai sumber lewat Google Search Grounding dan menghitung dampaknya ke saham portofolio Anda...'
               : 'Memeriksa ketersediaan Market Intelligence Summary portofolio Anda...'}
           </p>
         </div>
@@ -374,20 +374,63 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
             )}
           </div>
 
-          {/* 2. Two-Column IDX News Highlights & Strategy Recommendations */}
+          {/* 2. Two-Column Multi-Source IDX News Content & Strategy Recommendations */}
           <div className="grid grid-cols-1 lg:grid-cols-2 border-b border-[#E2E7F0] dark:border-[#232A3B] divide-y lg:divide-y-0 lg:divide-x divide-[#E2E7F0] dark:divide-[#232A3B]">
-            {/* Latest IDX News */}
+            {/* Multi-Source Latest IDX News Content */}
             <div className="p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                  Berita Terkini IDX &amp; Penggerak Sentimen
+                  Isi Berita IDX Lintas Sumber ({summaryData.groundingActive ? 'Google Search Grounding' : 'Feed Terverifikasi'})
                 </h4>
                 <span className="font-mono tabular-nums text-[10.5px] text-[#475569] dark:text-[#8C95AA]">
-                  {summaryData.idxNewsHighlights.length} sorotan
+                  {(summaryData.sourceDigest?.length || summaryData.idxNewsHighlights.length)} sumber
                 </span>
               </div>
 
-              {summaryData.idxNewsHighlights.length > 0 ? (
+              {(summaryData.sourceDigest && summaryData.sourceDigest.length > 0) ? (
+                <ul className="space-y-3">
+                  {summaryData.sourceDigest.map((item, idx) => {
+                    const nTone =
+                      item.sentiment === 'Positif'
+                        ? 'text-[#0D946C] dark:text-[#1FD195]'
+                        : item.sentiment === 'Negatif'
+                          ? 'text-[#D63C49] dark:text-[#F05A66]'
+                          : 'text-[#D97706] dark:text-[#E5A93B]';
+                    return (
+                      <li
+                        key={`${item.sourceName}-${idx}`}
+                        className="text-xs leading-relaxed space-y-1 pb-2.5 border-b border-[#E2E7F0]/60 dark:border-[#232A3B]/60 last:border-b-0 last:pb-0"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
+                            <span className="text-[#0F172A] dark:text-[#F1F5F9]">{item.sourceName}</span>
+                            <span className="text-[#94A3B8]" aria-hidden="true">·</span>
+                            <span className="text-[#4F5FEF] dark:text-[#8D9BFF]">{item.topicTag}</span>
+                            <span className="text-[#94A3B8]" aria-hidden="true">·</span>
+                            <span className={nTone}>{item.sentiment}</span>
+                          </div>
+                          {item.url && (
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline shrink-0"
+                              title={`Buka artikel asli di ${item.domain}`}
+                            >
+                              <span>{item.domain}</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </a>
+                          )}
+                        </div>
+                        <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                          {item.title}
+                        </div>
+                        <p className="text-[#475569] dark:text-[#94A3B8]">{item.contentSummary}</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : summaryData.idxNewsHighlights.length > 0 ? (
                 <ul className="space-y-2.5">
                   {summaryData.idxNewsHighlights.map((news, idx) => {
                     const nTone =
@@ -399,6 +442,12 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                     return (
                       <li key={idx} className="text-xs leading-relaxed space-y-0.5">
                         <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
+                          {news.sourceName && (
+                            <>
+                              <span className="text-[#0F172A] dark:text-[#F1F5F9]">{news.sourceName}</span>
+                              <span className="text-[#94A3B8]" aria-hidden="true">·</span>
+                            </>
+                          )}
                           <span className="text-[#4F5FEF] dark:text-[#8D9BFF]">{news.sectorTag}</span>
                           <span className="text-[#94A3B8]" aria-hidden="true">·</span>
                           <span className={nTone}>{news.sentiment}</span>

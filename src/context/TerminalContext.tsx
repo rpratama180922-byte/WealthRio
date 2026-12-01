@@ -8,9 +8,23 @@ import {
 import type {
   AlertRuleDirection,
   AlertRuleMetric,
+  NotificationCategory,
+  NotificationPriority,
   PortfolioAlertRule,
   PortfolioNotificationEvent,
 } from '../lib/portfolioAlerts.ts';
+import {
+  evaluateSmartTerminalSignals,
+  inferNotificationCategory,
+} from '../lib/portfolioAlerts.ts';
+import {
+  DEFAULT_UI_PREFERENCES,
+  applyDashboardPreset,
+  isWithinQuietHours,
+  normalizeUiPreferences,
+  type DashboardPresetId,
+  type TerminalUiPreferences,
+} from '../lib/uiPreferences.ts';
 import {
   WORKSPACE_USERS_STORAGE_KEY,
   ACTIVE_WORKSPACE_USER_STORAGE_KEY,
@@ -21,6 +35,55 @@ import {
   sanitizeWorkspaceUserId,
   sanitizeWorkspaceUserName,
 } from '../lib/workspaceUsers.ts';
+
+function playNotificationChime() {
+  if (typeof window === 'undefined') return;
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.23);
+  } catch {
+    // ignore Web Audio autoplay blocks
+  }
+}
+
+async function triggerBrowserNotification(title: string, body: string, route?: string) {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && 'showNotification' in reg) {
+        await reg.showNotification(title, {
+          body,
+          tag: `wt-${title.slice(0, 24)}`,
+          data: { route: route || '/dashboard' },
+        });
+        return;
+      }
+    }
+    const n = new Notification(title, { body });
+    if (route) {
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+    }
+  } catch {
+    // ignore browser notification restrictions
+  }
+}
 
 export type { WorkspaceUser };
 
@@ -264,6 +327,14 @@ interface TerminalContextValue {
   createNote: (input: { symbol?: string | null; title: string; category: string; content: string; tags: string[] }) => Promise<void>;
   settings: UserSettingsData;
   updateSettings: (patch: Partial<UserSettingsData>) => Promise<void>;
+  uiPreferences: TerminalUiPreferences;
+  updateUiPreferences: (
+    updater:
+      | Partial<TerminalUiPreferences>
+      | ((prev: TerminalUiPreferences) => TerminalUiPreferences)
+  ) => Promise<void>;
+  applyDashboardWorkspacePreset: (presetId: DashboardPresetId) => Promise<void>;
+  resetUiPreferences: () => Promise<void>;
   lastBacktestResult: Record<string, unknown> | null;
   setLastBacktestResult: (res: Record<string, unknown> | null) => void;
   portfolioAlertRules: PortfolioAlertRule[];
@@ -289,6 +360,15 @@ interface TerminalContextValue {
   markNotificationRead: (notificationId: string) => Promise<void>;
   markAllNotificationsRead: (portfolioId?: string) => Promise<void>;
   deletePortfolioNotification: (notificationId: string) => Promise<void>;
+  pushSystemNotification: (input: {
+    category: NotificationCategory;
+    priority?: NotificationPriority;
+    severity?: 'warning' | 'positive';
+    symbol?: string;
+    title: string;
+    message: string;
+    actionRoute?: string;
+  }) => void;
   notify: (type: 'info' | 'success' | 'error', text: string) => void;
   toasts: ToastMessage[];
   dismissToast: (id: string) => void;
@@ -368,14 +448,22 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   const [theses, setTheses] = useState<ThesisRecord[]>([]);
   const [notes, setNotes] = useState<NoteRecord[]>([]);
   const [settings, setSettings] = useState<UserSettingsData>(DEFAULT_SETTINGS);
+  const [uiPreferences, setUiPreferences] = useState<TerminalUiPreferences>(() =>
+    normalizeUiPreferences(readStorage(`wt_ui_prefs_${initialWorkspace.activeId}`, null))
+  );
   const [lastBacktestResult, setLastBacktestResult] = useState<Record<string, unknown> | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const [dbPortfolioAlertRules, setDbPortfolioAlertRules] = useState<PortfolioAlertRule[]>([]);
   const [dbPortfolioNotifications, setDbPortfolioNotifications] = useState<PortfolioNotificationEvent[]>([]);
+  const [localSystemNotifications, setLocalSystemNotifications] = useState<PortfolioNotificationEvent[]>(() =>
+    readStorage<PortfolioNotificationEvent[]>(`wt_local_notifs_${initialWorkspace.activeId}`, [])
+  );
   const [realtimeConnected, setRealtimeConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const seenNotifIdsRef = useRef<Set<string>>(new Set());
+  const uiPrefsRef = useRef<TerminalUiPreferences>(uiPreferences);
+  uiPrefsRef.current = uiPreferences;
 
   const notify = useCallback((type: 'info' | 'success' | 'error', text: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -395,6 +483,19 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     else root.classList.remove('dark');
     writeStorage('wt_theme_v1', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-density', uiPreferences.interface.density);
+    root.setAttribute('data-font-scale', uiPreferences.interface.fontScale);
+    root.setAttribute('data-surface', uiPreferences.interface.surfaceStyle);
+    root.setAttribute('data-motion', uiPreferences.interface.reducedMotion ? 'reduced' : 'normal');
+    writeStorage(`wt_ui_prefs_${workspaceUser.id}`, uiPreferences);
+  }, [uiPreferences, workspaceUser.id]);
+
+  useEffect(() => {
+    writeStorage(`wt_local_notifs_${workspaceUser.id}`, localSystemNotifications.slice(0, 80));
+  }, [localSystemNotifications, workspaceUser.id]);
 
   useEffect(() => {
     writeStorage(WORKSPACE_USERS_STORAGE_KEY, workspaceUsers);
@@ -545,13 +646,24 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
 
     const savedPortId = readStorage<string>(`wt_active_portfolio_${workspaceUser.id}`, '');
     setActivePortfolioId(savedPortId);
+    setUiPreferences(normalizeUiPreferences(readStorage(`wt_ui_prefs_${workspaceUser.id}`, null)));
+    setLocalSystemNotifications(
+      readStorage<PortfolioNotificationEvent[]>(`wt_local_notifs_${workspaceUser.id}`, [])
+    );
 
     Promise.allSettled([
       refreshPortfolios(),
       refreshWatchlists(),
       refreshJournal(),
       refreshPortfolioAlerts(),
-      apiFetch<{ settings?: Record<string, unknown>; preferences?: { theme?: 'dark' | 'light' } }>('/api/settings')
+      apiFetch<{
+        settings?: Record<string, unknown>;
+        preferences?: {
+          theme?: 'dark' | 'light';
+          dashboardLayout?: Record<string, unknown>;
+          technicalConfigs?: Record<string, unknown>;
+        };
+      }>('/api/settings')
         .then((res) => {
           if (!active) return;
           if (res.settings) {
@@ -568,6 +680,18 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
             });
           } else {
             setSettings(DEFAULT_SETTINGS);
+          }
+          if (res.preferences?.dashboardLayout || res.preferences?.technicalConfigs) {
+            const layout = res.preferences.dashboardLayout ?? {};
+            const tech = res.preferences.technicalConfigs ?? {};
+            if (Object.keys(layout).length > 0 || Object.keys(tech).length > 0) {
+              setUiPreferences(
+                normalizeUiPreferences({
+                  ...layout,
+                  ...(tech.charts ? { charts: tech.charts } : {}),
+                })
+              );
+            }
           }
         }),
     ]).finally(() => {
@@ -592,6 +716,34 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     [portfolios, activePortfolioId]
   );
 
+  const isCategoryAllowed = useCallback((cat: NotificationCategory, prefs: TerminalUiPreferences): boolean => {
+    if (!prefs.notifications.enabled) return false;
+    if (
+      prefs.notifications.quietHoursEnabled &&
+      isWithinQuietHours(prefs.notifications.quietHoursStart, prefs.notifications.quietHoursEnd)
+    ) {
+      return false;
+    }
+    switch (cat) {
+      case 'MARKET':
+        return prefs.notifications.priceAlerts;
+      case 'PORTFOLIO':
+        return prefs.notifications.portfolioAlerts;
+      case 'TECHNICAL':
+        return prefs.notifications.technicalAlerts;
+      case 'FUNDAMENTAL':
+        return prefs.notifications.fundamentalAlerts;
+      case 'DIVIDEND':
+        return prefs.notifications.dividendAlerts;
+      case 'BACKTEST':
+        return prefs.notifications.backtestAlerts;
+      case 'SYSTEM':
+        return prefs.notifications.systemAlerts;
+      default:
+        return true;
+    }
+  }, []);
+
   const ingestTriggeredNotifications = useCallback(
     (incoming: PortfolioNotificationEvent[], updatedRules?: PortfolioAlertRule[]) => {
       if (incoming.length > 0) {
@@ -601,10 +753,21 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
           if (fresh.length === 0) return prev;
           return [...fresh, ...prev].slice(0, 120);
         });
+        const prefs = uiPrefsRef.current;
+        let playedSound = false;
         for (const n of incoming) {
           if (!seenNotifIdsRef.current.has(n.id)) {
             seenNotifIdsRef.current.add(n.id);
+            const cat = inferNotificationCategory(n);
+            if (!isCategoryAllowed(cat, prefs)) continue;
             notify(n.severity === 'positive' ? 'success' : 'error', `${n.title}: ${n.message}`);
+            if (prefs.notifications.sound && !playedSound) {
+              playedSound = true;
+              playNotificationChime();
+            }
+            if (prefs.notifications.desktop) {
+              void triggerBrowserNotification(n.title, n.message, n.actionRoute);
+            }
           }
         }
       }
@@ -613,7 +776,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         setDbPortfolioAlertRules((prev) => prev.map((r) => mapById.get(r.id) ?? r));
       }
     },
-    [notify]
+    [notify, isCategoryAllowed]
   );
 
   const ingestRef = useRef(ingestTriggeredNotifications);
@@ -1074,9 +1237,165 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     [apiFetch, refreshPortfolioAlerts, ingestTriggeredNotifications, notify]
   );
 
+  const updateUiPreferences = useCallback(
+    async (
+      updater:
+        | Partial<TerminalUiPreferences>
+        | ((prev: TerminalUiPreferences) => TerminalUiPreferences)
+    ) => {
+      let computed: TerminalUiPreferences = uiPrefsRef.current;
+      setUiPreferences((prev) => {
+        const nextRaw =
+          typeof updater === 'function'
+            ? updater(prev)
+            : {
+                ...prev,
+                ...updater,
+                interface: { ...prev.interface, ...(updater.interface ?? {}) },
+                dashboard: { ...prev.dashboard, ...(updater.dashboard ?? {}) },
+                charts: { ...prev.charts, ...(updater.charts ?? {}) },
+                notifications: { ...prev.notifications, ...(updater.notifications ?? {}) },
+              };
+        computed = normalizeUiPreferences(nextRaw);
+        return computed;
+      });
+      try {
+        await apiFetch('/api/settings', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            dashboardLayout: {
+              interface: computed.interface,
+              dashboard: computed.dashboard,
+              notifications: computed.notifications,
+            },
+            technicalConfigs: {
+              charts: computed.charts,
+            },
+          }),
+        });
+      } catch {
+        // Keep local preference active even if network sync temporarily fails
+      }
+    },
+    [apiFetch]
+  );
+
+  const applyDashboardWorkspacePreset = useCallback(
+    async (presetId: DashboardPresetId) => {
+      await updateUiPreferences((prev) => applyDashboardPreset(prev, presetId));
+    },
+    [updateUiPreferences]
+  );
+
+  const resetUiPreferences = useCallback(async () => {
+    await updateUiPreferences(() => normalizeUiPreferences(DEFAULT_UI_PREFERENCES));
+    notify('info', 'Preferensi tampilan & tata letak dasbor dikembalikan ke standar.');
+  }, [updateUiPreferences, notify]);
+
+  const pushSystemNotification = useCallback(
+    (input: {
+      category: NotificationCategory;
+      priority?: NotificationPriority;
+      severity?: 'warning' | 'positive';
+      symbol?: string;
+      title: string;
+      message: string;
+      actionRoute?: string;
+    }) => {
+      const nowIso = new Date().toISOString();
+      const evt: PortfolioNotificationEvent = {
+        id: `local-${input.category.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        portfolioId: activePortfolioId || 'system',
+        ruleId: `${input.category.toLowerCase()}-manual`,
+        symbol: (input.symbol || 'SYSTEM').toUpperCase(),
+        direction: input.severity === 'positive' ? 'TARGET_PROFIT_ABOVE' : 'DROP_BELOW',
+        metric: 'PRICE',
+        thresholdValue: 0,
+        observedPrice: 0,
+        observedPnlPct: null,
+        severity: input.severity ?? 'positive',
+        category: input.category,
+        priority: input.priority ?? 'MEDIUM',
+        actionRoute: input.actionRoute,
+        title: input.title,
+        message: input.message,
+        isRead: false,
+        readAt: null,
+        triggeredAt: nowIso,
+      };
+      setLocalSystemNotifications((prev) => [evt, ...prev].slice(0, 80));
+      const prefs = uiPrefsRef.current;
+      if (isCategoryAllowed(input.category, prefs)) {
+        if (prefs.notifications.sound) playNotificationChime();
+        if (prefs.notifications.desktop) {
+          void triggerBrowserNotification(evt.title, evt.message, evt.actionRoute);
+        }
+      }
+    },
+    [activePortfolioId, isCategoryAllowed]
+  );
+
+  // Smart market / technical / portfolio alert evaluation loop with cooldown deduplication
+  useEffect(() => {
+    if (authLoading || stocks.length === 0 || !activePortfolio) return;
+    if (!uiPreferences.notifications.enabled) return;
+
+    const cooldownStorageKey = `wt_smart_cooldown_${workspaceUser.id}`;
+    const cooldownMemory = readStorage<Record<string, number>>(cooldownStorageKey, {});
+    const watchlistSymbols = watchlists.flatMap((w) => w.items.map((it) => it.symbol));
+
+    const { events, updatedCooldownMemory } = evaluateSmartTerminalSignals({
+      portfolioId: activePortfolio.id,
+      holdings: activePortfolio.summary.holdings.map((h) => ({
+        symbol: h.symbol,
+        weightPct: h.weightPct,
+        marketPrice: h.marketPrice ?? 0,
+        unrealizedPnlPct: h.unrealizedPnlPct,
+      })),
+      targets: activePortfolio.targets,
+      riskMaxSingleStockPct: settings.riskMaxSingleStockPct,
+      stocks,
+      watchlistSymbols,
+      cooldownMemory,
+    });
+
+    if (events.length > 0) {
+      writeStorage(cooldownStorageKey, updatedCooldownMemory);
+      const allowedEvents = events.filter((ev) =>
+        isCategoryAllowed(ev.category ?? 'SYSTEM', uiPrefsRef.current)
+      );
+      if (allowedEvents.length > 0) {
+        setLocalSystemNotifications((prev) => [...allowedEvents, ...prev].slice(0, 80));
+        if (uiPrefsRef.current.notifications.sound) playNotificationChime();
+        if (uiPrefsRef.current.notifications.desktop) {
+          void triggerBrowserNotification(
+            allowedEvents[0].title,
+            allowedEvents[0].message,
+            allowedEvents[0].actionRoute
+          );
+        }
+      }
+    }
+  }, [
+    authLoading,
+    stocks,
+    activePortfolio,
+    watchlists,
+    settings.riskMaxSingleStockPct,
+    workspaceUser.id,
+    uiPreferences.notifications.enabled,
+    isCategoryAllowed,
+  ]);
+
   const markNotificationRead = useCallback(
     async (notificationId: string) => {
       const readAt = new Date().toISOString();
+      if (notificationId.startsWith('local-') || notificationId.startsWith('smart-')) {
+        setLocalSystemNotifications((prev) =>
+          prev.map((n) => (n.id === notificationId ? { ...n, isRead: true, readAt } : n))
+        );
+        return;
+      }
       setDbPortfolioNotifications((prev) =>
         prev.map((n) => (n.id === notificationId ? { ...n, isRead: true, readAt } : n))
       );
@@ -1088,6 +1407,9 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   const markAllNotificationsRead = useCallback(
     async (portfolioId?: string) => {
       const readAt = new Date().toISOString();
+      setLocalSystemNotifications((prev) =>
+        prev.map((n) => (!portfolioId || n.portfolioId === portfolioId ? { ...n, isRead: true, readAt } : n))
+      );
       setDbPortfolioNotifications((prev) =>
         prev.map((n) => (!portfolioId || n.portfolioId === portfolioId ? { ...n, isRead: true, readAt } : n))
       );
@@ -1102,6 +1424,10 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
 
   const deletePortfolioNotification = useCallback(
     async (notificationId: string) => {
+      if (notificationId.startsWith('local-') || notificationId.startsWith('smart-')) {
+        setLocalSystemNotifications((prev) => prev.filter((n) => n.id !== notificationId));
+        return;
+      }
       setDbPortfolioNotifications((prev) => prev.filter((n) => n.id !== notificationId));
       await apiFetch(`/api/portfolio-notifications/${notificationId}`, { method: 'DELETE' });
     },
@@ -1109,7 +1435,13 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   );
 
   const portfolioAlertRules = dbPortfolioAlertRules;
-  const portfolioNotifications = dbPortfolioNotifications;
+  const portfolioNotifications = useMemo(
+    () =>
+      [...dbPortfolioNotifications, ...localSystemNotifications].sort(
+        (a, b) => new Date(b.triggeredAt).getTime() - new Date(a.triggeredAt).getTime()
+      ),
+    [dbPortfolioNotifications, localSystemNotifications]
+  );
   const unreadNotificationCount = useMemo(
     () => portfolioNotifications.filter((n) => !n.isRead).length,
     [portfolioNotifications]
@@ -1161,6 +1493,10 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         createNote,
         settings,
         updateSettings,
+        uiPreferences,
+        updateUiPreferences,
+        applyDashboardWorkspacePreset,
+        resetUiPreferences,
         lastBacktestResult,
         setLastBacktestResult,
         portfolioAlertRules,
@@ -1175,6 +1511,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         markNotificationRead,
         markAllNotificationsRead,
         deletePortfolioNotification,
+        pushSystemNotification,
         notify,
         toasts,
         dismissToast,

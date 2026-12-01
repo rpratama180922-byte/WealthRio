@@ -24,14 +24,18 @@ function startTestServer() {
   });
 }
 
-test('Cloud SQL database connectivity check endpoint returns connected status', async () => {
+test('Database connectivity check endpoint returns honest runtime status', async () => {
   const { server, baseUrl } = await startTestServer();
   try {
     const res = await fetch(`${baseUrl}/api/health/db`);
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.equal(data.connected, true);
-    assert.equal(data.engine, 'Cloud SQL PostgreSQL');
+    assert.ok(data.mode === 'POSTGRESQL' || data.mode === 'MOCK_MEMORY');
+    assert.equal(
+      data.engine,
+      data.mode === 'POSTGRESQL' ? 'Cloud SQL PostgreSQL' : 'In-Memory Mock Snapshot (.data)'
+    );
     assert.equal(typeof data.latencyMs, 'number');
     assert.ok(data.latencyMs >= 1);
   } finally {
@@ -1029,6 +1033,62 @@ test('Per-user X-Workspace-User isolation provisions separate Cloud SQL workspac
   } finally {
     ws?.close();
     await db.delete(users).where(inArray(users.uid, [`ws:${userA}`, `ws:${userB}`]));
+    server.close();
+  }
+});
+
+test('System health endpoint and Phase H input validations behave cleanly', async () => {
+  const { server, baseUrl } = await startTestServer();
+  const { db } = await import('../db/index.ts');
+  const { users } = await import('../db/schema.ts');
+  const { eq } = await import('drizzle-orm');
+  const testUser = `ws_phaseh_${Date.now()}`;
+
+  try {
+    const sysRes = await fetch(`${baseUrl}/api/health/system`);
+    assert.equal(sysRes.status, 200);
+    const sys = await sysRes.json();
+    assert.ok(sys.backend && sys.database && sys.marketData && sys.websocket && sys.ai && sys.pythonEngine);
+    assert.equal(sys.backend.status, 'LIVE');
+
+    // Provision workspace user & get portfolio id
+    const portRes = await fetch(`${baseUrl}/api/portfolios`, {
+      headers: { 'X-Workspace-User': testUser, 'X-Workspace-Name': 'Tester%20H' },
+    });
+    assert.equal(portRes.status, 200);
+    const portBundle = await portRes.json();
+    const portId = portBundle.portfolios[0].id as string;
+
+    // Non-UUID portfolio ID should return 400
+    const badUuidRes = await fetch(`${baseUrl}/api/portfolios/not-a-uuid/targets`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Workspace-User': testUser },
+      body: JSON.stringify({ targets: [{ symbol: 'BBCA', targetWeightPct: 50 }] }),
+    });
+    assert.equal(badUuidRes.status, 400);
+
+    // Total targets > 100% should return 400
+    const over100Res = await fetch(`${baseUrl}/api/portfolios/${portId}/targets`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Workspace-User': testUser },
+      body: JSON.stringify({
+        targets: [
+          { symbol: 'BBCA', targetWeightPct: 60 },
+          { symbol: 'BMRI', targetWeightPct: 55 },
+        ],
+      }),
+    });
+    assert.equal(over100Res.status, 400);
+
+    // Watchlist non-UUID should return 400
+    const badWlRes = await fetch(`${baseUrl}/api/watchlists/invalid-wl-id/items`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Workspace-User': testUser },
+      body: JSON.stringify({ symbol: 'BBCA' }),
+    });
+    assert.equal(badWlRes.status, 400);
+  } finally {
+    await db.delete(users).where(eq(users.uid, `ws:${testUser}`));
     server.close();
   }
 });

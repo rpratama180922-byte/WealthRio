@@ -64,6 +64,17 @@ export interface BacktestPayloadResult {
     probLossPct: number;
   } | null;
   logs: Array<{ level: string; message: string }>;
+  methodologyNotes?: {
+    observedHistoricalPrices?: boolean;
+    simulatedOrderExecution?: boolean;
+    pointInTimeFundamentalsUsed?: boolean;
+    estimatedBeiFeesAndSlippage?: {
+      buyFeePct: number;
+      sellFeePct: number;
+      slippagePct: number;
+      lotSize: number;
+    };
+  };
   disclaimer?: string;
 }
 
@@ -82,7 +93,7 @@ const STRATEGIES = [
 
 // 1. /backtest — Strategy Builder & History
 export function BacktestBuilderPage() {
-  const { isAuthenticated, apiFetch, setLastBacktestResult, notify } = useTerminal();
+  const { isAuthenticated, apiFetch, setLastBacktestResult, notify, pushSystemNotification } = useTerminal();
   const navigate = useNavigate();
 
   const [name, setName] = useState('Simulasi Strategi Momentum LQ45');
@@ -145,9 +156,26 @@ export function BacktestBuilderPage() {
       });
       setLastBacktestResult(result as unknown as Record<string, unknown>);
       notify('success', `Backtest "${result.name}" selesai dijalankan oleh mesin Python.`);
+      pushSystemNotification({
+        category: 'BACKTEST',
+        priority: 'MEDIUM',
+        severity: result.metrics.totalReturnPct >= 0 ? 'positive' : 'warning',
+        title: `Backtest Selesai: ${result.name}`,
+        message: `Return ${result.metrics.totalReturnPct.toFixed(2)}% | Sharpe ${result.metrics.sharpeRatio.toFixed(2)} | MaxDD ${result.metrics.maxDrawdownPct.toFixed(2)}%`,
+        actionRoute: `/backtest/${result.id}`,
+      });
       navigate(`/backtest/${result.id}`);
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Gagal menjalankan backtest.');
+      const msg = err instanceof Error ? err.message : 'Gagal menjalankan backtest.';
+      notify('error', msg);
+      pushSystemNotification({
+        category: 'BACKTEST',
+        priority: 'HIGH',
+        severity: 'warning',
+        title: `Backtest Gagal: ${name}`,
+        message: msg,
+        actionRoute: '/backtest',
+      });
     } finally {
       setRunning(false);
     }
@@ -560,12 +588,28 @@ export function BacktestDetailPage() {
         }
       />
 
-      {/* Disclaimer */}
-      <div className="px-4 py-2.5 rounded-md border border-[#D97706]/40 dark:border-[#E5A93B]/40 bg-[#D97706]/8 dark:bg-[#E5A93B]/10 flex items-center gap-2 text-xs text-[#0F172A] dark:text-[#F1F5F9]">
-        <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
-        <span>
-          {data.disclaimer || 'Simulasi historis bukan jaminan kinerja masa depan. Hasil sudah memperhitungkan biaya transaksi BEI.'}
-        </span>
+      {/* Disclaimer & Methodology Audit */}
+      <div className="px-4 py-2.5 rounded-md border border-[#D97706]/40 dark:border-[#E5A93B]/40 bg-[#D97706]/8 dark:bg-[#E5A93B]/10 space-y-1.5 text-xs text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
+          <span>
+            {data.disclaimer || 'Simulasi historis bukan jaminan kinerja masa depan. Hasil sudah memperhitungkan biaya transaksi BEI.'}
+          </span>
+        </div>
+        {data.methodologyNotes && (
+          <div className="pl-6 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono text-[#475569] dark:text-[#94A3B8]">
+            <span>Harga: {data.methodologyNotes.observedHistoricalPrices ? 'Historis Observasi BEI' : 'Simulasi'}</span>
+            <span>Eksekusi: {data.methodologyNotes.simulatedOrderExecution ? 'Order Simulasi (Lot 100)' : 'Real'}</span>
+            <span>Fundamental: {data.methodologyNotes.pointInTimeFundamentalsUsed ? 'Point-in-Time (Anti Look-Ahead)' : 'Snapshot'}</span>
+            {data.methodologyNotes.estimatedBeiFeesAndSlippage && (
+              <span>
+                Fee Beli/Jual/Slippage: {data.methodologyNotes.estimatedBeiFeesAndSlippage.buyFeePct}% /{' '}
+                {data.methodologyNotes.estimatedBeiFeesAndSlippage.sellFeePct}% /{' '}
+                {data.methodologyNotes.estimatedBeiFeesAndSlippage.slippagePct}%
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Metrics Strip */}

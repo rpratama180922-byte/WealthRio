@@ -57,9 +57,11 @@ function resampleBars(bars: OHLCVBar[], timeframe: 'DAILY' | 'WEEKLY' | 'MONTHLY
 
 export function TechnicalPage() {
   const [searchParams] = useSearchParams();
-  const { stocks, notify } = useTerminal();
+  const { stocks, notify, uiPreferences, updateUiPreferences } = useTerminal();
 
   const [symbol, setSymbol] = useState((searchParams.get('symbol') || 'BBCA').toUpperCase());
+  const [compareSymbol, setCompareSymbol] = useState<string>('');
+  const [compareBars, setCompareBars] = useState<Array<{ date: string; close: number }>>([]);
   const [chartType, setChartType] = useState<'candlestick' | 'ohlc' | 'line' | 'area'>('candlestick');
   const [timeframe, setTimeframe] = useState<'DAILY' | 'WEEKLY' | 'MONTHLY'>('DAILY');
   const [showSma20, setShowSma20] = useState(true);
@@ -70,6 +72,8 @@ export function TechnicalPage() {
   const [subIndicator, setSubIndicator] = useState<'RSI' | 'MACD' | 'STOCH' | 'ATR' | 'OBV'>('RSI');
   const [supportInput, setSupportInput] = useState('');
   const [resistanceInput, setResistanceInput] = useState('');
+  const [presetName, setPresetName] = useState('');
+  const [syncedHoverDate, setSyncedHoverDate] = useState<string | null>(null);
   const [rawBars, setRawBars] = useState<OHLCVBar[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -82,6 +86,77 @@ export function TechnicalPage() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [symbol]);
+
+  useEffect(() => {
+    if (!compareSymbol) {
+      setCompareBars([]);
+      return;
+    }
+    const url =
+      compareSymbol === '^JKSE'
+        ? '/api/market/indices/%5EJKSE/history'
+        : `/api/market/stocks/${encodeURIComponent(compareSymbol)}`;
+    fetchJson<{ bars?: Array<{ date: string; close: number }>; prices?: Array<{ date: string; close: number }> }>(url)
+      .then((d) => {
+        setCompareBars(d.bars ?? d.prices ?? []);
+      })
+      .catch(() => setCompareBars([]));
+  }, [compareSymbol]);
+
+  useEffect(() => {
+    if (!uiPreferences.charts.syncCrosshair || typeof window === 'undefined') return;
+    const handler = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ syncGroupId: string; date: string | null }>).detail;
+      if (detail && detail.syncGroupId === 'technical-workspace') {
+        setSyncedHoverDate(detail.date);
+      }
+    };
+    window.addEventListener('wt:chart-crosshair', handler as EventListener);
+    return () => window.removeEventListener('wt:chart-crosshair', handler as EventListener);
+  }, [uiPreferences.charts.syncCrosshair]);
+
+  const applySavedPreset = (presetId: string) => {
+    const preset = uiPreferences.charts.savedPresets.find((p) => p.id === presetId);
+    if (!preset) return;
+    setChartType(preset.chartType);
+    setShowSma20(preset.indicators.includes('SMA20'));
+    setShowSma50(preset.indicators.includes('SMA50'));
+    setShowSma200(preset.indicators.includes('SMA200'));
+    setShowBb(preset.indicators.includes('BB'));
+    if (preset.indicators.includes('MACD')) setSubIndicator('MACD');
+    else if (preset.indicators.includes('RSI')) setSubIndicator('RSI');
+    notify('info', `Preset "${preset.name}" diterapkan.`);
+  };
+
+  const handleSavePreset = () => {
+    const cleanName = presetName.trim() || `${symbol} ${timeframe} Setup`;
+    const indicators = [
+      showSma20 ? 'SMA20' : null,
+      showSma50 ? 'SMA50' : null,
+      showSma200 ? 'SMA200' : null,
+      showBb ? 'BB' : null,
+      subIndicator,
+    ].filter((x): x is string => x !== null);
+    void updateUiPreferences((prev) => ({
+      ...prev,
+      charts: {
+        ...prev.charts,
+        savedPresets: [
+          {
+            id: `preset-${Date.now()}`,
+            name: cleanName,
+            indicators,
+            chartType,
+            showVwap: false,
+            showVolume: prev.charts.showVolume,
+          },
+          ...prev.charts.savedPresets,
+        ].slice(0, 10),
+      },
+    }));
+    setPresetName('');
+    notify('success', `Preset indikator "${cleanName}" disimpan ke preferensi user.`);
+  };
 
   const bars = useMemo(() => resampleBars(rawBars, timeframe), [rawBars, timeframe]);
   const closes = useMemo(() => bars.map((b) => b.close), [bars]);
@@ -230,6 +305,24 @@ export function TechnicalPage() {
               <option value="line">Line</option>
               <option value="area">Area</option>
             </select>
+
+            <select
+              value={compareSymbol}
+              onChange={(e) => setCompareSymbol(e.target.value)}
+              aria-label="Bandingkan Ticker atau Benchmark"
+              className="wt-select"
+            >
+              <option value="">Tanpa Perbandingan</option>
+              <option value="^JKSE">Bandingkan: IHSG (^JKSE)</option>
+              {stocks
+                .filter((s) => s.symbol !== symbol)
+                .slice(0, 20)
+                .map((s) => (
+                  <option key={s.symbol} value={s.symbol}>
+                    Bandingkan: {s.symbol}
+                  </option>
+                ))}
+            </select>
           </div>
         }
       />
@@ -274,11 +367,32 @@ export function TechnicalPage() {
           />
           <button
             type="button"
-            onClick={() => notify('success', `Konfigurasi teknikal ${symbol} (${timeframe}) disimpan untuk sesi ini.`)}
+            onClick={handleSavePreset}
             className="wt-btn-primary !h-7 !px-3 shrink-0"
           >
-            Simpan Setup
+            Simpan Preset
           </button>
+        </div>
+        <div className="w-full flex flex-wrap items-center gap-2 pt-1.5 border-t border-[var(--wt-border)]">
+          <span className="text-[11px] font-medium text-[var(--wt-muted)]">Preset Tersimpan:</span>
+          {uiPreferences.charts.savedPresets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applySavedPreset(p.id)}
+              className="wt-btn-secondary !h-6 !px-2 text-[10.5px]"
+            >
+              {p.name}
+            </button>
+          ))}
+          <input
+            type="text"
+            value={presetName}
+            onChange={(e) => setPresetName(e.target.value)}
+            placeholder="Nama preset baru..."
+            aria-label="Nama preset indikator baru"
+            className="wt-input !h-6 w-36 text-[11px] ml-auto"
+          />
         </div>
       </Panel>
 
@@ -291,6 +405,7 @@ export function TechnicalPage() {
             `EMA20: ${ema20[lastIdx] ? formatIDR(ema20[lastIdx]) : '—'}`,
             `RSI14: ${rsi14[lastIdx] ? rsi14[lastIdx]!.toFixed(1) : '—'}`,
             `ATR14: ${atr14[lastIdx] ? formatIDR(atr14[lastIdx]) : '—'}`,
+            ...(compareSymbol ? [`Overlay: ${compareSymbol} (Rebased)`] : []),
           ]}
         />
         <div className="p-2.5 sm:p-3">
@@ -304,6 +419,13 @@ export function TechnicalPage() {
               mobileHeight={255}
               overlays={overlays}
               horizontalLines={horizontalLines}
+              comparisonSeries={
+                compareSymbol && compareBars.length > 1
+                  ? [{ symbol: compareSymbol, color: '#F59E0B', bars: compareBars }]
+                  : []
+              }
+              syncGroupId="technical-workspace"
+              exportFilename={`WealthTerminal_${symbol}_${timeframe}`}
               testId="technical-main-chart"
             />
           )}
@@ -314,6 +436,7 @@ export function TechnicalPage() {
       <Panel>
         <SectionHeader
           title={`Panel Osilator & Volatilitas (${subIndicator})`}
+          meta={syncedHoverDate ? [`Crosshair: ${syncedHoverDate}`] : undefined}
           actions={
             <SegmentedControl
               value={subIndicator}
@@ -330,7 +453,13 @@ export function TechnicalPage() {
           }
         />
         <div className="p-2.5 sm:p-3">
-          <EChartBox option={subOption} height={210} mobileHeight={185} testId="technical-oscillator-chart" />
+          <EChartBox
+            option={subOption}
+            height={210}
+            mobileHeight={185}
+            exportFilename={`WealthTerminal_${symbol}_${subIndicator}`}
+            testId="technical-oscillator-chart"
+          />
         </div>
       </Panel>
     </div>

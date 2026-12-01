@@ -68,3 +68,30 @@ test('fetchJson surfaces structured JSON API errors immediately on non-transient
     }
   );
 });
+
+test('fetchJson retries HTTP 200 HTML proxy page with cache-busting and recovers JSON', async () => {
+  const seenUrls: string[] = [];
+  const mockFetch = (async (input: RequestInfo | URL) => {
+    seenUrls.push(String(input));
+    if (seenUrls.length === 1) {
+      return new Response('<!doctype html><html><body>Loading...</body></html>', {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
+    }
+    return new Response(JSON.stringify({ status: 'ok' }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  }) as typeof fetch;
+
+  const data = await fetchJson<{ status: string }>(
+    '/api/health',
+    {},
+    { retries: 2, retryDelayMs: 5, fetchFn: mockFetch }
+  );
+  assert.equal(seenUrls.length, 2);
+  assert.equal(seenUrls[0], '/api/health');
+  assert.match(seenUrls[1], /\/api\/health\?_cb=/);
+  assert.deepEqual(data, { status: 'ok' });
+});

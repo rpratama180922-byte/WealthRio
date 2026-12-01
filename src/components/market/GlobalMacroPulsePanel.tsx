@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Globe, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Panel, SectionHeader, SegmentedControl, EChartBox, TableSkeleton } from '../ui/TerminalPrimitives.tsx';
 import { formatPct } from '../../lib/finance.ts';
+import { fetchJson } from '../../lib/apiClient.ts';
 import { useTerminal } from '../../context/TerminalContext.tsx';
 import {
   DEFAULT_SBN_CURVE_POINTS,
@@ -56,8 +57,9 @@ export function GlobalMacroPulsePanel() {
     if (force) setRefreshing(true);
     else setLoading(true);
     try {
-      const res = await fetch(`/api/market/global-macro${force ? '?refresh=1' : ''}`);
-      const data = await res.json();
+      const data = await fetchJson<{ quotes?: GlobalMacroQuote[]; fetchedAt?: string | null }>(
+        `/api/market/global-macro${force ? '?refresh=1' : ''}`
+      );
       if (Array.isArray(data.quotes)) {
         setQuotes(data.quotes);
         setFetchedAt(data.fetchedAt ?? null);
@@ -77,8 +79,7 @@ export function GlobalMacroPulsePanel() {
   useEffect(() => {
     if (tab !== 'correlations' || correlations.length > 0) return;
     setCorrLoading(true);
-    fetch('/api/market/global-correlations')
-      .then((r) => r.json())
+    fetchJson<{ correlations?: GlobalCorrelationRow[] }>('/api/market/global-correlations')
       .then((d) => {
         if (Array.isArray(d.correlations)) setCorrelations(d.correlations);
       })

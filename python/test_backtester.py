@@ -84,6 +84,46 @@ class TestBacktester(unittest.TestCase):
         bought = [t["symbol"] for t in res["trades"] if t["side"] == "BUY"]
         self.assertIn("ASII", bought)
 
+    def test_point_in_time_fundamental_history_prevents_lookahead(self):
+        pit_assets = [
+            {
+                "symbol": "EARLY_VAL",
+                "sector": "Keuangan",
+                "listingDate": "2010-01-01",
+                "indicesMembership": ["LQ45"],
+                "fundamentalHistory": [
+                    {"publicationDate": self.dates[0], "per": 6.0, "pbv": 0.9, "roePct": 18.0},
+                ],
+                "prices": [{"date": d, "close": 5000, "volume": 10_000_000} for d in self.dates],
+            },
+            {
+                "symbol": "LATE_VAL",
+                "sector": "Keuangan",
+                "listingDate": "2010-01-01",
+                "indicesMembership": ["LQ45"],
+                "fundamentalHistory": [
+                    {"publicationDate": self.dates[0], "per": 45.0, "pbv": 6.0, "roePct": 8.0},
+                    {"publicationDate": self.dates[40], "per": 3.0, "pbv": 0.4, "roePct": 25.0},
+                ],
+                "prices": [{"date": d, "close": 5000, "volume": 10_000_000} for d in self.dates],
+            },
+        ]
+        payload = {
+            "strategyType": "VALUE_INVESTING",
+            "universe": "LQ45",
+            "startDate": self.dates[0],
+            "endDate": self.dates[-1],
+            "initialCapital": 100_000_000,
+            "rebalancingFrequency": "MONTHLY",
+            "maxPositions": 1,
+            "assets": pit_assets,
+            "benchmarkPrices": self.bench,
+        }
+        res = run_backtest(payload)
+        first_buy = next(t for t in res["trades"] if t["side"] == "BUY")
+        self.assertEqual(first_buy["symbol"], "EARLY_VAL")
+        self.assertTrue(res["methodologyNotes"]["pointInTimeFundamentalsUsed"])
+
 
 if __name__ == "__main__":
     unittest.main()

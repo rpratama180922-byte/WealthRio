@@ -42,6 +42,9 @@ import {
   AlertCircle,
   Info,
   RefreshCw,
+  Bell,
+  Command,
+  Sliders,
 } from 'lucide-react';
 import { useTerminal } from '../../context/TerminalContext.tsx';
 import { formatCompactIDR, formatIDR, formatPct } from '../../lib/finance.ts';
@@ -50,6 +53,10 @@ import {
   formatCompactVolume,
   useDebouncedValue,
 } from '../../lib/responsiveTerminal.ts';
+import type { UiDensity } from '../../lib/uiPreferences.ts';
+import { CommandPaletteModal } from './CommandPaletteModal.tsx';
+import { NotificationDrawer } from './NotificationDrawer.tsx';
+import { SystemHealthControl } from './SystemHealthControl.tsx';
 
 interface NavGroup {
   label: string;
@@ -131,12 +138,30 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
     lastSyncedAt,
     toasts,
     dismissToast,
+    uiPreferences,
+    updateUiPreferences,
+    unreadNotificationCount,
   } = useTerminal();
 
   const navigate = useNavigate();
   const location = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = uiPreferences.interface.sidebarCollapsed;
+  const setCollapsed = (nextOrUpdater: boolean | ((prev: boolean) => boolean)) => {
+    void updateUiPreferences((prev) => ({
+      ...prev,
+      interface: {
+        ...prev.interface,
+        sidebarCollapsed:
+          typeof nextOrUpdater === 'function'
+            ? nextOrUpdater(prev.interface.sidebarCollapsed)
+            : nextOrUpdater,
+      },
+    }));
+  };
+
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebouncedValue(searchQuery, 140);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -149,51 +174,30 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
   const [showAddUser, setShowAddUser] = useState(false);
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editingUserName, setEditingUserName] = useState('');
-  const [surfaceFx, setSurfaceFx] = useState<'glass' | 'matte'>(() => {
-    try {
-      const saved = localStorage.getItem('wt_surface_fx_v1');
-      return saved === 'matte' ? 'matte' : 'glass';
-    } catch {
-      return 'glass';
-    }
-  });
-  const [dbStatus, setDbStatus] = useState<{
-    state: 'checking' | 'connected' | 'error';
-    latencyMs: number | null;
-    checkedAt: string | null;
-  }>({ state: 'checking', latencyMs: null, checkedAt: null });
   const searchWrapRef = useRef<HTMLDivElement | null>(null);
   const userMenuWrapRef = useRef<HTMLDivElement | null>(null);
 
-  const checkDbConnectivity = async (signal?: AbortSignal) => {
-    setDbStatus((prev) => ({ ...prev, state: 'checking' }));
-    try {
-      const res = await fetch('/api/health/db', { signal });
-      const data = (await res.json().catch(() => ({}))) as {
-        connected?: boolean;
-        latencyMs?: number;
-        checkedAt?: string;
-      };
-      if (res.ok && data.connected) {
-        setDbStatus({
-          state: 'connected',
-          latencyMs: typeof data.latencyMs === 'number' ? data.latencyMs : null,
-          checkedAt: data.checkedAt ?? null,
-        });
-      } else {
-        setDbStatus({ state: 'error', latencyMs: null, checkedAt: data.checkedAt ?? null });
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
       }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      setDbStatus({ state: 'error', latencyMs: null, checkedAt: null });
-    }
-  };
+    };
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
+  }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    checkDbConnectivity(controller.signal);
-    return () => controller.abort();
-  }, []);
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const onSwMessage = (ev: MessageEvent) => {
+      if (ev.data && ev.data.type === 'wt:navigate' && typeof ev.data.route === 'string') {
+        navigate(ev.data.route);
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onSwMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onSwMessage);
+  }, [navigate]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -254,22 +258,32 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
 
   const userInitial = (workspaceUser.name || 'U').trim().charAt(0).toUpperCase();
 
+  const surfaceStyle = uiPreferences.interface.surfaceStyle;
+  const density = uiPreferences.interface.density;
+
   const toggleSurfaceFx = () => {
-    setSurfaceFx((prev) => {
-      const next = prev === 'glass' ? 'matte' : 'glass';
-      try {
-        localStorage.setItem('wt_surface_fx_v1', next);
-      } catch {
-        // ignore storage restrictions
-      }
-      return next;
-    });
+    void updateUiPreferences((prev) => ({
+      ...prev,
+      interface: {
+        ...prev.interface,
+        surfaceStyle: prev.interface.surfaceStyle === 'glass' ? 'terminal' : 'glass',
+      },
+    }));
+  };
+
+  const cycleDensity = () => {
+    const order: UiDensity[] = ['compact', 'default', 'comfortable'];
+    const next = order[(order.indexOf(density) + 1) % order.length];
+    void updateUiPreferences((prev) => ({
+      ...prev,
+      interface: { ...prev.interface, density: next },
+    }));
   };
 
   return (
     <div
-      className={`wt-dvh-shell wt-ambient-canvas flex text-[#0F172A] dark:text-[#F1F5F9] ${
-        surfaceFx === 'matte' ? 'wt-fx-matte' : ''
+      className={`wt-dvh-shell wt-ambient-canvas flex text-[var(--wt-text)] ${
+        surfaceStyle === 'terminal' ? 'wt-fx-matte' : ''
       }`}
     >
       {/* Subtle Non-Interactive Film Grain Texture */}
@@ -445,22 +459,26 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Compact Sticky Single-Row Top Bar */}
-        <header className="print:hidden sticky top-0 z-30 wt-safe-top wt-glass-rail border-b border-[var(--wt-glass-border)]">
-          <div className="h-11 sm:h-12 px-2 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
-            {/* Left Zone: Mobile toggle + Global Stock Search */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0 max-w-md" ref={searchWrapRef}>
+        {/* Compact Top Bar */}
+        <header
+          className={`print:hidden ${
+            uiPreferences.interface.stickyHeader ? 'sticky top-0 z-30' : 'relative z-20'
+          } wt-safe-top wt-glass-rail border-b border-[var(--wt-border)]`}
+        >
+          <div className="h-11 sm:h-12 px-2 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-2.5">
+            {/* Left Zone: Mobile toggle + Global Stock Search + Cmd+K */}
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 max-w-lg" ref={searchWrapRef}>
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Buka menu navigasi"
-                className="lg:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9] dark:bg-[#1B2030] text-[#475569] dark:text-[#8C95AA] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40"
+                className="lg:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md border border-[var(--wt-border)] bg-[var(--wt-elevated)] text-[var(--wt-muted)] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wt-blue)]/40"
               >
                 <Menu className="w-4 h-4" />
               </button>
 
               <div className="relative flex-1 min-w-0">
-                <Search className="w-3.5 h-3.5 text-[#64748B] dark:text-[#8C95AA] absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[var(--wt-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <label htmlFor="global-stock-search" className="sr-only">
                   Cari emiten BEI berdasarkan ticker atau nama perusahaan
                 </label>
@@ -483,11 +501,11 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                     }
                   }}
                   placeholder="Cari saham (BBCA...)"
-                  className="wt-input w-full !h-8 pl-7 sm:pl-8 pr-2 sm:pr-3 placeholder:text-[#64748B] dark:placeholder:text-[#6B7489]"
+                  className="wt-input w-full !h-8 pl-8 pr-2 sm:pr-3 placeholder:text-[var(--wt-muted)]"
                 />
 
                 {searchOpen && searchResults.length > 0 && (
-                  <div className="absolute left-0 right-0 top-9 z-50 wt-glass-strong rounded-xl shadow-xl max-h-80 overflow-y-auto">
+                  <div className="absolute left-0 right-0 top-9 z-50 wt-glass-strong rounded-lg border border-[var(--wt-border-strong)] shadow-xl max-h-80 overflow-y-auto">
                     {searchResults.map((s) => (
                       <button
                         key={s.symbol}
@@ -497,26 +515,26 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                           setSearchOpen(false);
                           setSearchQuery('');
                         }}
-                        className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-[#F1F4F9] dark:hover:bg-[#1B2030] border-b last:border-b-0 border-[#E2E7F0]/70 dark:border-[#232A3B]/70 transition-colors duration-120"
+                        className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-[var(--wt-elevated)] border-b last:border-b-0 border-[var(--wt-border)] transition-colors duration-120"
                       >
                         <div className="min-w-0 pr-2">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                            <span className="font-mono text-xs font-semibold text-[var(--wt-blue)]">
                               {s.symbol}
                             </span>
-                            <span className="text-[11px] text-[#475569] dark:text-[#8C95AA] truncate">
+                            <span className="text-[11px] text-[var(--wt-muted)] truncate">
                               {s.sectorName}
                             </span>
                           </div>
-                          <div className="text-xs text-[#0F172A] dark:text-[#F1F5F9] truncate">{s.name}</div>
+                          <div className="text-xs text-[var(--wt-text)] truncate">{s.name}</div>
                         </div>
                         <div className="text-right shrink-0">
                           <div className="font-mono tabular-nums text-xs font-medium">{formatIDR(s.close)}</div>
                           <div
                             className={`font-mono tabular-nums text-[11px] ${
                               s.changePct >= 0
-                                ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                : 'text-[#D63C49] dark:text-[#F05A66]'
+                                ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                : 'text-[#DC2626] dark:text-[#EF4444]'
                             }`}
                           >
                             {formatPct(s.changePct)}
@@ -527,50 +545,39 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* Right Zone: DB Status + Active Portfolio Switcher + Theme + Workspace User */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <button
                 type="button"
-                data-testid="db-status-indicator"
-                onClick={() => checkDbConnectivity()}
-                title={
-                  dbStatus.state === 'connected'
-                    ? `Cloud SQL PostgreSQL terhubung (${dbStatus.latencyMs ?? 0} ms) — Klik untuk verifikasi ulang`
-                    : dbStatus.state === 'error'
-                      ? 'Koneksi Cloud SQL terputus — Klik untuk coba ulang'
-                      : 'Memeriksa koneksi Cloud SQL PostgreSQL...'
-                }
-                aria-label={
-                  dbStatus.state === 'connected'
-                    ? `Status koneksi database Cloud SQL: Terhubung (${dbStatus.latencyMs ?? 0} ms)`
-                    : dbStatus.state === 'error'
-                      ? 'Status koneksi database Cloud SQL: Terputus'
-                      : 'Status koneksi database Cloud SQL: Memeriksa'
-                }
-                className="wt-btn-secondary !h-8 !px-2 sm:!px-2.5"
+                data-testid="command-palette-trigger"
+                onClick={() => setCommandOpen(true)}
+                title="Command Center (Ctrl+K / Cmd+K)"
+                aria-label="Buka Command Center (Ctrl+K)"
+                className="hidden sm:inline-flex wt-btn-secondary !h-8 !px-2 gap-1 font-mono text-[10.5px] text-[var(--wt-muted)]"
               >
-                <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${
-                    dbStatus.state === 'connected'
-                      ? 'bg-[#1FD195]'
-                      : dbStatus.state === 'error'
-                        ? 'bg-[#F05A66]'
-                        : 'bg-[#E5A93B] animate-pulse'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="hidden md:inline">
-                  {dbStatus.state === 'connected'
-                    ? 'Connected'
-                    : dbStatus.state === 'error'
-                      ? 'DB Offline'
-                      : 'Checking...'}
-                </span>
-                {dbStatus.state === 'connected' && dbStatus.latencyMs !== null && (
-                  <span className="hidden xl:inline font-mono tabular-nums text-[10.5px] text-[#475569] dark:text-[#8C95AA]">
-                    {dbStatus.latencyMs}ms
+                <Command className="w-3 h-3" />
+                <span>K</span>
+              </button>
+            </div>
+
+            {/* Right Zone: System Health + Notification Bell + Portfolio Switcher + Theme + Workspace User */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <SystemHealthControl />
+
+              <button
+                type="button"
+                data-testid="notification-bell-button"
+                onClick={() => setNotifOpen(true)}
+                aria-label={`Pusat Notifikasi (${unreadNotificationCount} belum dibaca)`}
+                title="Pusat Notifikasi & Smart Alerts"
+                className="relative wt-btn-secondary !h-8 !w-8 !px-0"
+              >
+                <Bell className="w-3.5 h-3.5" />
+                {unreadNotificationCount > 0 && (
+                  <span
+                    data-testid="notification-unread-badge"
+                    className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white font-mono text-[9.5px] font-bold flex items-center justify-center"
+                  >
+                    {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
                   </span>
                 )}
               </button>
@@ -583,7 +590,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                   id="active-portfolio-select"
                   value={activePortfolioId}
                   onChange={(e) => setActivePortfolioId(e.target.value)}
-                  className="wt-select max-w-[200px] lg:max-w-[240px]"
+                  className="wt-select !h-8 max-w-[180px] lg:max-w-[220px]"
                 >
                   {portfolios.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -873,13 +880,27 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                         </button>
                         <button
                           type="button"
+                          data-testid="density-cycle-toggle"
+                          onClick={cycleDensity}
+                          className="wt-btn-secondary w-full !h-7.5 justify-between px-2.5 text-[11px]"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <Sliders className="w-3 h-3" />
+                            <span>Kepadatan UI</span>
+                          </span>
+                          <span className="font-mono font-semibold text-[var(--wt-blue)] uppercase">
+                            {density}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
                           data-testid="surface-fx-toggle"
                           onClick={toggleSurfaceFx}
                           className="wt-btn-secondary w-full !h-7.5 justify-between px-2.5 text-[11px]"
                         >
-                          <span>Tampilan Glass &amp; Grain</span>
-                          <span className="font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
-                            {surfaceFx === 'glass' ? 'Aktif' : 'Matte'}
+                          <span>Tampilan Surface</span>
+                          <span className="font-mono font-semibold text-[var(--wt-blue)]">
+                            {surfaceStyle === 'glass' ? 'Glass & Grain' : 'Terminal Matte'}
                           </span>
                         </button>
                       </div>
@@ -892,11 +913,12 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Compact Market Overview Top Strip */}
-        <div
-          data-testid="market-overview-strip"
-          aria-label="Strip Ringkasan Pasar BEI"
-          className="print:hidden wt-glass-rail border-b border-[var(--wt-glass-border)] px-2.5 sm:px-6"
-        >
+        {uiPreferences.dashboard.showMarketOverview && (
+          <div
+            data-testid="market-overview-strip"
+            aria-label="Strip Ringkasan Pasar BEI"
+            className="print:hidden wt-glass-rail border-b border-[var(--wt-glass-border)] px-2.5 sm:px-6"
+          >
           <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-3 py-1.5 overflow-x-auto wt-no-scrollbar text-[10.5px] sm:text-[11px] font-mono tabular-nums whitespace-nowrap">
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <Link
@@ -968,6 +990,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </div>
+        )}
 
         {/* Main Scrollable Canvas */}
         <main className="flex-1 min-w-0 p-2.5 sm:p-5 lg:p-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-6 max-w-[1600px] w-full mx-auto space-y-3.5 sm:space-y-4 overflow-x-clip">
@@ -1055,6 +1078,13 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
           ))}
         </div>
       )}
+      <CommandPaletteModal
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onOpenNotifications={() => setNotifOpen(true)}
+      />
+
+      <NotificationDrawer open={notifOpen} onClose={() => setNotifOpen(false)} />
     </div>
   );
 }

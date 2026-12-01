@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   evaluateHoldingAlertRule,
   evaluatePortfolioAlertRules,
+  evaluateSmartTerminalSignals,
   computeRuleProximity,
   type PortfolioAlertRule,
   type HoldingAlertSnapshot,
@@ -153,4 +154,88 @@ test('computeRuleProximity calculates distance to threshold accurately', () => {
   assert.equal(prox.currentValue, 7140);
   assert.equal(prox.isConditionMet, false);
   assert.ok(prox.deltaPct !== null && Math.abs(prox.deltaPct - 10) < 0.01);
+});
+
+test('evaluateSmartTerminalSignals detects technical/market/concentration/drift signals and enforces cooldown', () => {
+  const t0 = Date.parse('2026-11-25T08:00:00Z');
+  const firstRun = evaluateSmartTerminalSignals({
+    portfolioId: 'port-1',
+    holdings: [
+      { symbol: 'BBCA', weightPct: 42.5, marketPrice: 9000, unrealizedPnlPct: -5.2 },
+    ],
+    targets: [{ symbol: 'BBCA', targetWeightPct: 30 }],
+    riskMaxSingleStockPct: 35,
+    watchlistSymbols: ['TLKM'],
+    stocks: [
+      {
+        symbol: 'BBCA',
+        close: 9000,
+        changePct: -7.1,
+        technicals: { rsi14: 24.5, goldenCross: false, deathCross: true, volumeBreakout: true },
+      },
+      {
+        symbol: 'TLKM',
+        close: 2850,
+        changePct: 4.8,
+        technicals: { rsi14: 75.0, goldenCross: true, deathCross: false, volumeBreakout: false },
+      },
+    ],
+    cooldownMemory: {},
+    nowMs: t0,
+    cooldownMinutes: 180,
+  });
+
+  const keys = new Set(firstRun.events.map((e) => e.dedupeKey));
+  assert.ok(keys.has('mkt-move-BBCA'));
+  assert.ok(keys.has('tech-vol-BBCA'));
+  assert.ok(keys.has('tech-rsi-BBCA'));
+  assert.ok(keys.has('tech-ma-BBCA-dc'));
+  assert.ok(keys.has('port-conc-BBCA'));
+  assert.ok(keys.has('port-drift-BBCA'));
+  assert.ok(keys.has('port-shock-BBCA'));
+  assert.ok(keys.has('mkt-move-TLKM'));
+  assert.ok(keys.has('tech-rsi-TLKM'));
+  assert.ok(keys.has('tech-ma-TLKM-gc'));
+
+  // Re-running 10 minutes later suppresses duplicates via cooldownMemory
+  const secondRun = evaluateSmartTerminalSignals({
+    portfolioId: 'port-1',
+    holdings: [{ symbol: 'BBCA', weightPct: 42.5, marketPrice: 9000, unrealizedPnlPct: -5.2 }],
+    targets: [{ symbol: 'BBCA', targetWeightPct: 30 }],
+    riskMaxSingleStockPct: 35,
+    watchlistSymbols: ['TLKM'],
+    stocks: [
+      {
+        symbol: 'BBCA',
+        close: 9000,
+        changePct: -7.1,
+        technicals: { rsi14: 24.5, goldenCross: false, deathCross: true, volumeBreakout: true },
+      },
+    ],
+    cooldownMemory: firstRun.updatedCooldownMemory,
+    nowMs: t0 + 10 * 60_000,
+    cooldownMinutes: 180,
+  });
+  assert.equal(secondRun.events.length, 0);
+
+  // Re-running after cooldown expires (181 minutes later) re-emits signals
+  const thirdRun = evaluateSmartTerminalSignals({
+    portfolioId: 'port-1',
+    holdings: [{ symbol: 'BBCA', weightPct: 42.5, marketPrice: 9000, unrealizedPnlPct: -5.2 }],
+    targets: [{ symbol: 'BBCA', targetWeightPct: 30 }],
+    riskMaxSingleStockPct: 35,
+    watchlistSymbols: [],
+    stocks: [
+      {
+        symbol: 'BBCA',
+        close: 9000,
+        changePct: -7.1,
+        technicals: { rsi14: 24.5, goldenCross: false, deathCross: true, volumeBreakout: true },
+      },
+    ],
+    cooldownMemory: firstRun.updatedCooldownMemory,
+    nowMs: t0 + 181 * 60_000,
+    cooldownMinutes: 180,
+  });
+  assert.ok(thirdRun.events.length > 0);
 });

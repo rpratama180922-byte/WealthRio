@@ -276,6 +276,9 @@ portfolioRouter.delete('/portfolios/:id', requireAuth, async (req: AuthRequest, 
 portfolioRouter.put('/portfolios/:id/targets', requireAuth, async (req: AuthRequest, res) => {
   try {
     const portId = req.params.id;
+    if (!z.string().uuid().safeParse(portId).success) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'ID portofolio tidak valid.' });
+    }
     const [port] = await db
       .select()
       .from(portfolios)
@@ -285,11 +288,25 @@ portfolioRouter.put('/portfolios/:id/targets', requireAuth, async (req: AuthRequ
       return res.status(404).json({ error: 'NOT_FOUND', message: 'Portofolio tidak ditemukan.' });
     }
     const schema = z.object({
-      targets: z.array(z.object({ symbol: z.string().min(2), targetWeightPct: z.number().min(0).max(100) })),
+      targets: z
+        .array(
+          z.object({
+            symbol: z.string().trim().min(2).max(12),
+            targetWeightPct: z.number().finite().min(0).max(100),
+          })
+        )
+        .max(100),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Target alokasi tidak valid.' });
+    }
+    const totalPct = parsed.data.targets.reduce((acc, item) => acc + item.targetWeightPct, 0);
+    if (totalPct > 100.01) {
+      return res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        message: `Total bobot target (${totalPct.toFixed(1)}%) tidak boleh melebihi 100%.`,
+      });
     }
     const assetRows = await db.select().from(assets);
     const symMap = new Map(assetRows.map((a) => [a.symbol, a.id]));
@@ -573,14 +590,19 @@ portfolioRouter.delete('/transactions/:id', requireAuth, async (req: AuthRequest
 portfolioRouter.get('/watchlists', requireAuth, async (req: AuthRequest, res) => {
   try {
     const wls = await db.select().from(watchlists).where(eq(watchlists.userId, req.dbUser!.id));
-    const items = await db
-      .select({
-        item: watchlistItems,
-        symbol: assets.symbol,
-        name: assets.name,
-      })
-      .from(watchlistItems)
-      .innerJoin(assets, eq(watchlistItems.assetId, assets.id));
+    const wlIds = wls.map((w) => w.id);
+    const items =
+      wlIds.length > 0
+        ? await db
+            .select({
+              item: watchlistItems,
+              symbol: assets.symbol,
+              name: assets.name,
+            })
+            .from(watchlistItems)
+            .innerJoin(assets, eq(watchlistItems.assetId, assets.id))
+            .where(inArray(watchlistItems.watchlistId, wlIds))
+        : [];
     const userAlerts = await db
       .select({ alert: alerts, symbol: assets.symbol })
       .from(alerts)
@@ -612,9 +634,19 @@ portfolioRouter.get('/watchlists', requireAuth, async (req: AuthRequest, res) =>
   }
 });
 
+const addWatchlistItemSchema = z.object({
+  symbol: z.string().trim().min(2, 'Kode saham wajib diisi.').max(12),
+  targetBuyPrice: z.number().finite().positive().nullable().optional(),
+  targetSellPrice: z.number().finite().positive().nullable().optional(),
+  note: z.string().trim().max(300).nullable().optional(),
+});
+
 portfolioRouter.post('/watchlists/:id/items', requireAuth, async (req: AuthRequest, res) => {
   try {
     const wlId = req.params.id;
+    if (!z.string().uuid().safeParse(wlId).success) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'ID watchlist tidak valid.' });
+    }
     const [wl] = await db
       .select()
       .from(watchlists)
@@ -622,7 +654,15 @@ portfolioRouter.post('/watchlists/:id/items', requireAuth, async (req: AuthReque
       .limit(1);
     if (!wl) return res.status(404).json({ error: 'NOT_FOUND', message: 'Watchlist tidak ditemukan.' });
 
-    const symbol = String(req.body?.symbol || '').toUpperCase();
+    const parsed = addWatchlistItemSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        message: parsed.error.issues[0]?.message || 'Input item watchlist tidak valid.',
+      });
+    }
+
+    const symbol = parsed.data.symbol.toUpperCase();
     const [asset] = await db.select().from(assets).where(eq(assets.symbol, symbol)).limit(1);
     if (!asset) return res.status(400).json({ error: 'INVALID_SYMBOL', message: 'Saham tidak ditemukan.' });
 
@@ -631,9 +671,11 @@ portfolioRouter.post('/watchlists/:id/items', requireAuth, async (req: AuthReque
       .values({
         watchlistId: wl.id,
         assetId: asset.id,
-        targetBuyPrice: req.body?.targetBuyPrice ? String(req.body.targetBuyPrice) : null,
-        targetSellPrice: req.body?.targetSellPrice ? String(req.body.targetSellPrice) : null,
-        note: req.body?.note ?? null,
+        targetBuyPrice:
+          typeof parsed.data.targetBuyPrice === 'number' ? String(parsed.data.targetBuyPrice) : null,
+        targetSellPrice:
+          typeof parsed.data.targetSellPrice === 'number' ? String(parsed.data.targetSellPrice) : null,
+        note: parsed.data.note ? parsed.data.note : null,
       })
       .onConflictDoNothing()
       .returning();
@@ -869,6 +911,8 @@ portfolioRouter.patch('/settings', requireAuth, async (req: AuthRequest, res) =>
       riskMaxSectorPct: z.number().min(10).max(100).optional(),
       riskMaxDrawdownPct: z.number().min(5).max(90).optional(),
       theme: z.enum(['dark', 'light']).optional(),
+      dashboardLayout: z.record(z.string(), z.unknown()).optional(),
+      technicalConfigs: z.record(z.string(), z.unknown()).optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Pengaturan tidak valid.' });
@@ -890,10 +934,15 @@ portfolioRouter.patch('/settings', requireAuth, async (req: AuthRequest, res) =>
       })
       .where(eq(userSettings.userId, req.dbUser!.id));
 
-    if (d.theme) {
+    if (d.theme || d.dashboardLayout || d.technicalConfigs) {
       await db
         .update(userPreferences)
-        .set({ theme: d.theme, updatedAt: new Date() })
+        .set({
+          ...(d.theme ? { theme: d.theme } : {}),
+          ...(d.dashboardLayout ? { dashboardLayout: d.dashboardLayout } : {}),
+          ...(d.technicalConfigs ? { technicalConfigs: d.technicalConfigs } : {}),
+          updatedAt: new Date(),
+        })
         .where(eq(userPreferences.userId, req.dbUser!.id));
     }
 

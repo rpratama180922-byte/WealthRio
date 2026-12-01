@@ -23,6 +23,14 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
 
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Vary', 'Origin, X-Workspace-User, Authorization');
+    next();
+  });
+
   app.use('/api', healthRouter);
 
   app.use('/api', rateLimit(180, 60_000));
@@ -30,8 +38,8 @@ async function startServer() {
   app.use('/api', portfolioRouter);
   app.use('/api', quantRouter);
 
-  // Structured JSON 404 for unknown API routes
-  app.use('/api/*', (_req, res) => {
+  // Structured JSON 404 for unknown API routes (matches /api, /api/, and /api/*)
+  app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'NOT_FOUND', message: 'Endpoint API tidak ditemukan.' });
   });
 
@@ -54,13 +62,15 @@ async function startServer() {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/api')) {
+        return res.status(404).json({ error: 'NOT_FOUND', message: 'Endpoint API tidak ditemukan.' });
+      }
       const indexHtml = path.join(distDir, 'index.html');
       if (fs.existsSync(indexHtml)) {
-        res.sendFile(indexHtml);
-      } else {
-        res.status(404).send('Build artifacts not found.');
+        return res.sendFile(indexHtml);
       }
+      return res.status(404).send('Build artifacts not found.');
     });
   }
 

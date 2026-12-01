@@ -6,10 +6,15 @@ import {
   AlertTriangle,
   ArrowUpRight,
   ArrowDownRight,
+  ArrowUp,
+  ArrowDown,
   Search,
   RefreshCw,
   BookOpenCheck,
   GraduationCap,
+  RotateCcw,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { useTerminal } from '../context/TerminalContext.tsx';
 import { fetchJson } from '../lib/apiClient.ts';
@@ -45,6 +50,13 @@ import {
   analyzePortfolioCashFlowAndLiquidity,
   evaluatePortfolioHealthDiagnostics,
 } from '../lib/wealthIntelligence.ts';
+import {
+  DASHBOARD_PRESET_DEFINITIONS,
+  type DashboardPresetId,
+  type DashboardWidgetConfig,
+  type DashboardWidgetId,
+  type WidgetColSpan,
+} from '../lib/uiPreferences.ts';
 
 type WorkspaceTab = 'executive' | 'factor' | 'quant';
 type PrimaryChartMode = 'equity' | 'stock' | 'rolling' | 'drawdown' | 'monthly';
@@ -56,6 +68,7 @@ export function DashboardPage() {
     activePortfolio,
     stocks,
     overview,
+    watchlists,
     marketLoading,
     refreshMarket,
     syncLiveMarket,
@@ -63,6 +76,10 @@ export function DashboardPage() {
     lastSyncedAt,
     settings,
     theme,
+    uiPreferences,
+    updateUiPreferences,
+    applyDashboardWorkspacePreset,
+    resetUiPreferences,
   } = useTerminal();
   const isDark = theme === 'dark';
 
@@ -79,17 +96,50 @@ export function DashboardPage() {
   const [showAllLedgerCols, setShowAllLedgerCols] = useState(false);
   const [inspectedSymbol, setInspectedSymbol] = useState<string>('');
   const heatmapRef = useRef<HTMLDivElement | null>(null);
-  const [widgets, setWidgets] = useState({
-    macroStrip: true,
-    marketIntelligenceSummary: true,
-    executiveIntelligence: true,
-    dailyBrief: true,
-    primaryAnalytics: true,
-    allocation: true,
-    economicCalendar: true,
-    marketHeatmap: true,
-    contributors: true,
-  });
+
+  const orderedWidgets = useMemo(
+    () => [...uiPreferences.dashboard.widgets].sort((a, b) => a.order - b.order),
+    [uiPreferences.dashboard.widgets]
+  );
+
+  const toggleWidgetVisible = (id: DashboardWidgetId, nextVisible: boolean) => {
+    void updateUiPreferences((prev) => ({
+      ...prev,
+      dashboard: {
+        ...prev.dashboard,
+        widgets: prev.dashboard.widgets.map((w) => (w.id === id ? { ...w, visible: nextVisible } : w)),
+      },
+    }));
+  };
+
+  const setWidgetColSpan = (id: DashboardWidgetId, colSpan: WidgetColSpan) => {
+    void updateUiPreferences((prev) => ({
+      ...prev,
+      dashboard: {
+        ...prev.dashboard,
+        widgets: prev.dashboard.widgets.map((w) => (w.id === id ? { ...w, colSpan } : w)),
+      },
+    }));
+  };
+
+  const moveWidgetOrder = (id: DashboardWidgetId, dir: -1 | 1) => {
+    void updateUiPreferences((prev) => {
+      const sorted = [...prev.dashboard.widgets].sort((a, b) => a.order - b.order);
+      const idx = sorted.findIndex((w) => w.id === id);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) return prev;
+      const copy = [...sorted];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(targetIdx, 0, moved);
+      return {
+        ...prev,
+        dashboard: {
+          ...prev.dashboard,
+          widgets: copy.map((w, i) => ({ ...w, order: i })),
+        },
+      };
+    });
+  };
 
   const [ihsgBars, setIhsgBars] = useState<Array<{ date: string; close: number }>>([]);
   const [holdingPriceMap, setHoldingPriceMap] = useState<Record<string, LWBar[]>>({});
@@ -670,92 +720,207 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Widget Customizer Bar */}
+      {/* Institutional Workspace Customizer Panel */}
       {customizerOpen && (
-        <Panel className="p-3.5">
-          <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mb-2">Visibilitas Panel Dasbor</div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#475569] dark:text-[#8C95AA]">
+        <Panel className="p-3.5 space-y-3.5" testId="dashboard-customizer-panel">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--wt-border)] pb-2.5">
+            <div>
+              <div className="text-xs font-semibold text-[var(--wt-text)]">
+                Kustomisasi Tata Letak &amp; Template Workspace
+              </div>
+              <div className="text-[11px] text-[var(--wt-muted)]">
+                Pilih template peran institusional, atur urutan, lebar kolom, dan visibilitas panel (tersimpan per user).
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void resetUiPreferences()}
+              className="wt-btn-secondary !h-7 !px-2.5 text-[11px]"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Restore Default</span>
+            </button>
+          </div>
+
+          {/* 6 Workspace Templates */}
+          <div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)] mb-1.5">
+              Template Workspace
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {(Object.keys(DASHBOARD_PRESET_DEFINITIONS) as DashboardPresetId[]).map((presetId) => {
+                const def = DASHBOARD_PRESET_DEFINITIONS[presetId];
+                const isActive = uiPreferences.dashboard.activePreset === presetId;
+                return (
+                  <button
+                    key={presetId}
+                    type="button"
+                    data-testid={`workspace-preset-${presetId}`}
+                    onClick={() => void applyDashboardWorkspacePreset(presetId)}
+                    className={`p-2 rounded-lg border text-left transition-colors ${
+                      isActive
+                        ? 'border-[#3B82F6] bg-[#3B82F6]/12 text-[var(--wt-text)]'
+                        : 'border-[var(--wt-border)] bg-[var(--wt-elevated)]/60 text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
+                    }`}
+                  >
+                    <div className="text-[11px] font-semibold truncate">{def.label}</div>
+                    <div className="text-[10px] opacity-80 line-clamp-2 mt-0.5">{def.description}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Global Section Quick Switches */}
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-[var(--wt-muted)] border-t border-b border-[var(--wt-border)] py-2">
             {(
               [
-                ['macroStrip', 'Pita Makro & Indeks BEI'],
-                ['marketIntelligenceSummary', 'Market Intelligence Summary (Search Grounding & Portofolio)'],
-                ['executiveIntelligence', 'Intelijen Eksekutif & Return Riil'],
-                ['dailyBrief', 'Daily Intelligence Brief (Makro AI)'],
-                ['primaryAnalytics', 'Workbench Grafik & Inspector'],
-                ['allocation', 'Kartu Eksekutif & Alokasi'],
-                ['economicCalendar', 'Kalender Ekonomi & Dampak Sektor'],
-                ['marketHeatmap', 'Peta Panas Sektor BEI'],
-                ['contributors', 'Tabel Posisi & Penggerak Pasar'],
+                ['showPortfolioKpis', 'Strip KPI Portofolio'],
+                ['showMarketOverview', 'Strip Pasar Topbar'],
+                ['showWatchlist', 'Widget Watchlist'],
+                ['showMarketBreadth', 'Widget Market Breadth'],
+                ['showTopGainersLosers', 'Top Gainers / Losers'],
+                ['showPortfolioAllocation', 'Alokasi & Kesehatan'],
+                ['showRecentTransactions', 'Transaksi Terbaru'],
+                ['showRiskSummary', 'Ringkasan Risiko'],
+                ['showAiInsights', 'Insight AI & Brief'],
               ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="flex items-center gap-1.5 cursor-pointer hover:text-[#0F172A] dark:hover:text-[#F1F5F9]">
+            ).map(([flag, label]) => (
+              <label key={flag} className="inline-flex items-center gap-1.5 cursor-pointer hover:text-[var(--wt-text)]">
                 <input
                   type="checkbox"
-                  checked={widgets[key]}
-                  onChange={(e) => setWidgets((prev) => ({ ...prev, [key]: e.target.checked }))}
-                  className="accent-[#6C7CFF]"
+                  checked={uiPreferences.dashboard[flag]}
+                  onChange={(e) =>
+                    void updateUiPreferences((prev) => ({
+                      ...prev,
+                      dashboard: { ...prev.dashboard, [flag]: e.target.checked },
+                    }))
+                  }
+                  className="accent-[#3B82F6]"
                 />
                 <span>{label}</span>
               </label>
+            ))}
+          </div>
+
+          {/* Ordered Widget Grid Controls */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+            {orderedWidgets.map((w, idx) => (
+              <div
+                key={w.id}
+                className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-[var(--wt-border)] bg-[var(--wt-elevated)]/40 text-xs"
+              >
+                <div className="min-w-0 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleWidgetVisible(w.id, !w.visible)}
+                    aria-label={`${w.visible ? 'Sembunyikan' : 'Tampilkan'} ${w.label}`}
+                    className={`p-1 rounded border ${
+                      w.visible
+                        ? 'border-[#3B82F6]/40 bg-[#3B82F6]/12 text-[#3B82F6]'
+                        : 'border-[var(--wt-border)] text-[var(--wt-muted)]'
+                    }`}
+                  >
+                    {w.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                  </button>
+                  <div className="min-w-0">
+                    <div className="font-medium text-[11.5px] text-[var(--wt-text)] truncate">{w.label}</div>
+                    <div className="text-[10px] text-[var(--wt-muted)] truncate">{w.description}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <select
+                    aria-label={`Lebar kolom ${w.label}`}
+                    value={w.colSpan}
+                    onChange={(e) => setWidgetColSpan(w.id, Number(e.target.value) as WidgetColSpan)}
+                    className="wt-select !h-6 !px-1.5 text-[10.5px] font-mono"
+                  >
+                    <option value={4}>4 Col</option>
+                    <option value={6}>6 Col</option>
+                    <option value={8}>8 Col</option>
+                    <option value={12}>12 Col</option>
+                  </select>
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveWidgetOrder(w.id, -1)}
+                    aria-label={`Naikkan ${w.label}`}
+                    className="p-1 rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)] disabled:opacity-35"
+                  >
+                    <ArrowUp className="w-3 h-3" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === orderedWidgets.length - 1}
+                    onClick={() => moveWidgetOrder(w.id, 1)}
+                    aria-label={`Turunkan ${w.label}`}
+                    className="p-1 rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)] disabled:opacity-35"
+                  >
+                    <ArrowDown className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
         </Panel>
       )}
 
       {/* IMAGE 1 SIGNATURE HAIRLINE-DIVIDED KPI STRIP */}
-      <MetricStrip
-        testId="dashboard-kpi-strip"
-        columns={6}
-        items={[
-          {
-            label: 'Total Nilai',
-            value: formatIDR(summary?.totalValue),
-            subValue: `Modal: ${formatCompactIDR(summary?.netExternalCashflow)}`,
-          },
-          {
-            label: 'Ekuitas & Kas RDN',
-            value: formatIDR(summary?.equityValue),
-            subValue: `Kas: ${formatCompactIDR(summary?.cashBalance)} · ${
-              summary && summary.totalValue > 0
-                ? `${((summary.cashBalance / summary.totalValue) * 100).toFixed(1)}%`
-                : '—'
-            }`,
-          },
-          {
-            label: 'Unrealized P/L',
-            value: formatIDR(summary?.unrealizedPnl, true),
-            tone: (summary?.unrealizedPnl ?? 0) >= 0 ? 'positive' : 'negative',
-            subValue:
-              summary && summary.investedCostBasis > 0
-                ? formatPct((summary.unrealizedPnl / summary.investedCostBasis) * 100)
-                : '—',
-          },
-          {
-            label: 'Dividen & Realized',
-            value: formatIDR((summary?.dividendIncome ?? 0) + (summary?.realizedPnl ?? 0), true),
-            tone: (summary?.dividendIncome ?? 0) + (summary?.realizedPnl ?? 0) >= 0 ? 'positive' : 'negative',
-            subValue: `Dividen: ${formatCompactIDR(summary?.dividendIncome)}`,
-          },
-          {
-            label: 'Sharpe / Beta IHSG',
-            value: `${alignedAnalysis.risk.sharpeRatio?.toFixed(2) ?? '—'} / ${
-              alignedAnalysis.risk.beta?.toFixed(2) ?? '—'
-            }`,
-            subValue: `Vol ${alignedAnalysis.risk.annualizedVolatilityPct.toFixed(1)}% · MaxDD ${formatPct(
-              alignedAnalysis.risk.maxDrawdownPct,
-              1
-            )}`,
-          },
-          {
-            label: 'Total Return / XIRR',
-            value: formatPct(summary?.totalReturnPct),
-            tone: (summary?.totalReturnPct ?? 0) >= 0 ? 'positive' : 'negative',
-            subValue: `XIRR ${xirrPct !== null ? formatPct(xirrPct) : '—'} · CAGR ${
-              alignedAnalysis.periodCagrPct !== null ? formatPct(alignedAnalysis.periodCagrPct) : '—'
-            }`,
-          },
-        ]}
-      />
+      {uiPreferences.dashboard.showPortfolioKpis && (
+        <MetricStrip
+          testId="dashboard-kpi-strip"
+          columns={6}
+          items={[
+            {
+              label: 'Total Nilai',
+              value: formatIDR(summary?.totalValue),
+              subValue: `Modal: ${formatCompactIDR(summary?.netExternalCashflow)}`,
+            },
+            {
+              label: 'Ekuitas & Kas RDN',
+              value: formatIDR(summary?.equityValue),
+              subValue: `Kas: ${formatCompactIDR(summary?.cashBalance)} · ${
+                summary && summary.totalValue > 0
+                  ? `${((summary.cashBalance / summary.totalValue) * 100).toFixed(1)}%`
+                  : '—'
+              }`,
+            },
+            {
+              label: 'Unrealized P/L',
+              value: formatIDR(summary?.unrealizedPnl, true),
+              tone: (summary?.unrealizedPnl ?? 0) >= 0 ? 'positive' : 'negative',
+              subValue:
+                summary && summary.investedCostBasis > 0
+                  ? formatPct((summary.unrealizedPnl / summary.investedCostBasis) * 100)
+                  : '—',
+            },
+            {
+              label: 'Dividen & Realized',
+              value: formatIDR((summary?.dividendIncome ?? 0) + (summary?.realizedPnl ?? 0), true),
+              tone: (summary?.dividendIncome ?? 0) + (summary?.realizedPnl ?? 0) >= 0 ? 'positive' : 'negative',
+              subValue: `Dividen: ${formatCompactIDR(summary?.dividendIncome)}`,
+            },
+            {
+              label: 'Sharpe / Beta IHSG',
+              value: `${alignedAnalysis.risk.sharpeRatio?.toFixed(2) ?? '—'} / ${
+                alignedAnalysis.risk.beta?.toFixed(2) ?? '—'
+              }`,
+              subValue: `Vol ${alignedAnalysis.risk.annualizedVolatilityPct.toFixed(1)}% · MaxDD ${formatPct(
+                alignedAnalysis.risk.maxDrawdownPct,
+                1
+              )}`,
+            },
+            {
+              label: 'Total Return / XIRR',
+              value: formatPct(summary?.totalReturnPct),
+              tone: (summary?.totalReturnPct ?? 0) >= 0 ? 'positive' : 'negative',
+              subValue: `XIRR ${xirrPct !== null ? formatPct(xirrPct) : '—'} · CAGR ${
+                alignedAnalysis.periodCagrPct !== null ? formatPct(alignedAnalysis.periodCagrPct) : '—'
+              }`,
+            },
+          ]}
+        />
+      )}
 
       {/* Workspace Mode Tabs + Period Filter Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E2E7F0] dark:border-[#232A3B] pb-2.5">
@@ -836,203 +1001,53 @@ export function DashboardPage() {
         )}
       </div>
 
-      {/* TAB 1: EXECUTIVE OVERVIEW */}
+      {/* TAB 1: EXECUTIVE OVERVIEW (DYNAMIC CUSTOMIZABLE 12-COL GRID) */}
       {workspaceTab === 'executive' && (
         <div className="space-y-4">
-          {/* Live IDX Macro & Index Tape */}
-          {widgets.macroStrip && <InstitutionalMacroStrip />}
-
-          {/* Market Intelligence Summary (IDX News + Sentiment + Portfolio Impact + Search Grounding) */}
-          {widgets.marketIntelligenceSummary && (
-            <MarketIntelligenceSummary
-              onSelectSymbol={(sym) => {
-                setInspectedSymbol(sym);
-                setChartMode('stock');
-              }}
-            />
-          )}
-
-          {/* BENTO GRID ROW: 4 EXECUTIVE TILES + INTERACTIVE LEARNING HUB LAUNCHER */}
-          {widgets.allocation && (
-            <div className="wt-bento-grid">
-              {/* Card 1: Top Gainers / Losers BEI (3 cols) */}
-              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                      Top Gainers / Losers
+          {/* Interactive Institutional Learning Hub Launcher Bento Strip */}
+          <Panel variant="bento" testId="dashboard-learning-bento" className="p-3">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[#3B82F6]/12 border border-[#3B82F6]/25 flex items-center justify-center shrink-0">
+                  <BookOpenCheck className="w-4 h-4 text-[#3B82F6]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <h2 className="font-heading text-xs font-semibold text-[var(--wt-text)]">
+                      Modul Pembelajaran &amp; Kurikulum Institusional BEI
                     </h2>
-                    <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                      Sesi BEI · {overview?.freshness.latestDate ?? '—'}
-                    </div>
+                    <span className="text-[10.5px] font-mono text-[var(--wt-muted)]">
+                      12 Modul A–H · 20 Topik Teori · Latihan Level 1–5 · Capstone Rp 1 Miliar
+                    </span>
                   </div>
-                  <Link to="/markets" className="text-[10.5px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline">
-                    Pasar →
-                  </Link>
+                  <p className="text-[11px] text-[var(--wt-muted)] mt-0.5 leading-snug">
+                    Pelajari formula XIRR, DCF/DDM, Faktor Kuantitatif, Euler Risk, hingga Backtest Python lengkap dengan studi kasus saham BEI.
+                  </p>
                 </div>
-                <div className="grid grid-cols-2 gap-x-3 text-[11px] font-mono tabular-nums">
-                  <div className="space-y-1.5">
-                    {(overview?.topGainers ?? []).slice(0, 4).map((g) => (
-                      <Link
-                        key={g.symbol}
-                        to={`/stocks/${g.symbol}`}
-                        className="flex items-center justify-between hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF]"
-                      >
-                        <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{g.symbol}</span>
-                        <span className="text-[#0D946C] dark:text-[#1FD195]">{formatPct(g.changePct)}</span>
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="space-y-1.5 border-l border-[#E2E7F0]/75 dark:border-[#232A3B]/75 pl-3">
-                    {(overview?.topLosers ?? []).slice(0, 4).map((l) => (
-                      <Link
-                        key={l.symbol}
-                        to={`/stocks/${l.symbol}`}
-                        className="flex items-center justify-between hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF]"
-                      >
-                        <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{l.symbol}</span>
-                        <span className="text-[#D63C49] dark:text-[#F05A66]">{formatPct(l.changePct)}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </Panel>
-
-              {/* Card 2: Asset Allocation Donut (3 cols) */}
-              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-1">
-                  <div>
-                    <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                      Alokasi Sektor &amp; Kas
-                    </h2>
-                    <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                      {sectorAlloc.length} segmen aset aktif
-                    </div>
-                  </div>
-                  <Link to="/portfolio" className="text-[10.5px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline">
-                    X-Ray →
-                  </Link>
-                </div>
-                {sectorAlloc.length > 0 ? (
-                  <EChartBox
-                    option={allocOption}
-                    height={145}
-                    mobileHeight={140}
-                    allowFullscreen={false}
-                    testId="dashboard-allocation-chart"
-                  />
-                ) : (
-                  <div className="h-[140px] flex items-center justify-center text-[11px] text-[#475569] dark:text-[#8C95AA]">
-                    Belum ada posisi saham aktif
-                  </div>
-                )}
-              </Panel>
-
-              {/* Card 3: Semi-Circle Portfolio Health Gauge (3 cols) */}
-              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-1">
-                  <div>
-                    <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                      Skor Kesehatan Portofolio
-                    </h2>
-                    <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                      Cakupan {diagnostics.measuredWeightCoveragePct}% bobot terukur
-                    </div>
-                  </div>
-                  <Link to="/portfolio" className="text-[10.5px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline">
-                    Audit →
-                  </Link>
-                </div>
-                <div className="my-auto py-1">
-                  <ArcScoreGauge
-                    score={diagnostics.overallScore}
-                    label={diagnostics.overallLabel}
-                    subLabel={`Kas ${cashFlow.cashRatioPct !== null ? `${cashFlow.cashRatioPct.toFixed(1)}%` : '—'} · ${activeHoldingsCount} emiten`}
-                  />
-                </div>
-              </Panel>
-
-              {/* Card 4: Period Performance Area Sparkline (3 cols) */}
-              <Panel variant="bento" className="md:col-span-3 xl:col-span-3 p-3.5 flex flex-col justify-between">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                      Kinerja Periode ({period})
-                    </h2>
-                    <div className="font-mono tabular-nums text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
-                      {formatCompactIDR(summary?.totalValue)}
-                    </div>
-                  </div>
-                  <span
-                    className={`font-mono tabular-nums text-xs font-semibold ${
-                      periodPerfPct >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
-                    }`}
-                  >
-                    {formatPct(periodPerfPct)}
-                  </span>
-                </div>
-                {alignedAnalysis.series.length > 1 ? (
-                  <EChartBox
-                    option={miniPerfOption}
-                    height={95}
-                    mobileHeight={90}
-                    allowFullscreen={false}
-                  />
-                ) : (
-                  <div className="h-[90px] flex items-center justify-center text-[11px] text-[#475569] dark:text-[#8C95AA]">
-                    Menunggu data historis
-                  </div>
-                )}
-              </Panel>
-
-              {/* Card 5 (Full-width Bento Learning Strip): Direct Curriculum Integration */}
-              <Panel variant="bento" testId="dashboard-learning-bento" className="md:col-span-6 xl:col-span-12 p-3.5">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg bg-[#4F5FEF]/12 dark:bg-[#6C7CFF]/18 border border-[#4F5FEF]/25 dark:border-[#6C7CFF]/30 flex items-center justify-center shrink-0">
-                      <BookOpenCheck className="w-4 h-4 text-[#4F5FEF] dark:text-[#8D9BFF]" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <h2 className="font-heading text-xs sm:text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                          Modul Pembelajaran &amp; Kurikulum Institusional BEI
-                        </h2>
-                        <span className="text-[10.5px] font-mono text-[#475569] dark:text-[#8C95AA]">
-                          12 Modul A–H · 20 Topik Teori · Latihan Level 1–5 · Capstone Rp 1 Miliar
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#475569] dark:text-[#8C95AA] mt-0.5 leading-snug">
-                        Pelajari formula XIRR, DCF/DDM, Faktor Kuantitatif, Euler Risk, hingga Backtest Python lengkap dengan studi kasus saham BEI dan kuis interaktif.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <Link to="/valuation" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
-                      Lab DCF &amp; DDM
-                    </Link>
-                    <Link to="/quant-lab" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
-                      Lab Kuantitatif
-                    </Link>
-                    <Link to="/risk" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
-                      Risiko &amp; VaR
-                    </Link>
-                    <Link to="/learning" className="wt-btn-primary !h-7 !px-3 text-[11px]">
-                      <GraduationCap className="w-3.5 h-3.5" />
-                      <span>Buka Modul Pembelajaran</span>
-                    </Link>
-                  </div>
-                </div>
-              </Panel>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <Link to="/valuation" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
+                  Lab DCF &amp; DDM
+                </Link>
+                <Link to="/quant-lab" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
+                  Lab Kuantitatif
+                </Link>
+                <Link to="/risk" className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
+                  Risiko &amp; VaR
+                </Link>
+                <Link to="/learning" className="wt-btn-primary !h-7 !px-3 text-[11px]">
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  <span>Buka Modul Pembelajaran</span>
+                </Link>
+              </div>
             </div>
-          )}
+          </Panel>
 
-          {/* IMAGE 2 HORIZONTAL SCROLLABLE ASSET TICKER STRIP */}
+          {/* Ticker Strip */}
           {tickerStripItems.length > 0 && (
             <div
               aria-label="Strip Kartu Saham Interaktif"
-              className="flex items-stretch gap-2.5 overflow-x-auto wt-no-scrollbar pb-0.5"
+              className="flex items-stretch gap-2 overflow-x-auto wt-no-scrollbar pb-0.5"
             >
               {tickerStripItems.map((item) => {
                 const isSelected = item.symbol === resolvedInspectedSymbol;
@@ -1045,35 +1060,27 @@ export function DashboardPage() {
                       setInspectedSymbol(item.symbol);
                       if (chartMode !== 'stock') setChartMode('stock');
                     }}
-                    className={`min-w-[136px] max-w-[162px] shrink-0 text-left px-3 py-2.5 rounded-xl border transition-colors duration-150 ${
+                    className={`min-w-[132px] max-w-[158px] shrink-0 text-left px-2.5 py-2 rounded-lg border transition-colors duration-150 ${
                       isSelected
-                        ? 'bg-[#4F5FEF]/14 dark:bg-[#6C7CFF]/18 border-[#4F5FEF] dark:border-[#6C7CFF] backdrop-blur-md'
+                        ? 'bg-[#3B82F6]/14 border-[#3B82F6]'
                         : 'wt-bento-tile'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="font-mono text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                        {item.symbol}
-                      </span>
+                      <span className="font-mono text-xs font-bold text-[var(--wt-text)]">{item.symbol}</span>
                       <span
                         className={`font-mono tabular-nums text-[10.5px] font-semibold ${
-                          isPos ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'
+                          isPos ? 'text-[#16A34A] dark:text-[#22C55E]' : 'text-[#DC2626] dark:text-[#EF4444]'
                         }`}
                       >
                         {formatPct(item.changePct)}
                       </span>
                     </div>
-                    <div className="text-[10.5px] text-[#475569] dark:text-[#8C95AA] truncate mt-0.5">
-                      {item.name}
-                    </div>
-                    <div className="flex items-center justify-between gap-1 mt-1.5 font-mono tabular-nums text-[11px]">
-                      <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                        {formatIDR(item.close)}
-                      </span>
+                    <div className="text-[10px] text-[var(--wt-muted)] truncate mt-0.5">{item.name}</div>
+                    <div className="flex items-center justify-between gap-1 mt-1 font-mono tabular-nums text-[11px]">
+                      <span className="font-semibold text-[var(--wt-text)]">{formatIDR(item.close)}</span>
                       {item.weightPct !== null && (
-                        <span className="text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                          {item.weightPct.toFixed(1)}%
-                        </span>
+                        <span className="text-[10px] text-[var(--wt-muted)]">{item.weightPct.toFixed(1)}%</span>
                       )}
                     </div>
                   </button>
@@ -1082,458 +1089,925 @@ export function DashboardPage() {
             </div>
           )}
 
-          {/* IMAGE 1 + 2 + 3: 2/3 PRIMARY WORKBENCH CHART + 1/3 SELECTED STOCK INSPECTOR */}
-          {widgets.primaryAnalytics && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Left 2/3: Interactive Chart Workbench */}
-              <Panel className="lg:col-span-2 overflow-hidden">
-                <SectionHeader
-                  title={
-                    chartMode === 'stock'
-                      ? `Grafik Harga ${inspectedStock?.symbol ?? resolvedInspectedSymbol} — ${inspectedStock?.name ?? ''}`
-                      : chartMode === 'rolling'
-                        ? 'Sensitivitas Pasar & Volatilitas (20H Rolling)'
-                        : chartMode === 'drawdown'
-                          ? 'Jejak Penurunan Maksimal (Drawdown)'
-                          : chartMode === 'monthly'
-                            ? 'Return Bulanan: Portofolio vs IHSG'
-                            : 'Kurva Ekuitas Portofolio vs IHSG'
-                  }
-                  meta={[`Periode ${period}`, `${alignedAnalysis.series.length} Hari Bursa`]}
-                  actions={
-                    <SegmentedControl
-                      value={chartMode}
-                      onChange={setChartMode}
-                      ariaLabel="Mode Grafik Kinerja"
-                      options={[
-                        { value: 'equity', label: 'Ekuitas' },
-                        { value: 'stock', label: `Saham (${resolvedInspectedSymbol})` },
-                        { value: 'rolling', label: 'Risiko' },
-                        { value: 'drawdown', label: 'Drawdown' },
-                        { value: 'monthly', label: 'Bulanan' },
-                      ]}
-                    />
-                  }
-                />
+          {/* Customizable 12-Column Dashboard Grid */}
+          <div className="grid grid-cols-12 gap-3 sm:gap-3.5 items-stretch">
+            {orderedWidgets.map((widget: DashboardWidgetConfig) => {
+              if (!widget.visible) return null;
+              if (widget.id === 'watchlistWidget' && !uiPreferences.dashboard.showWatchlist) return null;
+              if (widget.id === 'marketBreadth' && !uiPreferences.dashboard.showMarketBreadth) return null;
+              if (widget.id === 'allocation' && !uiPreferences.dashboard.showPortfolioAllocation) return null;
+              if (widget.id === 'recentTransactions' && !uiPreferences.dashboard.showRecentTransactions) return null;
+              if (widget.id === 'riskSummary' && !uiPreferences.dashboard.showRiskSummary) return null;
+              if (
+                (widget.id === 'marketIntelligenceSummary' || widget.id === 'dailyBrief') &&
+                !uiPreferences.dashboard.showAiInsights
+              ) {
+                return null;
+              }
 
-                {/* IMAGE 1 SIGNATURE 4-CELL CHART SUB-HEADER */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#E2E7F0] dark:bg-[#232A3B] border-b border-[#E2E7F0] dark:border-[#232A3B]">
-                  <div className="px-3 py-2 bg-white dark:bg-[#141824] min-w-0">
-                    <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA]">
-                      {chartMode === 'stock' ? 'Emiten' : 'Portofolio'}
-                    </div>
-                    <div className="font-mono text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate mt-0.5">
-                      {chartMode === 'stock' ? resolvedInspectedSymbol : activePortfolio?.name ?? 'Utama'}
-                    </div>
-                  </div>
-                  <div className="px-3 py-2 bg-white dark:bg-[#141824] min-w-0">
-                    <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA]">
-                      {chartMode === 'stock' ? 'Harga Penutupan' : 'Nilai Portofolio'}
-                    </div>
-                    <div className="font-mono tabular-nums text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
-                      {chartMode === 'stock'
-                        ? formatIDR(inspectedStock?.close)
-                        : formatCompactIDR(summary?.totalValue)}
-                    </div>
-                  </div>
-                  <div className="px-3 py-2 bg-white dark:bg-[#141824] min-w-0">
-                    <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA]">
-                      {chartMode === 'stock' ? 'Perubahan 1H' : `${period} Return`}
-                    </div>
-                    <div
-                      className={`font-mono tabular-nums text-xs sm:text-sm font-bold mt-0.5 ${
-                        (chartMode === 'stock' ? inspectedStock?.changePct ?? 0 : periodPerfPct) >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
-                      }`}
-                    >
-                      {chartMode === 'stock'
-                        ? formatPct(inspectedStock?.changePct)
-                        : formatPct(periodPerfPct)}
-                    </div>
-                  </div>
-                  <div className="px-3 py-2 bg-white dark:bg-[#141824] min-w-0">
-                    <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA]">
-                      {chartMode === 'stock' ? 'RSI (14) / PER' : 'Sharpe / Max DD'}
-                    </div>
-                    <div className="font-mono tabular-nums text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
-                      {chartMode === 'stock'
-                        ? `${inspectedStock?.technicals.rsi14?.toFixed(1) ?? '—'} · ${
-                            inspectedStock?.ratios?.per?.toFixed(1) ?? '—'
-                          }x`
-                        : `${alignedAnalysis.risk.sharpeRatio?.toFixed(2) ?? '—'} · ${formatPct(
-                            alignedAnalysis.risk.maxDrawdownPct,
-                            1
-                          )}`}
-                    </div>
-                  </div>
-                </div>
+              const spanClass =
+                widget.colSpan === 12
+                  ? 'col-span-12'
+                  : widget.colSpan === 8
+                    ? 'col-span-12 xl:col-span-8'
+                    : widget.colSpan === 6
+                      ? 'col-span-12 lg:col-span-6'
+                      : 'col-span-12 lg:col-span-4';
 
-                <div className="p-2.5 sm:p-3">
-                  {chartMode === 'stock' ? (
-                    inspectedBars.length > 0 ? (
-                      <LightweightPriceChart
-                        bars={inspectedBars}
-                        chartType="candlestick"
-                        allowModeToggle
-                        height={300}
-                        mobileHeight={230}
-                        defaultRange="6M"
-                        testId="dashboard-stock-candlestick-chart"
-                      />
-                    ) : (
-                      <EmptyState
-                        title="Memuat Data Candlestick"
-                        description={`Mengambil data historis harga untuk ${resolvedInspectedSymbol}.`}
-                      />
-                    )
-                  ) : alignedAnalysis.series.length > 1 ? (
-                    <EChartBox
-                      option={primaryChartOption}
-                      height={310}
-                      mobileHeight={230}
-                      testId="dashboard-primary-chart"
-                    />
-                  ) : (
-                    <EmptyState
-                      title="Data Kurva Belum Tersedia"
-                      description="Tambahkan kepemilikan saham atau muat ulang data historis BEI untuk menampilkan analisis kinerja."
-                    />
-                  )}
-                </div>
-              </Panel>
-
-              {/* Right 1/3: IMAGE 2 FUNDAMENTAL INSPECTOR COLUMN */}
-              <Panel className="flex flex-col justify-between overflow-hidden" testId="dashboard-stock-inspector">
-                <div>
-                  <div className="px-4 py-3 border-b border-[#E2E7F0] dark:border-[#232A3B] flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
-                          {inspectedStock?.symbol ?? resolvedInspectedSymbol}
-                        </span>
-                        <span className="text-[10.5px] text-[#475569] dark:text-[#8C95AA] truncate">
-                          {inspectedStock?.sectorName ?? 'BEI'}
-                        </span>
-                      </div>
-                      <h3 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate mt-0.5">
-                        {inspectedStock?.name ?? 'Pilih emiten pada strip di atas'}
-                      </h3>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div className="font-mono tabular-nums text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                        {formatIDR(inspectedStock?.close)}
-                      </div>
-                      <div
-                        className={`font-mono tabular-nums text-[11px] font-semibold ${
-                          (inspectedStock?.changePct ?? 0) >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
-                        }`}
-                      >
-                        {formatPct(inspectedStock?.changePct)}
-                      </div>
-                    </div>
+              if (widget.id === 'macroStrip') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <InstitutionalMacroStrip />
                   </div>
+                );
+              }
 
-                  {/* Compact 2x4 Fundamental Metrics Grid */}
-                  <div className="grid grid-cols-2 gap-px bg-[#E2E7F0] dark:bg-[#232A3B] border-b border-[#E2E7F0] dark:border-[#232A3B]">
-                    {[
-                      {
-                        k: 'Market Cap',
-                        v: formatCompactIDR(inspectedStock?.marketCap),
-                      },
-                      {
-                        k: 'PER / PBV',
-                        v: `${inspectedStock?.ratios?.per?.toFixed(1) ?? '—'}x / ${
-                          inspectedStock?.ratios?.pbv?.toFixed(2) ?? '—'
-                        }x`,
-                      },
-                      {
-                        k: 'ROE / Net Margin',
-                        v: `${inspectedStock?.ratios?.roePct?.toFixed(1) ?? '—'}% / ${
-                          inspectedStock?.ratios?.netMarginPct?.toFixed(1) ?? '—'
-                        }%`,
-                      },
-                      {
-                        k: 'Div. Yield / DER',
-                        v: `${inspectedStock?.ratios?.dividendYieldPct?.toFixed(2) ?? '—'}% / ${
-                          inspectedStock?.ratios?.der?.toFixed(2) ?? '—'
-                        }x`,
-                      },
-                      {
-                        k: 'Posisi Anda',
-                        v: inspectedHolding
-                          ? `${inspectedHolding.lots.toLocaleString('id-ID')} lot`
-                          : 'Belum Dimiliki',
-                      },
-                      {
-                        k: 'Nilai Posisi',
-                        v: inspectedHolding ? formatCompactIDR(inspectedHolding.marketValue) : 'Rp 0',
-                      },
-                    ].map((cell) => (
-                      <div key={cell.k} className="px-3.5 py-2.5 bg-white dark:bg-[#141824]">
-                        <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">{cell.k}</div>
-                        <div className="font-mono tabular-nums text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5 truncate">
-                          {cell.v}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* 52-Week Range Track Bar */}
-                  <div className="px-4 py-3 border-b border-[#E2E7F0] dark:border-[#232A3B]">
-                    <RangeTrackBar
-                      low={inspectedStock?.low52w}
-                      high={inspectedStock?.high52w}
-                      current={inspectedStock?.close}
+              if (widget.id === 'marketIntelligenceSummary') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <MarketIntelligenceSummary
+                      onSelectSymbol={(sym) => {
+                        setInspectedSymbol(sym);
+                        setChartMode('stock');
+                      }}
                     />
                   </div>
-                </div>
+                );
+              }
 
-                {/* Inspector Footer Actions */}
-                <div className="p-3.5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F7FA] dark:bg-[#10131C]">
-                  <button
-                    type="button"
-                    onClick={() => setTxModalOpen(true)}
-                    className="wt-btn-primary !h-7 !px-2.5 text-[11px]"
-                  >
-                    <Plus className="w-3 h-3" />
-                    <span>Transaksi</span>
-                  </button>
-                  <div className="flex items-center gap-3 text-[11px] font-medium">
-                    <Link
-                      to={`/technical?symbol=${resolvedInspectedSymbol}`}
-                      className="text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF]"
-                    >
-                      Teknikal →
-                    </Link>
-                    <Link
-                      to={`/stocks/${resolvedInspectedSymbol}`}
-                      className="text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline"
-                    >
-                      Riset Penuh →
-                    </Link>
+              if (widget.id === 'executiveIntelligence') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <ExecutiveIntelligencePanel
+                      portfolio={activePortfolio}
+                      risk={alignedAnalysis.risk}
+                      periodCagrPct={alignedAnalysis.periodCagrPct}
+                      latestDate={overview?.freshness.latestDate ?? null}
+                      isStaleData={Boolean(overview?.freshness.isStale)}
+                    />
                   </div>
-                </div>
-              </Panel>
-            </div>
-          )}
+                );
+              }
 
-          {/* IMAGE 1 & 3 BOTTOM LEDGER WITH TABS & INLINE SEARCH + IMAGE 2 52W RANGE SLIDER */}
-          {widgets.contributors && (
-            <Panel className="overflow-hidden">
-              <div className="px-3 sm:px-4 py-2.5 border-b border-[#E2E7F0] dark:border-[#232A3B] flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <SegmentedControl
-                    value={bottomTab}
-                    onChange={setBottomTab}
-                    ariaLabel="Tampilan Tabel Bawah"
-                    options={[
-                      { value: 'holdings', label: `Posisi Portofolio (${attributionRows.length})` },
-                      { value: 'movers', label: 'Penggerak Pasar BEI' },
-                    ]}
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 ml-auto">
-                  {bottomTab === 'holdings' && (
-                    <>
-                      <div className="relative">
-                        <Search className="w-3 h-3 text-[#64748B] dark:text-[#8C95AA] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={ledgerQuery}
-                          onChange={(e) => setLedgerQuery(e.target.value)}
-                          placeholder="Filter emiten..."
-                          aria-label="Filter posisi portofolio"
-                          className="wt-input !h-7 pl-6 pr-2 w-32 sm:w-44 text-[11px]"
+              if (widget.id === 'primaryAnalytics') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 h-full">
+                      <Panel className="lg:col-span-2 overflow-hidden flex flex-col">
+                        <SectionHeader
+                          title={
+                            chartMode === 'stock'
+                              ? `Grafik Harga ${inspectedStock?.symbol ?? resolvedInspectedSymbol} — ${inspectedStock?.name ?? ''}`
+                              : chartMode === 'rolling'
+                                ? 'Sensitivitas Pasar & Volatilitas (20H Rolling)'
+                                : chartMode === 'drawdown'
+                                  ? 'Jejak Penurunan Maksimal (Drawdown)'
+                                  : chartMode === 'monthly'
+                                    ? 'Return Bulanan: Portofolio vs IHSG'
+                                    : 'Kurva Ekuitas Portofolio vs IHSG'
+                          }
+                          meta={[`Periode ${period}`, `${alignedAnalysis.series.length} Hari Bursa`]}
+                          actions={
+                            <SegmentedControl
+                              value={chartMode}
+                              onChange={setChartMode}
+                              ariaLabel="Mode Grafik Kinerja"
+                              options={[
+                                { value: 'equity', label: 'Ekuitas' },
+                                { value: 'stock', label: `Saham (${resolvedInspectedSymbol})` },
+                                { value: 'rolling', label: 'Risiko' },
+                                { value: 'drawdown', label: 'Drawdown' },
+                                { value: 'monthly', label: 'Bulanan' },
+                              ]}
+                            />
+                          }
                         />
-                      </div>
-                      <AdaptiveColumnToggle
-                        showAllColumns={showAllLedgerCols}
-                        onToggle={() => setShowAllLedgerCols((v) => !v)}
-                      />
-                    </>
-                  )}
-                  <Link
-                    to={bottomTab === 'holdings' ? '/holdings' : '/markets'}
-                    className="text-xs font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline whitespace-nowrap"
-                  >
-                    Lihat Semua →
-                  </Link>
-                </div>
-              </div>
 
-              {bottomTab === 'holdings' ? (
-                filteredHoldings.length === 0 ? (
-                  <EmptyState
-                    title="Tidak Ada Posisi Ditemukan"
-                    description="Catat transaksi BUY saham BEI untuk melacak kinerja tiap emiten dan rentang harga 52 minggu."
-                    actionLabel="Catat Transaksi"
-                    onAction={() => setTxModalOpen(true)}
-                  />
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-[11px] sm:text-xs">
-                      <thead>
-                        <tr className="wt-table-head">
-                          <th className="text-left px-3 sm:px-4 py-2 font-medium wt-sticky-col">Emiten</th>
-                          <th className={`text-right px-3 py-2 font-medium whitespace-nowrap ${showAllLedgerCols ? '' : 'hidden md:table-cell'}`}>
-                            Harga
-                          </th>
-                          <th className="text-right px-2 sm:px-3 py-2 font-medium whitespace-nowrap">1H (%)</th>
-                          <th className="text-right px-2 sm:px-3 py-2 font-medium whitespace-nowrap">Nilai Pasar</th>
-                          <th className="text-right px-2 sm:px-3 py-2 font-medium whitespace-nowrap">Unrealized P/L</th>
-                          <th className={`text-left px-3 py-2 font-medium whitespace-nowrap ${showAllLedgerCols ? '' : 'hidden lg:table-cell'}`}>
-                            52W Range
-                          </th>
-                          <th className="text-right px-3 sm:px-4 py-2 font-medium whitespace-nowrap">Bobot</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {filteredHoldings.slice(0, 8).map((h) => {
-                          const st = stocks.find((s) => s.symbol === h.symbol);
-                          return (
-                            <tr
-                              key={h.symbol}
-                              onClick={() => setInspectedSymbol(h.symbol)}
-                              className="wt-table-row cursor-pointer"
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[var(--wt-border)] border-b border-[var(--wt-border)]">
+                          <div className="px-3 py-1.5 bg-[var(--wt-panel)] min-w-0">
+                            <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)]">
+                              {chartMode === 'stock' ? 'Emiten' : 'Portofolio'}
+                            </div>
+                            <div className="font-mono text-xs sm:text-sm font-bold text-[var(--wt-text)] truncate mt-0.5">
+                              {chartMode === 'stock' ? resolvedInspectedSymbol : activePortfolio?.name ?? 'Utama'}
+                            </div>
+                          </div>
+                          <div className="px-3 py-1.5 bg-[var(--wt-panel)] min-w-0">
+                            <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)]">
+                              {chartMode === 'stock' ? 'Harga Penutupan' : 'Nilai Portofolio'}
+                            </div>
+                            <div className="font-mono tabular-nums text-xs sm:text-sm font-bold text-[var(--wt-text)] mt-0.5">
+                              {chartMode === 'stock'
+                                ? formatIDR(inspectedStock?.close)
+                                : formatCompactIDR(summary?.totalValue)}
+                            </div>
+                          </div>
+                          <div className="px-3 py-1.5 bg-[var(--wt-panel)] min-w-0">
+                            <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)]">
+                              {chartMode === 'stock' ? 'Perubahan 1H' : `${period} Return`}
+                            </div>
+                            <div
+                              className={`font-mono tabular-nums text-xs sm:text-sm font-bold mt-0.5 ${
+                                (chartMode === 'stock' ? inspectedStock?.changePct ?? 0 : periodPerfPct) >= 0
+                                  ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                  : 'text-[#DC2626] dark:text-[#EF4444]'
+                              }`}
                             >
-                              <td className="px-3 sm:px-4 py-2 sm:py-2.5 wt-sticky-col">
-                                <Link
-                                  to={`/stocks/${h.symbol}`}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline"
-                                >
-                                  {h.symbol}
-                                </Link>
-                                <div className="text-[10px] sm:text-[11px] text-[#475569] dark:text-[#8C95AA] truncate max-w-[100px] sm:max-w-[160px]">
-                                  {h.assetName}
+                              {chartMode === 'stock'
+                                ? formatPct(inspectedStock?.changePct)
+                                : formatPct(periodPerfPct)}
+                            </div>
+                          </div>
+                          <div className="px-3 py-1.5 bg-[var(--wt-panel)] min-w-0">
+                            <div className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)]">
+                              {chartMode === 'stock' ? 'RSI (14) / PER' : 'Sharpe / Max DD'}
+                            </div>
+                            <div className="font-mono tabular-nums text-xs sm:text-sm font-bold text-[var(--wt-text)] mt-0.5">
+                              {chartMode === 'stock'
+                                ? `${inspectedStock?.technicals.rsi14?.toFixed(1) ?? '—'} · ${
+                                    inspectedStock?.ratios?.per?.toFixed(1) ?? '—'
+                                  }x`
+                                : `${alignedAnalysis.risk.sharpeRatio?.toFixed(2) ?? '—'} · ${formatPct(
+                                    alignedAnalysis.risk.maxDrawdownPct,
+                                    1
+                                  )}`}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-2.5 flex-1">
+                          {chartMode === 'stock' ? (
+                            inspectedBars.length > 0 ? (
+                              <LightweightPriceChart
+                                bars={inspectedBars}
+                                chartType="candlestick"
+                                allowModeToggle
+                                height={290}
+                                mobileHeight={225}
+                                defaultRange="6M"
+                                exportFilename={`${resolvedInspectedSymbol}_chart`}
+                                testId="dashboard-stock-candlestick-chart"
+                              />
+                            ) : (
+                              <EmptyState
+                                title="Memuat Data Candlestick"
+                                description={`Mengambil data historis harga untuk ${resolvedInspectedSymbol}.`}
+                              />
+                            )
+                          ) : alignedAnalysis.series.length > 1 ? (
+                            <EChartBox
+                              option={primaryChartOption}
+                              height={295}
+                              mobileHeight={225}
+                              exportFilename="wealthrio_portfolio_equity"
+                              testId="dashboard-primary-chart"
+                            />
+                          ) : (
+                            <EmptyState
+                              title="Data Kurva Belum Tersedia"
+                              description="Tambahkan kepemilikan saham atau muat ulang data historis BEI untuk menampilkan analisis kinerja."
+                            />
+                          )}
+                        </div>
+                      </Panel>
+
+                      <Panel className="flex flex-col justify-between overflow-hidden" testId="dashboard-stock-inspector">
+                        <div>
+                          <div className="px-3.5 py-2.5 border-b border-[var(--wt-border)] flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-sm font-bold text-[var(--wt-blue)]">
+                                  {inspectedStock?.symbol ?? resolvedInspectedSymbol}
+                                </span>
+                                <span className="text-[10.5px] text-[var(--wt-muted)] truncate">
+                                  {inspectedStock?.sectorName ?? 'BEI'}
+                                </span>
+                              </div>
+                              <h3 className="font-heading text-xs font-semibold text-[var(--wt-text)] truncate mt-0.5">
+                                {inspectedStock?.name ?? 'Pilih emiten pada strip di atas'}
+                              </h3>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="font-mono tabular-nums text-sm font-bold text-[var(--wt-text)]">
+                                {formatIDR(inspectedStock?.close)}
+                              </div>
+                              <div
+                                className={`font-mono tabular-nums text-[11px] font-semibold ${
+                                  (inspectedStock?.changePct ?? 0) >= 0
+                                    ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                    : 'text-[#DC2626] dark:text-[#EF4444]'
+                                }`}
+                              >
+                                {formatPct(inspectedStock?.changePct)}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-px bg-[var(--wt-border)] border-b border-[var(--wt-border)]">
+                            {[
+                              { k: 'Market Cap', v: formatCompactIDR(inspectedStock?.marketCap) },
+                              {
+                                k: 'PER / PBV',
+                                v: `${inspectedStock?.ratios?.per?.toFixed(1) ?? '—'}x / ${
+                                  inspectedStock?.ratios?.pbv?.toFixed(2) ?? '—'
+                                }x`,
+                              },
+                              {
+                                k: 'ROE / Margin',
+                                v: `${inspectedStock?.ratios?.roePct?.toFixed(1) ?? '—'}% / ${
+                                  inspectedStock?.ratios?.netMarginPct?.toFixed(1) ?? '—'
+                                }%`,
+                              },
+                              {
+                                k: 'Div Yield / DER',
+                                v: `${inspectedStock?.ratios?.dividendYieldPct?.toFixed(2) ?? '—'}% / ${
+                                  inspectedStock?.ratios?.der?.toFixed(2) ?? '—'
+                                }x`,
+                              },
+                              {
+                                k: 'Posisi Anda',
+                                v: inspectedHolding
+                                  ? `${inspectedHolding.lots.toLocaleString('id-ID')} lot`
+                                  : 'Belum Dimiliki',
+                              },
+                              {
+                                k: 'Nilai Posisi',
+                                v: inspectedHolding ? formatCompactIDR(inspectedHolding.marketValue) : 'Rp 0',
+                              },
+                            ].map((cell) => (
+                              <div key={cell.k} className="px-3 py-2 bg-[var(--wt-panel)]">
+                                <div className="text-[10px] text-[var(--wt-muted)]">{cell.k}</div>
+                                <div className="font-mono tabular-nums text-xs font-semibold text-[var(--wt-text)] mt-0.5 truncate">
+                                  {cell.v}
                                 </div>
-                              </td>
-                              <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${showAllLedgerCols ? '' : 'hidden md:table-cell'}`}>
-                                {formatIDR(st?.close ?? h.marketPrice)}
-                              </td>
-                              <td
-                                className={`px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
-                                  h.dailyChangePct >= 0
-                                    ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                    : 'text-[#D63C49] dark:text-[#F05A66]'
-                                }`}
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="px-3.5 py-2.5 border-b border-[var(--wt-border)]">
+                            <RangeTrackBar
+                              low={inspectedStock?.low52w}
+                              high={inspectedStock?.high52w}
+                              current={inspectedStock?.close}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="p-3 flex flex-wrap items-center justify-between gap-2 bg-[var(--wt-elevated)]/60">
+                          <button
+                            type="button"
+                            onClick={() => setTxModalOpen(true)}
+                            className="wt-btn-primary !h-7 !px-2.5 text-[11px]"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Transaksi</span>
+                          </button>
+                          <div className="flex items-center gap-3 text-[11px] font-medium">
+                            <Link
+                              to={`/technical?symbol=${resolvedInspectedSymbol}`}
+                              className="text-[var(--wt-muted)] hover:text-[var(--wt-blue)]"
+                            >
+                              Teknikal →
+                            </Link>
+                            <Link
+                              to={`/stocks/${resolvedInspectedSymbol}`}
+                              className="text-[var(--wt-blue)] hover:underline"
+                            >
+                              Riset Penuh →
+                            </Link>
+                          </div>
+                        </div>
+                      </Panel>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (widget.id === 'allocation') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <div className="grid grid-cols-1 gap-3 h-full">
+                      <Panel variant="bento" className="p-3 flex flex-col justify-between">
+                        <div className="flex items-center justify-between mb-1">
+                          <div>
+                            <h2 className="font-heading text-xs font-semibold text-[var(--wt-text)]">
+                              Alokasi Sektor &amp; Kas RDN
+                            </h2>
+                            <div className="text-[10px] text-[var(--wt-muted)]">
+                              {sectorAlloc.length} segmen aset aktif
+                            </div>
+                          </div>
+                          <Link to="/portfolio" className="text-[10.5px] font-medium text-[var(--wt-blue)] hover:underline">
+                            X-Ray →
+                          </Link>
+                        </div>
+                        {sectorAlloc.length > 0 ? (
+                          <EChartBox
+                            option={allocOption}
+                            height={150}
+                            mobileHeight={140}
+                            allowFullscreen={false}
+                            testId="dashboard-allocation-chart"
+                          />
+                        ) : (
+                          <div className="h-[140px] flex items-center justify-center text-[11px] text-[var(--wt-muted)]">
+                            Belum ada posisi saham aktif
+                          </div>
+                        )}
+                      </Panel>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <Panel variant="bento" className="p-3 flex flex-col justify-between">
+                          <div className="flex items-center justify-between mb-1">
+                            <h2 className="font-heading text-[11.5px] font-semibold text-[var(--wt-text)]">
+                              Kesehatan
+                            </h2>
+                            <Link to="/portfolio" className="text-[10px] font-medium text-[var(--wt-blue)] hover:underline">
+                              Audit →
+                            </Link>
+                          </div>
+                          <ArcScoreGauge
+                            score={diagnostics.overallScore}
+                            label={diagnostics.overallLabel}
+                            subLabel={`Kas ${cashFlow.cashRatioPct !== null ? `${cashFlow.cashRatioPct.toFixed(1)}%` : '—'}`}
+                          />
+                        </Panel>
+
+                        <Panel variant="bento" className="p-3 flex flex-col justify-between">
+                          <div className="flex items-start justify-between gap-1">
+                            <div>
+                              <h2 className="font-heading text-[11.5px] font-semibold text-[var(--wt-text)]">
+                                Periode ({period})
+                              </h2>
+                              <div className="font-mono tabular-nums text-sm font-bold text-[var(--wt-text)] mt-0.5">
+                                {formatCompactIDR(summary?.totalValue)}
+                              </div>
+                            </div>
+                            <span
+                              className={`font-mono tabular-nums text-[11px] font-semibold ${
+                                periodPerfPct >= 0
+                                  ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                  : 'text-[#DC2626] dark:text-[#EF4444]'
+                              }`}
+                            >
+                              {formatPct(periodPerfPct)}
+                            </span>
+                          </div>
+                          {alignedAnalysis.series.length > 1 ? (
+                            <EChartBox
+                              option={miniPerfOption}
+                              height={76}
+                              mobileHeight={72}
+                              allowFullscreen={false}
+                            />
+                          ) : (
+                            <div className="h-[72px] flex items-center justify-center text-[10.5px] text-[var(--wt-muted)]">
+                              Menunggu data
+                            </div>
+                          )}
+                        </Panel>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (widget.id === 'watchlistWidget') {
+                const wlItems = watchlists.flatMap((wl) =>
+                  wl.items.map((item) => ({ ...item, watchlistName: wl.name }))
+                );
+                if (wlItems.length === 0 && !uiPreferences.interface.showEmptyWidgets) return null;
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <Panel className="h-full flex flex-col" testId="dashboard-watchlist-widget">
+                      <SectionHeader
+                        title="Pantauan Watchlist"
+                        meta={[`${wlItems.length} emiten dipantau`]}
+                        actions={
+                          <Link to="/watchlists" className="text-[11px] font-medium text-[var(--wt-blue)] hover:underline">
+                            Kelola →
+                          </Link>
+                        }
+                      />
+                      {wlItems.length === 0 ? (
+                        <EmptyState
+                          title="Watchlist Masih Kosong"
+                          description="Tambahkan emiten target beli ke watchlist untuk memantau selisih harga dan alert otomatis."
+                          actionLabel="Buka Watchlist"
+                          onAction={() => {}}
+                        />
+                      ) : (
+                        <div className="divide-y divide-[var(--wt-border)]">
+                          {wlItems.slice(0, 6).map((item) => {
+                            const st = stocks.find((s) => s.symbol === item.symbol);
+                            const gapPct =
+                              st && item.targetBuyPrice && item.targetBuyPrice > 0
+                                ? ((st.close - item.targetBuyPrice) / item.targetBuyPrice) * 100
+                                : null;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  setInspectedSymbol(item.symbol);
+                                  setChartMode('stock');
+                                }}
+                                className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-[var(--wt-elevated)]/60 transition-colors"
                               >
-                                {formatPct(h.dailyChangePct)}
-                              </td>
-                              <td className="px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
-                                {formatIDR(h.marketValue)}
-                              </td>
-                              <td
-                                className={`px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
-                                  h.unrealizedPnl >= 0
-                                    ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                    : 'text-[#D63C49] dark:text-[#F05A66]'
-                                }`}
-                              >
-                                <div>{formatIDR(h.unrealizedPnl, true)}</div>
-                                <div className="text-[10px]">{formatPct(h.unrealizedPnlPct)}</div>
-                              </td>
-                              <td className={`px-3 py-2 sm:py-2.5 ${showAllLedgerCols ? '' : 'hidden lg:table-cell'}`}>
-                                <RangeTrackBar
-                                  compact
-                                  low={st?.low52w}
-                                  high={st?.high52w}
-                                  current={st?.close ?? h.marketPrice}
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-mono text-xs font-bold text-[var(--wt-blue)]">
+                                      {item.symbol}
+                                    </span>
+                                    <span className="text-[10.5px] text-[var(--wt-muted)] truncate">
+                                      {st?.name ?? item.watchlistName}
+                                    </span>
+                                  </div>
+                                  {item.targetBuyPrice ? (
+                                    <div className="text-[10px] font-mono tabular-nums text-[var(--wt-muted)]">
+                                      Target Beli {formatIDR(item.targetBuyPrice)}
+                                      {gapPct !== null ? ` (${formatPct(gapPct, 1)})` : ''}
+                                    </div>
+                                  ) : null}
+                                </div>
+                                <div className="text-right font-mono tabular-nums shrink-0">
+                                  <div className="text-xs font-semibold text-[var(--wt-text)]">
+                                    {formatIDR(st?.close)}
+                                  </div>
+                                  <div
+                                    className={`text-[10.5px] font-semibold ${
+                                      (st?.changePct ?? 0) >= 0
+                                        ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                        : 'text-[#DC2626] dark:text-[#EF4444]'
+                                    }`}
+                                  >
+                                    {formatPct(st?.changePct)}
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </Panel>
+                  </div>
+                );
+              }
+
+              if (widget.id === 'marketBreadth') {
+                const adv = stocks.filter((s) => s.changePct > 0).length;
+                const dec = stocks.filter((s) => s.changePct < 0).length;
+                const unch = Math.max(0, stocks.length - adv - dec);
+                const totalS = Math.max(1, stocks.length);
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <Panel className="h-full flex flex-col" testId="dashboard-market-breadth-widget">
+                      <SectionHeader
+                        title="Market Breadth &amp; Top Movers BEI"
+                        meta={[`${overview?.freshness.latestDate ?? '—'}`, `A/D ${adv}/${dec}`]}
+                        actions={
+                          <Link to="/markets" className="text-[11px] font-medium text-[var(--wt-blue)] hover:underline">
+                            Pasar →
+                          </Link>
+                        }
+                      />
+                      <div className="p-3 space-y-3">
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] font-mono tabular-nums mb-1">
+                            <span className="text-[#16A34A] dark:text-[#22C55E]">Naik: {adv}</span>
+                            <span className="text-[var(--wt-muted)]">Stagnan: {unch}</span>
+                            <span className="text-[#DC2626] dark:text-[#EF4444]">Turun: {dec}</span>
+                          </div>
+                          <div className="h-2 rounded-full overflow-hidden flex bg-[var(--wt-elevated)]">
+                            <div style={{ width: `${(adv / totalS) * 100}%` }} className="bg-[#16A34A]" />
+                            <div style={{ width: `${(unch / totalS) * 100}%` }} className="bg-[#64748B]" />
+                            <div style={{ width: `${(dec / totalS) * 100}%` }} className="bg-[#EF4444]" />
+                          </div>
+                        </div>
+
+                        {uiPreferences.dashboard.showTopGainersLosers && (
+                          <div className="grid grid-cols-2 gap-3 pt-1 border-t border-[var(--wt-border)] text-[11px] font-mono tabular-nums">
+                            <div className="space-y-1.5">
+                              <div className="text-[10px] font-sans font-semibold uppercase tracking-[0.05em] text-[#16A34A] dark:text-[#22C55E]">
+                                Top Gainers
+                              </div>
+                              {(overview?.topGainers ?? []).slice(0, 4).map((g) => (
+                                <Link
+                                  key={g.symbol}
+                                  to={`/stocks/${g.symbol}`}
+                                  className="flex items-center justify-between hover:text-[var(--wt-blue)]"
+                                >
+                                  <span className="font-semibold text-[var(--wt-text)]">{g.symbol}</span>
+                                  <span className="text-[#16A34A] dark:text-[#22C55E]">{formatPct(g.changePct)}</span>
+                                </Link>
+                              ))}
+                            </div>
+                            <div className="space-y-1.5 border-l border-[var(--wt-border)] pl-3">
+                              <div className="text-[10px] font-sans font-semibold uppercase tracking-[0.05em] text-[#DC2626] dark:text-[#EF4444]">
+                                Top Losers
+                              </div>
+                              {(overview?.topLosers ?? []).slice(0, 4).map((l) => (
+                                <Link
+                                  key={l.symbol}
+                                  to={`/stocks/${l.symbol}`}
+                                  className="flex items-center justify-between hover:text-[var(--wt-blue)]"
+                                >
+                                  <span className="font-semibold text-[var(--wt-text)]">{l.symbol}</span>
+                                  <span className="text-[#DC2626] dark:text-[#EF4444]">{formatPct(l.changePct)}</span>
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </Panel>
+                  </div>
+                );
+              }
+
+              if (widget.id === 'recentTransactions') {
+                const recentTxs = [...(activePortfolio?.transactions ?? [])]
+                  .sort((a, b) => new Date(b.txDate).getTime() - new Date(a.txDate).getTime())
+                  .slice(0, 6);
+                if (recentTxs.length === 0 && !uiPreferences.interface.showEmptyWidgets) return null;
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <Panel className="h-full flex flex-col" testId="dashboard-recent-transactions-widget">
+                      <SectionHeader
+                        title="Transaksi Terbaru"
+                        meta={[activePortfolio?.name ?? 'Portofolio']}
+                        actions={
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setTxModalOpen(true)}
+                              className="text-[11px] font-medium text-[var(--wt-blue)] hover:underline"
+                            >
+                              + Catat
+                            </button>
+                            <Link to="/transactions" className="text-[11px] font-medium text-[var(--wt-muted)] hover:text-[var(--wt-text)]">
+                              Semua →
+                            </Link>
+                          </div>
+                        }
+                      />
+                      {recentTxs.length === 0 ? (
+                        <EmptyState
+                          title="Belum Ada Transaksi"
+                          description="Catat transaksi BUY, SELL, dividen, atau deposit RDN untuk memulai buku besar portofolio."
+                          actionLabel="Catat Transaksi"
+                          onAction={() => setTxModalOpen(true)}
+                        />
+                      ) : (
+                        <div className="divide-y divide-[var(--wt-border)]">
+                          {recentTxs.map((tx) => {
+                            const gross = tx.units > 0 ? tx.units * tx.price : tx.price;
+                            const isBuyOrOut = tx.txType === 'BUY' || tx.txType === 'WITHDRAWAL';
+                            return (
+                              <div key={tx.id} className="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`font-mono text-[10.5px] font-bold ${
+                                        tx.txType === 'BUY'
+                                          ? 'text-[#3B82F6]'
+                                          : tx.txType === 'SELL'
+                                            ? 'text-[#EF4444]'
+                                            : tx.txType === 'DIVIDEND'
+                                              ? 'text-[#16A34A]'
+                                              : 'text-[var(--wt-muted)]'
+                                      }`}
+                                    >
+                                      {tx.txType}
+                                    </span>
+                                    <span className="font-mono font-semibold text-[var(--wt-text)]">
+                                      {tx.symbol ?? 'RDN'}
+                                    </span>
+                                  </div>
+                                  <div className="text-[10.5px] font-mono tabular-nums text-[var(--wt-muted)]">
+                                    {tx.txDate.slice(0, 10)}
+                                    {tx.units > 0 ? ` · ${(tx.units / 100).toLocaleString('id-ID')} lot @ ${formatIDR(tx.price)}` : ''}
+                                  </div>
+                                </div>
+                                <div
+                                  className={`font-mono tabular-nums font-semibold shrink-0 ${
+                                    isBuyOrOut ? 'text-[var(--wt-text)]' : 'text-[#16A34A] dark:text-[#22C55E]'
+                                  }`}
+                                >
+                                  {formatIDR(gross)}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </Panel>
+                  </div>
+                );
+              }
+
+              if (widget.id === 'riskSummary') {
+                const holdings = summary?.holdings ?? [];
+                const topHolding = [...holdings].sort((a, b) => (b.weightPct ?? 0) - (a.weightPct ?? 0))[0];
+                const sectorWeights = new Map<string, number>();
+                for (const h of holdings) {
+                  sectorWeights.set(h.sectorName, (sectorWeights.get(h.sectorName) ?? 0) + (h.weightPct ?? 0));
+                }
+                const topSector = Array.from(sectorWeights.entries()).sort((a, b) => b[1] - a[1])[0];
+                const absDd = Math.abs(alignedAnalysis.risk.maxDrawdownPct);
+                const maxDdLimit = settings.riskMaxDrawdownPct;
+                const topHoldWeight = topHolding?.weightPct ?? 0;
+                const topSectorWeight = topSector?.[1] ?? 0;
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <Panel className="h-full flex flex-col" testId="dashboard-risk-summary-widget">
+                      <SectionHeader
+                        title="Ringkasan Risiko &amp; Konsentrasi"
+                        meta={[
+                          `Vol ${alignedAnalysis.risk.annualizedVolatilityPct.toFixed(1)}%`,
+                          `Sharpe ${alignedAnalysis.risk.sharpeRatio?.toFixed(2) ?? '—'}`,
+                        ]}
+                        actions={
+                          <Link to="/risk" className="text-[11px] font-medium text-[var(--wt-blue)] hover:underline">
+                            Analitik Risiko →
+                          </Link>
+                        }
+                      />
+                      <div className="p-3 space-y-2.5 text-xs">
+                        {[
+                          {
+                            label: 'Max Drawdown Historis',
+                            val: absDd,
+                            limit: maxDdLimit,
+                            unit: '%',
+                            detail: `Batas ${maxDdLimit.toFixed(0)}%`,
+                          },
+                          {
+                            label: `Konsentrasi Saham (${topHolding?.symbol ?? '—'})`,
+                            val: topHoldWeight,
+                            limit: settings.riskMaxSingleStockPct,
+                            unit: '%',
+                            detail: `Batas ${settings.riskMaxSingleStockPct.toFixed(0)}%`,
+                          },
+                          {
+                            label: `Konsentrasi Sektor (${topSector?.[0] ?? '—'})`,
+                            val: topSectorWeight,
+                            limit: settings.riskMaxSectorPct,
+                            unit: '%',
+                            detail: `Batas ${settings.riskMaxSectorPct.toFixed(0)}%`,
+                          },
+                        ].map((row) => {
+                          const breached = row.val > row.limit;
+                          const ratio = row.limit > 0 ? Math.min(100, (row.val / row.limit) * 100) : 0;
+                          return (
+                            <div key={row.label} className="space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] text-[var(--wt-text)] truncate">{row.label}</span>
+                                <span
+                                  className={`font-mono tabular-nums text-[11px] font-semibold ${
+                                    breached
+                                      ? 'text-[#DC2626] dark:text-[#EF4444]'
+                                      : 'text-[#16A34A] dark:text-[#22C55E]'
+                                  }`}
+                                >
+                                  {row.val.toFixed(1)}
+                                  {row.unit} · {breached ? 'Melewati Batas' : row.detail}
+                                </span>
+                              </div>
+                              <div className="h-1.5 rounded-full bg-[var(--wt-elevated)] overflow-hidden">
+                                <div
+                                  style={{ width: `${ratio}%` }}
+                                  className={breached ? 'h-full bg-[#EF4444]' : 'h-full bg-[#3B82F6]'}
                                 />
-                              </td>
-                              <td className="px-3 sm:px-4 py-2 sm:py-2.5 text-right font-mono tabular-nums font-medium whitespace-nowrap">
-                                {h.weightPct.toFixed(1)}%
-                              </td>
-                            </tr>
+                              </div>
+                            </div>
                           );
                         })}
-                      </tbody>
-                    </table>
-                  </div>
-                )
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E7F0] dark:divide-[#232A3B]">
-                  {[
-                    { title: 'Top Gainers', rows: overview?.topGainers ?? [], tone: 'pos' },
-                    { title: 'Top Losers', rows: overview?.topLosers ?? [], tone: 'neg' },
-                    { title: 'Most Active (Nilai)', rows: overview?.mostActive ?? [], tone: 'neutral' },
-                  ].map((col) => (
-                    <div key={col.title} className="p-3.5 space-y-2">
-                      <div
-                        className={`text-xs font-semibold ${
-                          col.tone === 'pos'
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : col.tone === 'neg'
-                              ? 'text-[#D63C49] dark:text-[#F05A66]'
-                              : 'text-[#4F5FEF] dark:text-[#8D9BFF]'
-                        }`}
-                      >
-                        {col.title}
                       </div>
-                      {col.rows.slice(0, 5).map((r) => (
-                        <Link
-                          key={r.symbol}
-                          to={`/stocks/${r.symbol}`}
-                          className="flex items-center justify-between text-xs py-1 rounded hover:bg-[#F1F4F9] dark:hover:bg-[#1B2030] px-1.5 -mx-1.5 transition-colors"
-                        >
-                          <span className="font-mono font-semibold">{r.symbol}</span>
-                          <span className="font-mono tabular-nums">{formatIDR(r.close)}</span>
-                          <span
-                            className={`font-mono tabular-nums ${
-                              r.changePct >= 0
-                                ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                : 'text-[#D63C49] dark:text-[#F05A66]'
-                            }`}
+                    </Panel>
+                  </div>
+                );
+              }
+
+              if (widget.id === 'dailyBrief') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <DailyIntelligenceBrief />
+                  </div>
+                );
+              }
+
+              if (widget.id === 'economicCalendar') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <EconomicCalendar
+                      selectedSector={selectedSector}
+                      onSelectSector={setSelectedSector}
+                      heatmapRef={heatmapRef}
+                    />
+                  </div>
+                );
+              }
+
+              if (widget.id === 'marketHeatmap') {
+                return (
+                  <div key={widget.id} ref={heatmapRef} className={spanClass}>
+                    <MarketHeatmap
+                      stocks={stocks}
+                      loading={marketLoading}
+                      sectorFilter={selectedSector}
+                      onSectorFilterChange={setSelectedSector}
+                    />
+                  </div>
+                );
+              }
+
+              if (widget.id === 'contributors') {
+                return (
+                  <div key={widget.id} className={spanClass}>
+                    <Panel className="overflow-hidden">
+                      <div className="px-3 sm:px-4 py-2.5 border-b border-[var(--wt-border)] flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <SegmentedControl
+                            value={bottomTab}
+                            onChange={setBottomTab}
+                            ariaLabel="Tampilan Tabel Bawah"
+                            options={[
+                              { value: 'holdings', label: `Posisi Portofolio (${attributionRows.length})` },
+                              { value: 'movers', label: 'Penggerak Pasar BEI' },
+                            ]}
+                          />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 ml-auto">
+                          {bottomTab === 'holdings' && (
+                            <>
+                              <div className="relative">
+                                <Search className="w-3 h-3 text-[var(--wt-muted)] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                  type="text"
+                                  value={ledgerQuery}
+                                  onChange={(e) => setLedgerQuery(e.target.value)}
+                                  placeholder="Filter emiten..."
+                                  aria-label="Filter posisi portofolio"
+                                  className="wt-input !h-7 pl-6 pr-2 w-32 sm:w-44 text-[11px]"
+                                />
+                              </div>
+                              <AdaptiveColumnToggle
+                                showAllColumns={showAllLedgerCols}
+                                onToggle={() => setShowAllLedgerCols((v) => !v)}
+                              />
+                            </>
+                          )}
+                          <Link
+                            to={bottomTab === 'holdings' ? '/holdings' : '/markets'}
+                            className="text-xs font-medium text-[var(--wt-blue)] hover:underline whitespace-nowrap"
                           >
-                            {formatPct(r.changePct)}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Panel>
-          )}
+                            Lihat Semua →
+                          </Link>
+                        </div>
+                      </div>
 
-          {/* Executive Intelligence, Real vs Nominal Return & Prioritized Insights */}
-          {widgets.executiveIntelligence && (
-            <ExecutiveIntelligencePanel
-              portfolio={activePortfolio}
-              risk={alignedAnalysis.risk}
-              periodCagrPct={alignedAnalysis.periodCagrPct}
-              latestDate={overview?.freshness.latestDate ?? null}
-              isStaleData={Boolean(overview?.freshness.isStale)}
-            />
-          )}
+                      {bottomTab === 'holdings' ? (
+                        filteredHoldings.length === 0 ? (
+                          <EmptyState
+                            title="Tidak Ada Posisi Ditemukan"
+                            description="Catat transaksi BUY saham BEI untuk melacak kinerja tiap emiten dan rentang harga 52 minggu."
+                            actionLabel="Catat Transaksi"
+                            onAction={() => setTxModalOpen(true)}
+                          />
+                        ) : (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-[11px] sm:text-xs">
+                              <thead>
+                                <tr className="wt-table-head">
+                                  <th className="text-left px-3 sm:px-4 py-2 font-medium wt-sticky-col">Emiten</th>
+                                  <th className={`text-right px-3 py-2 font-medium whitespace-nowrap ${showAllLedgerCols ? '' : 'hidden md:table-cell'}`}>
+                                    Harga
+                                  </th>
+                                  <th className="text-right px-2 sm:px-3 py-2 font-medium whitespace-nowrap">1H (%)</th>
+                                  <th className="text-right px-2 sm:px-3 py-2 font-medium whitespace-nowrap">Nilai Pasar</th>
+                                  <th className="text-right px-2 sm:px-3 py-2 font-medium whitespace-nowrap">Unrealized P/L</th>
+                                  <th className={`text-left px-3 py-2 font-medium whitespace-nowrap ${showAllLedgerCols ? '' : 'hidden lg:table-cell'}`}>
+                                    52W Range
+                                  </th>
+                                  <th className="text-right px-3 sm:px-4 py-2 font-medium whitespace-nowrap">Bobot</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {filteredHoldings.slice(0, 8).map((h) => {
+                                  const st = stocks.find((s) => s.symbol === h.symbol);
+                                  return (
+                                    <tr
+                                      key={h.symbol}
+                                      onClick={() => setInspectedSymbol(h.symbol)}
+                                      className="wt-table-row cursor-pointer"
+                                    >
+                                      <td className="px-3 sm:px-4 py-2 sm:py-2.5 wt-sticky-col">
+                                        <Link
+                                          to={`/stocks/${h.symbol}`}
+                                          onClick={(e) => e.stopPropagation()}
+                                          className="font-mono font-semibold text-[var(--wt-blue)] hover:underline"
+                                        >
+                                          {h.symbol}
+                                        </Link>
+                                        <div className="text-[10px] sm:text-[11px] text-[var(--wt-muted)] truncate max-w-[100px] sm:max-w-[160px]">
+                                          {h.assetName}
+                                        </div>
+                                      </td>
+                                      <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${showAllLedgerCols ? '' : 'hidden md:table-cell'}`}>
+                                        {formatIDR(st?.close ?? h.marketPrice)}
+                                      </td>
+                                      <td
+                                        className={`px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
+                                          h.dailyChangePct >= 0
+                                            ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                            : 'text-[#DC2626] dark:text-[#EF4444]'
+                                        }`}
+                                      >
+                                        {formatPct(h.dailyChangePct)}
+                                      </td>
+                                      <td className="px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
+                                        {formatIDR(h.marketValue)}
+                                      </td>
+                                      <td
+                                        className={`px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
+                                          h.unrealizedPnl >= 0
+                                            ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                            : 'text-[#DC2626] dark:text-[#EF4444]'
+                                        }`}
+                                      >
+                                        <div>{formatIDR(h.unrealizedPnl, true)}</div>
+                                        <div className="text-[10px]">{formatPct(h.unrealizedPnlPct)}</div>
+                                      </td>
+                                      <td className={`px-3 py-2 sm:py-2.5 ${showAllLedgerCols ? '' : 'hidden lg:table-cell'}`}>
+                                        <RangeTrackBar
+                                          compact
+                                          low={st?.low52w}
+                                          high={st?.high52w}
+                                          current={st?.close ?? h.marketPrice}
+                                        />
+                                      </td>
+                                      <td className="px-3 sm:px-4 py-2 sm:py-2.5 text-right font-mono tabular-nums font-medium whitespace-nowrap">
+                                        {h.weightPct.toFixed(1)}%
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--wt-border)]">
+                          {[
+                            { title: 'Top Gainers', rows: overview?.topGainers ?? [], tone: 'pos' },
+                            { title: 'Top Losers', rows: overview?.topLosers ?? [], tone: 'neg' },
+                            { title: 'Most Active (Nilai)', rows: overview?.mostActive ?? [], tone: 'neutral' },
+                          ].map((col) => (
+                            <div key={col.title} className="p-3.5 space-y-2">
+                              <div
+                                className={`text-xs font-semibold ${
+                                  col.tone === 'pos'
+                                    ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                    : col.tone === 'neg'
+                                      ? 'text-[#DC2626] dark:text-[#EF4444]'
+                                      : 'text-[var(--wt-blue)]'
+                                }`}
+                              >
+                                {col.title}
+                              </div>
+                              {col.rows.slice(0, 5).map((r) => (
+                                <Link
+                                  key={r.symbol}
+                                  to={`/stocks/${r.symbol}`}
+                                  className="flex items-center justify-between text-xs py-1 rounded hover:bg-[var(--wt-elevated)] px-1.5 -mx-1.5 transition-colors"
+                                >
+                                  <span className="font-mono font-semibold">{r.symbol}</span>
+                                  <span className="font-mono tabular-nums">{formatIDR(r.close)}</span>
+                                  <span
+                                    className={`font-mono tabular-nums ${
+                                      r.changePct >= 0
+                                        ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                        : 'text-[#DC2626] dark:text-[#EF4444]'
+                                    }`}
+                                  >
+                                    {formatPct(r.changePct)}
+                                  </span>
+                                </Link>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </Panel>
+                  </div>
+                );
+              }
 
-          {/* Daily Intelligence Brief (Macro News & IDX Market Summary) */}
-          {widgets.dailyBrief && <DailyIntelligenceBrief />}
-
-          {/* Indonesian Macroeconomic Calendar & IDX Sector Impacts */}
-          {widgets.economicCalendar && (
-            <EconomicCalendar
-              selectedSector={selectedSector}
-              onSelectSector={setSelectedSector}
-              heatmapRef={heatmapRef}
-            />
-          )}
-
-          {/* Interactive IDX Sector Market Heatmap (D3) */}
-          {widgets.marketHeatmap && (
-            <div ref={heatmapRef}>
-              <MarketHeatmap
-                stocks={stocks}
-                loading={marketLoading}
-                sectorFilter={selectedSector}
-                onSectorFilterChange={setSelectedSector}
-              />
-            </div>
-          )}
+              return null;
+            })}
+          </div>
         </div>
       )}
 

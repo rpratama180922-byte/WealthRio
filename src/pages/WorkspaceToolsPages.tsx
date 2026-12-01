@@ -748,10 +748,20 @@ export function DataCenterPage() {
     latestDate: string | null;
   } | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [sysHealth, setSysHealth] = useState<{
+    overallStatus: string;
+    database: { mode: string; isMock: boolean; engine: string; latencyMs: number | null; fallbackReason: string | null };
+    websocket: { connectedClients: number };
+    ai: { status: string; configured: boolean };
+    pythonEngine: { status: string; version: string | null };
+  } | null>(null);
 
   const loadOps = () => {
     fetchJson<NonNullable<typeof ops>>('/api/market/data-ops')
       .then((d) => setOps(d))
+      .catch(() => {});
+    fetchJson<NonNullable<typeof sysHealth>>('/api/health/system')
+      .then((h) => setSysHealth(h))
       .catch(() => {});
   };
 
@@ -781,8 +791,8 @@ export function DataCenterPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Market Data Sync — Pastikan Harga Saham Selalu Up-to-Date"
-        subtitle="Pantau status koneksi penyedia data BEI, cek kesegaran harga terbaru, dan lakukan sync manual kapan saja."
+        title="Market Data Sync & System Health Monitor"
+        subtitle="Pantau status koneksi penyedia data BEI, kesehatan database/WebSocket/Python/AI, dan sinkronkan harga terbaru."
         actions={
           <button
             type="button"
@@ -797,15 +807,35 @@ export function DataCenterPage() {
       />
 
       <MetricStrip
-        columns={3}
+        columns={5}
         items={[
           { label: 'Tanggal Harga Terbaru', value: ops?.latestDate ?? '—' },
           {
-            label: 'Status Kesegaran Data',
-            value: ops?.freshness.isStale ? `Perlu Pembaruan (${ops.freshness.daysOld} hari)` : 'Mutakhir (Up-to-date)',
+            label: 'Kesegaran Data',
+            value: ops?.freshness.isStale ? `Stale (${ops.freshness.daysOld}h)` : 'Mutakhir',
             tone: ops?.freshness.isStale ? 'warning' : 'positive',
           },
-          { label: 'Provider Aktif', value: `${ops?.providers.length ?? 0} Adapter` },
+          {
+            label: 'Penyimpanan Data',
+            value: sysHealth
+              ? sysHealth.database.isMock
+                ? `Lokal (.data · ${sysHealth.database.latencyMs ?? 0}ms)`
+                : `PostgreSQL (${sysHealth.database.latencyMs ?? 0}ms)`
+              : 'Memuat...',
+            tone: sysHealth?.database.isMock ? 'neutral' : 'positive',
+          },
+          {
+            label: 'Backtest Python & WS',
+            value: sysHealth
+              ? `${sysHealth.pythonEngine?.status === 'LIVE' ? 'Python Ready' : 'Offline'} · WS ${sysHealth.websocket?.connectedClients ?? 0}`
+              : '—',
+            tone: sysHealth?.pythonEngine?.status === 'LIVE' ? 'positive' : 'warning',
+          },
+          {
+            label: 'AI Provider',
+            value: sysHealth ? (sysHealth.ai?.configured ? 'Terkonfigurasi' : 'Mode Luring') : '—',
+            tone: sysHealth?.ai?.configured ? 'positive' : 'neutral',
+          },
         ]}
       />
 
@@ -945,10 +975,24 @@ export function DataCenterPage() {
   );
 }
 
-// 5. /settings — Cost Basis, Fees, Risk Thresholds, Theme, Backup & Documentation
+// 5. /settings — Cost Basis, Fees, Risk Thresholds, Appearance, Charts, Notifications & Backup
 export function SettingsPage() {
-  const { theme, toggleTheme, settings, updateSettings, isAuthenticated, apiFetch, notify } = useTerminal();
+  const {
+    theme,
+    toggleTheme,
+    settings,
+    updateSettings,
+    uiPreferences,
+    updateUiPreferences,
+    applyDashboardWorkspacePreset,
+    resetUiPreferences,
+    apiFetch,
+    notify,
+  } = useTerminal();
   const [form, setForm] = useState(settings);
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+  );
 
   useEffect(() => {
     setForm(settings);
@@ -971,20 +1015,394 @@ export function SettingsPage() {
     notify('success', 'Cadangan JSON lengkap berhasil diunduh.');
   };
 
+  const handleDesktopPermissionToggle = async (checked: boolean) => {
+    if (!checked) {
+      await updateUiPreferences((prev) => ({
+        ...prev,
+        notifications: { ...prev.notifications, desktop: false },
+      }));
+      return;
+    }
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      notify('error', 'Browser ini tidak mendukung Desktop Notification API.');
+      return;
+    }
+    let perm = Notification.permission;
+    if (perm === 'default') {
+      perm = await Notification.requestPermission();
+    }
+    setNotifPerm(perm);
+    if (perm === 'granted') {
+      await updateUiPreferences((prev) => ({
+        ...prev,
+        notifications: { ...prev.notifications, desktop: true },
+      }));
+      notify('success', 'Izin notifikasi desktop browser diaktifkan.');
+    } else {
+      notify('error', 'Izin notifikasi browser ditolak oleh pengguna.');
+    }
+  };
+
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Settings — Atur Metode Modal, Fee Broker & Preferensi"
-        subtitle="Sesuaikan perhitungan average cost, tarif fee beli/jual sekuritas, batas aman risiko, tema tampilan, hingga backup data Anda."
+        title="Settings — Pengaturan Terminal, Tampilan, Notifikasi & Akuntansi"
+        subtitle="Konfigurasi kepadatan UI global, widget dasbor, preferensi grafik, smart alerts, metode cost basis, dan batas risiko."
+        actions={
+          <button type="button" onClick={() => resetUiPreferences()} className="wt-btn-secondary">
+            Pulihkan Default Tampilan
+          </button>
+        }
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Panel 1: Interface & Density */}
         <Panel>
-          <SectionHeader title="Preferensi Akuntansi & Batas Risiko" />
-          <form onSubmit={handleSave} className="p-4 space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-3">
+          <SectionHeader title="1. Preferensi Antarmuka & Kepadatan Global" />
+          <div className="wt-panel-pad space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label htmlFor="set-cb" className="block text-[11px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                <label htmlFor="pref-density" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
+                  Mode Kepadatan UI
+                </label>
+                <select
+                  id="pref-density"
+                  value={uiPreferences.interface.density}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      interface: {
+                        ...prev.interface,
+                        density: e.target.value as 'compact' | 'default' | 'comfortable',
+                      },
+                    }))
+                  }
+                  className="wt-select w-full"
+                >
+                  <option value="compact">Compact (Institusional)</option>
+                  <option value="default">Default (Seimbang)</option>
+                  <option value="comfortable">Comfortable (Lega)</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="pref-font-scale" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
+                  Skala Ukuran Font
+                </label>
+                <select
+                  id="pref-font-scale"
+                  value={uiPreferences.interface.fontScale}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      interface: {
+                        ...prev.interface,
+                        fontScale: e.target.value as 'small' | 'medium' | 'large',
+                      },
+                    }))
+                  }
+                  className="wt-select w-full"
+                >
+                  <option value="small">Kecil (Dense)</option>
+                  <option value="medium">Sedang (Standar)</option>
+                  <option value="large">Besar (Aksesibel)</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="pref-surface" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
+                  Gaya Surface Panel
+                </label>
+                <select
+                  id="pref-surface"
+                  value={uiPreferences.interface.surfaceStyle}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      interface: {
+                        ...prev.interface,
+                        surfaceStyle: e.target.value as 'terminal' | 'glass',
+                      },
+                    }))
+                  }
+                  className="wt-select w-full"
+                >
+                  <option value="terminal">Terminal Matte</option>
+                  <option value="glass">Glass &amp; Grain</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              {[
+                {
+                  key: 'sidebarCollapsed' as const,
+                  label: 'Ciutkan Sidebar Default',
+                  val: uiPreferences.interface.sidebarCollapsed,
+                },
+                {
+                  key: 'stickyHeader' as const,
+                  label: 'Header Atas Tetap Menempel',
+                  val: uiPreferences.interface.stickyHeader,
+                },
+                {
+                  key: 'reducedMotion' as const,
+                  label: 'Kurangi Animasi (Reduced Motion)',
+                  val: uiPreferences.interface.reducedMotion,
+                },
+                {
+                  key: 'showSecondaryInfo' as const,
+                  label: 'Tampilkan Subtitle & Metadata',
+                  val: uiPreferences.interface.showSecondaryInfo,
+                },
+                {
+                  key: 'showEmptyWidgets' as const,
+                  label: 'Tampilkan Placeholder Widget Kosong',
+                  val: uiPreferences.interface.showEmptyWidgets,
+                },
+              ].map((item) => (
+                <label
+                  key={item.key}
+                  className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                >
+                  <span className="text-[var(--wt-text)]">{item.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={item.val}
+                    onChange={(e) =>
+                      updateUiPreferences((prev) => ({
+                        ...prev,
+                        interface: { ...prev.interface, [item.key]: e.target.checked },
+                      }))
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        </Panel>
+
+        {/* Panel 2: Dashboard & Chart Preferences */}
+        <Panel>
+          <SectionHeader title="2. Preferensi Dasbor & Grafik Terminal" />
+          <div className="wt-panel-pad space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="pref-dash-preset" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
+                  Template Workspace Dasbor
+                </label>
+                <select
+                  id="pref-dash-preset"
+                  value={uiPreferences.dashboard.activePreset}
+                  onChange={(e) =>
+                    applyDashboardWorkspacePreset(
+                      e.target.value as
+                        | 'MARKET_MONITOR'
+                        | 'PORTFOLIO_MONITOR'
+                        | 'FUNDAMENTAL_RESEARCH'
+                        | 'QUANT_RESEARCH'
+                        | 'TRADING_BACKTESTING'
+                        | 'RISK_MANAGEMENT'
+                    )
+                  }
+                  className="wt-select w-full"
+                >
+                  <option value="MARKET_MONITOR">Market Monitor</option>
+                  <option value="PORTFOLIO_MONITOR">Portfolio Monitor</option>
+                  <option value="FUNDAMENTAL_RESEARCH">Fundamental Research</option>
+                  <option value="QUANT_RESEARCH">Quantitative Research</option>
+                  <option value="TRADING_BACKTESTING">Trading &amp; Backtesting</option>
+                  <option value="RISK_MANAGEMENT">Risk Management</option>
+                </select>
+              </div>
+              {[
+                { key: 'showMarketOverview' as const, label: 'Strip Ringkasan Pasar BEI' },
+                { key: 'showPortfolioKpis' as const, label: 'KPI Portofolio & Ekuitas' },
+                { key: 'showWatchlist' as const, label: 'Widget Watchlist Pantauan' },
+                { key: 'showMarketBreadth' as const, label: 'Breadth Naik/Turun Pasar' },
+                { key: 'showTopGainersLosers' as const, label: 'Top Gainers & Top Losers' },
+                { key: 'showPortfolioAllocation' as const, label: 'Alokasi Sektor Portofolio' },
+                { key: 'showRecentTransactions' as const, label: 'Transaksi Terbaru' },
+                { key: 'showAiInsights' as const, label: 'Market Intelligence (AI)' },
+                { key: 'showRiskSummary' as const, label: 'Ringkasan Risiko & Konsentrasi' },
+              ].map((item) => (
+                <label
+                  key={item.key}
+                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                >
+                  <span className="text-[var(--wt-text)]">{item.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={uiPreferences.dashboard[item.key]}
+                    onChange={(e) =>
+                      updateUiPreferences((prev) => ({
+                        ...prev,
+                        dashboard: { ...prev.dashboard, [item.key]: e.target.checked },
+                      }))
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-[var(--wt-border)]">
+              <div className="text-[11px] font-semibold text-[var(--wt-muted)] mb-1.5 uppercase tracking-wide">
+                Preferensi Grafik Harga &amp; Teknikal
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  { key: 'showVolume' as const, label: 'Histogram Volume' },
+                  { key: 'showGrid' as const, label: 'Garis Grid' },
+                  { key: 'showCrosshair' as const, label: 'Crosshair Aktif' },
+                  { key: 'showIndicators' as const, label: 'Overlay Indikator' },
+                  { key: 'autoScale' as const, label: 'Auto-Scale Harga' },
+                  { key: 'syncCrosshair' as const, label: 'Sinkron Crosshair' },
+                ].map((c) => (
+                  <label
+                    key={c.key}
+                    className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                  >
+                    <span className="text-[11px] text-[var(--wt-text)] truncate">{c.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={uiPreferences.charts[c.key]}
+                      onChange={(e) =>
+                        updateUiPreferences((prev) => ({
+                          ...prev,
+                          charts: { ...prev.charts, [c.key]: e.target.checked },
+                        }))
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Panel>
+
+        {/* Panel 3: Notification Preferences */}
+        <Panel>
+          <SectionHeader title="3. Preferensi Notifikasi, Suara & Jam Tenang" />
+          <div className="wt-panel-pad space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
+                <span>Aktifkan Notifikasi</span>
+                <input
+                  type="checkbox"
+                  checked={uiPreferences.notifications.enabled}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      notifications: { ...prev.notifications, enabled: e.target.checked },
+                    }))
+                  }
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
+                <span>Suara Alert</span>
+                <input
+                  type="checkbox"
+                  checked={uiPreferences.notifications.sound}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      notifications: { ...prev.notifications, sound: e.target.checked },
+                    }))
+                  }
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
+                <span>Desktop Browser ({notifPerm})</span>
+                <input
+                  type="checkbox"
+                  checked={uiPreferences.notifications.desktop}
+                  onChange={(e) => handleDesktopPermissionToggle(e.target.checked)}
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { key: 'priceAlerts' as const, label: 'Harga & Pasar' },
+                { key: 'portfolioAlerts' as const, label: 'Risiko Portofolio' },
+                { key: 'technicalAlerts' as const, label: 'Sinyal Teknikal' },
+                { key: 'fundamentalAlerts' as const, label: 'Fundamental' },
+                { key: 'dividendAlerts' as const, label: 'Dividen BEI' },
+                { key: 'backtestAlerts' as const, label: 'Backtest Selesai' },
+                { key: 'systemAlerts' as const, label: 'Kesehatan Sistem' },
+              ].map((cat) => (
+                <label
+                  key={cat.key}
+                  className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                >
+                  <span className="text-[11px]">{cat.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={uiPreferences.notifications[cat.key]}
+                    onChange={(e) =>
+                      updateUiPreferences((prev) => ({
+                        ...prev,
+                        notifications: { ...prev.notifications, [cat.key]: e.target.checked },
+                      }))
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-surface)] flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={uiPreferences.notifications.quietHoursEnabled}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      notifications: { ...prev.notifications, quietHoursEnabled: e.target.checked },
+                    }))
+                  }
+                />
+                <span className="font-medium">Aktifkan Jam Tenang (Quiet Hours)</span>
+              </label>
+              <div className="flex items-center gap-2 font-mono">
+                <input
+                  type="time"
+                  aria-label="Jam tenang mulai"
+                  value={uiPreferences.notifications.quietHoursStart}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      notifications: { ...prev.notifications, quietHoursStart: e.target.value },
+                    }))
+                  }
+                  className="wt-input !h-7 w-24"
+                />
+                <span className="text-[var(--wt-muted)]">—</span>
+                <input
+                  type="time"
+                  aria-label="Jam tenang selesai"
+                  value={uiPreferences.notifications.quietHoursEnd}
+                  onChange={(e) =>
+                    updateUiPreferences((prev) => ({
+                      ...prev,
+                      notifications: { ...prev.notifications, quietHoursEnd: e.target.value },
+                    }))
+                  }
+                  className="wt-input !h-7 w-24"
+                />
+              </div>
+            </div>
+            <p className="text-[10.5px] text-[var(--wt-muted)] leading-relaxed">
+              WebSocket mengirim peringatan real-time saat terminal terbuka. Service Worker menangani fokus rute saat notifikasi desktop diklik (push background saat browser tertutup penuh memerlukan integrasi Web Push VAPID server).
+            </p>
+          </div>
+        </Panel>
+
+        {/* Panel 4: Accounting, Broker Fees & Risk Thresholds */}
+        <Panel>
+          <SectionHeader title="4. Preferensi Akuntansi, Biaya Sekuritas & Batas Risiko" />
+          <form onSubmit={handleSave} className="wt-panel-pad space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="set-cb" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
                   Metode Cost Basis Default
                 </label>
                 <select
@@ -998,7 +1416,7 @@ export function SettingsPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="set-theme" className="block text-[11px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                <label htmlFor="set-theme" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
                   Tema Tampilan
                 </label>
                 <button
@@ -1014,7 +1432,7 @@ export function SettingsPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label htmlFor="set-bfee" className="block text-[11px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                <label htmlFor="set-bfee" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
                   Default Fee Beli (%)
                 </label>
                 <input
@@ -1027,7 +1445,7 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label htmlFor="set-sfee" className="block text-[11px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                <label htmlFor="set-sfee" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
                   Default Fee Jual (%)
                 </label>
                 <input
@@ -1040,7 +1458,7 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label htmlFor="set-dtax" className="block text-[11px] font-medium text-[#475569] dark:text-[#8C95AA] mb-1">
+                <label htmlFor="set-dtax" className="block text-[11px] font-medium text-[var(--wt-muted)] mb-1">
                   Pajak Dividen (%)
                 </label>
                 <input
@@ -1054,28 +1472,28 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
               <div>
-                <label htmlFor="set-rvol" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">Maks Volatilitas %</label>
+                <label htmlFor="set-rvol" className="block text-[11px] text-[var(--wt-muted)] mb-1">Maks Volatilitas %</label>
                 <input id="set-rvol" type="number" value={form.riskMaxVolatilityPct} onChange={(e) => setForm({ ...form, riskMaxVolatilityPct: Number(e.target.value) })} className="wt-input w-full font-mono" />
               </div>
               <div>
-                <label htmlFor="set-rstk" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">Maks Saham %</label>
+                <label htmlFor="set-rstk" className="block text-[11px] text-[var(--wt-muted)] mb-1">Maks Saham %</label>
                 <input id="set-rstk" type="number" value={form.riskMaxSingleStockPct} onChange={(e) => setForm({ ...form, riskMaxSingleStockPct: Number(e.target.value) })} className="wt-input w-full font-mono" />
               </div>
               <div>
-                <label htmlFor="set-rsec" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">Maks Sektor %</label>
+                <label htmlFor="set-rsec" className="block text-[11px] text-[var(--wt-muted)] mb-1">Maks Sektor %</label>
                 <input id="set-rsec" type="number" value={form.riskMaxSectorPct} onChange={(e) => setForm({ ...form, riskMaxSectorPct: Number(e.target.value) })} className="wt-input w-full font-mono" />
               </div>
               <div>
-                <label htmlFor="set-rdd" className="block text-[11px] text-[#475569] dark:text-[#8C95AA] mb-1">Maks Drawdown %</label>
+                <label htmlFor="set-rdd" className="block text-[11px] text-[var(--wt-muted)] mb-1">Maks Drawdown %</label>
                 <input id="set-rdd" type="number" value={form.riskMaxDrawdownPct} onChange={(e) => setForm({ ...form, riskMaxDrawdownPct: Number(e.target.value) })} className="wt-input w-full font-mono" />
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#E2E7F0] dark:border-[#232A3B] flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[var(--wt-border)] flex flex-wrap items-center justify-between gap-2">
               <button type="submit" className="wt-btn-primary">
-                Simpan Pengaturan
+                Simpan Pengaturan Akuntansi
               </button>
               <button type="button" onClick={handleBackupDownload} className="wt-btn-secondary">
                 <Download className="w-3.5 h-3.5" />
@@ -1084,29 +1502,29 @@ export function SettingsPage() {
             </div>
           </form>
         </Panel>
-
-        <Panel>
-          <SectionHeader title="Dokumentasi Arsitektur, Rumus & Integritas Data" />
-          <div className="p-4 space-y-3 text-xs text-[#475569] dark:text-[#8C95AA] leading-relaxed">
-            <div>
-              <strong className="text-[#0F172A] dark:text-[#F1F5F9]">1. Rekonsiliasi Portofolio:</strong> Seluruh posisi kepemilikan, modal pokok (AVG_COST &amp; FIFO), saldo kas RDN, dan Realized P/L dihitung ulang secara deterministik dari ledger transaksi dengan validasi anti-oversell dan aturan 1 lot = 100 lembar BEI.
-            </div>
-            <div>
-              <strong className="text-[#0F172A] dark:text-[#F1F5F9]">2. Arsitektur Cloud SQL &amp; Keamanan:</strong> Data tersimpan di PostgreSQL (Cloud SQL asia-southeast1) melalui Drizzle ORM dengan tipe kolom moneter NUMERIC, isolasi workspace terpisah per profil user, serta tanpa kunci rahasia di sisi klien.
-            </div>
-            <div>
-              <strong className="text-[#0F172A] dark:text-[#F1F5F9]">3. Metodologi Risiko &amp; Kuantitatif:</strong> Sharpe &amp; Sortino menggunakan acuan suku bunga bebas risiko (default 6.0% BI Rate), VaR/CVaR berbasis distribusi historis, dan backtesting Python bebas look-ahead bias dengan simulasi biaya transaksi BEI serta bootstrap Monte Carlo.
-            </div>
-            <div className="pt-2 border-t border-[#E2E7F0] dark:border-[#232A3B]">
-              <strong className="text-[#0F172A] dark:text-[#F1F5F9]">4. Kamus Rumus &amp; Pengungkapan Regulasi:</strong>{' '}
-              Lihat transparansi kelengkapan data, definisi formula lengkap (CAGR, XIRR, Fisher Real Return, HHI, Likuiditas BEI), dan disclaimer edukatif non-OJK di{' '}
-              <Link to="/data-center" className="text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline font-medium">
-                Pusat Operasi Data &amp; Metodologi →
-              </Link>
-            </div>
-          </div>
-        </Panel>
       </div>
+
+      <Panel>
+        <SectionHeader title="Dokumentasi Arsitektur, Rumus & Integritas Data" />
+        <div className="wt-panel-pad grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-[var(--wt-muted)] leading-relaxed">
+          <div>
+            <strong className="text-[var(--wt-text)]">1. Rekonsiliasi Portofolio:</strong> Seluruh posisi kepemilikan, modal pokok (AVG_COST &amp; FIFO), saldo kas RDN, dan Realized P/L dihitung ulang secara deterministik dari ledger transaksi dengan validasi anti-oversell dan aturan 1 lot = 100 lembar BEI.
+          </div>
+          <div>
+            <strong className="text-[var(--wt-text)]">2. Isolasi Workspace &amp; Keamanan:</strong> Preferensi tampilan, layout dasbor, grafik, portofolio, dan histori alert diisolasi per profil user tanpa menyimpan kunci API rahasia di browser.
+          </div>
+          <div>
+            <strong className="text-[var(--wt-text)]">3. Metodologi Risiko &amp; Kuantitatif:</strong> Sharpe &amp; Sortino menggunakan acuan suku bunga bebas risiko (default 6.0% BI Rate), VaR/CVaR berbasis distribusi historis, dan backtesting Python dengan simulasi biaya transaksi BEI serta bootstrap Monte Carlo.
+          </div>
+          <div>
+            <strong className="text-[var(--wt-text)]">4. Kamus Rumus &amp; Kesehatan Sistem:</strong>{' '}
+            Lihat transparansi kelengkapan data, definisi formula lengkap, dan status subsistem di{' '}
+            <Link to="/data-center" className="text-[var(--wt-blue)] hover:underline font-medium">
+              Pusat Operasi Data &amp; Metodologi →
+            </Link>
+          </div>
+        </div>
+      </Panel>
     </div>
   );
 }

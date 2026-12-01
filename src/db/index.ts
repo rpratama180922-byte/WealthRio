@@ -7,7 +7,25 @@ declare global {
   var _postgresPool: Pool | undefined;
 }
 
-const hasSqlConfig = Boolean(process.env.SQL_HOST || process.env.DATABASE_URL);
+function isValidPostgresUrl(raw?: string): boolean {
+  const val = raw?.trim();
+  if (!val) return false;
+  try {
+    const parsed = new URL(val);
+    if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') return false;
+    const host = parsed.hostname.trim().toLowerCase();
+    const hasUnixSocket = Boolean(parsed.searchParams.get('host')?.startsWith('/'));
+    if (!hasUnixSocket && (!host || host === 'base')) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const rawSqlHost = process.env.SQL_HOST?.trim() ?? '';
+const hasValidSqlHost = Boolean(rawSqlHost && rawSqlHost.toLowerCase() !== 'base');
+const hasValidDatabaseUrl = isValidPostgresUrl(process.env.DATABASE_URL);
+const hasSqlConfig = hasValidSqlHost || hasValidDatabaseUrl;
 
 let realPool: Pool | null = null;
 let realDb: NodePgDatabase<typeof schema> | null = null;
@@ -15,14 +33,14 @@ let realDb: NodePgDatabase<typeof schema> | null = null;
 if (hasSqlConfig) {
   if (!global._postgresPool) {
     global._postgresPool = new Pool(
-      process.env.DATABASE_URL
+      hasValidDatabaseUrl
         ? {
             connectionString: process.env.DATABASE_URL,
             max: 10,
             connectionTimeoutMillis: 4000,
           }
         : {
-            host: process.env.SQL_HOST,
+            host: rawSqlHost,
             user: process.env.SQL_USER,
             password: process.env.SQL_PASSWORD,
             database: process.env.SQL_DB_NAME,
@@ -40,6 +58,8 @@ if (hasSqlConfig) {
 }
 
 let isResolved = !hasSqlConfig;
+let fallbackReason: 'NO_SQL_CONFIG' | 'SCHEMA_NOT_INITIALIZED' | 'CONNECTION_UNREACHABLE' | null =
+  hasSqlConfig ? null : 'NO_SQL_CONFIG';
 let activeDb: NodePgDatabase<typeof schema> =
   hasSqlConfig && realDb ? realDb : (mockDb as unknown as NodePgDatabase<typeof schema>);
 let activePool: Pool =
@@ -58,6 +78,7 @@ export async function resolveDatabaseBackend(): Promise<void> {
     if (!hasSqlConfig || !realPool || !realDb) {
       activeDb = mockDb as unknown as NodePgDatabase<typeof schema>;
       activePool = mockPool as unknown as Pool;
+      fallbackReason = 'NO_SQL_CONFIG';
       isResolved = true;
       return;
     }
@@ -68,12 +89,14 @@ export async function resolveDatabaseBackend(): Promise<void> {
       if (hasAssetsTable) {
         activeDb = realDb;
         activePool = realPool;
+        fallbackReason = null;
       } else {
         console.warn(
           '[AI Studio] PostgreSQL connected but schema tables not initialized — using in-memory database fallback'
         );
         activeDb = mockDb as unknown as NodePgDatabase<typeof schema>;
         activePool = mockPool as unknown as Pool;
+        fallbackReason = 'SCHEMA_NOT_INITIALIZED';
       }
     } catch (err) {
       console.warn(
@@ -81,6 +104,7 @@ export async function resolveDatabaseBackend(): Promise<void> {
       );
       activeDb = mockDb as unknown as NodePgDatabase<typeof schema>;
       activePool = mockPool as unknown as Pool;
+      fallbackReason = 'CONNECTION_UNREACHABLE';
       if (global._postgresPool === realPool) {
         global._postgresPool = undefined;
       }
@@ -91,6 +115,22 @@ export async function resolveDatabaseBackend(): Promise<void> {
   })();
 
   return resolvePromise;
+}
+
+export async function getDatabaseRuntimeStatus(): Promise<{
+  mode: 'POSTGRESQL' | 'MOCK_MEMORY';
+  isMock: boolean;
+  engineLabel: string;
+  fallbackReason: string | null;
+}> {
+  await resolveDatabaseBackend();
+  const isMock = activePool === (mockPool as unknown as Pool);
+  return {
+    mode: isMock ? 'MOCK_MEMORY' : 'POSTGRESQL',
+    isMock,
+    engineLabel: isMock ? 'In-Memory Mock Snapshot (.data)' : 'Cloud SQL PostgreSQL',
+    fallbackReason,
+  };
 }
 
 export const createPool = (): Pool => activePool;

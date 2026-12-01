@@ -11,7 +11,18 @@ import {
   type IChartApi,
   type Time,
 } from 'lightweight-charts';
-import { Maximize2, Minimize2, RotateCcw, Columns3 } from 'lucide-react';
+import {
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Columns3,
+  Download,
+  Search,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { useTerminal } from '../../context/TerminalContext.tsx';
 import {
   CHART_RANGE_OPTIONS,
@@ -21,6 +32,13 @@ import {
   useIsMobileViewport,
   type ChartRangeKey,
 } from '../../lib/responsiveTerminal.ts';
+import { DEFAULT_UI_PREFERENCES, type TerminalUiPreferences } from '../../lib/uiPreferences.ts';
+import { exportToCSV } from '../../lib/exporters.ts';
+
+function useSafeUiPreferences(): TerminalUiPreferences {
+  const ctx = useTerminal() as unknown as { uiPreferences?: TerminalUiPreferences };
+  return ctx.uiPreferences ?? DEFAULT_UI_PREFERENCES;
+}
 
 export function PageHeader({
   title,
@@ -33,15 +51,18 @@ export function PageHeader({
   meta?: string[];
   actions?: React.ReactNode;
 }) {
+  const uiPrefs = useSafeUiPreferences();
+  const showSecondary = uiPrefs.interface.showSecondaryInfo;
+
   return (
-    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-2 sm:gap-3 pb-2.5 sm:pb-3 border-b border-[#E2E7F0] dark:border-[#232A3B]">
-      <div className="min-w-0 space-y-0.5 sm:space-y-1">
+    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-2 pb-2.5 border-b border-[var(--wt-border)]">
+      <div className="min-w-0 space-y-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-          <h1 className="font-heading text-[15px] sm:text-[19px] lg:text-[21px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] text-balance leading-snug">
+          <h1 className="font-heading text-[15px] sm:text-[18px] lg:text-[20px] font-semibold tracking-tight text-[var(--wt-text)] text-balance leading-snug">
             {title}
           </h1>
-          {meta && meta.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] text-[#475569] dark:text-[#8C95AA]">
+          {showSecondary && meta && meta.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] text-[var(--wt-muted)]">
               {meta.map((item, idx) => (
                 <React.Fragment key={idx}>
                   {idx > 0 && <span aria-hidden="true">·</span>}
@@ -51,8 +72,8 @@ export function PageHeader({
             </div>
           )}
         </div>
-        {subtitle && (
-          <p className="text-[11px] sm:text-[12.5px] text-[#475569] dark:text-[#8C95AA] leading-snug sm:leading-relaxed max-w-3xl">
+        {showSecondary && subtitle && (
+          <p className="text-[11px] sm:text-[12px] text-[var(--wt-muted)] leading-snug max-w-3xl">
             {subtitle}
           </p>
         )}
@@ -71,23 +92,36 @@ export function Panel({
   className = '',
   testId,
   variant = 'glass',
+  emphasis,
 }: {
   children: React.ReactNode;
   className?: string;
   testId?: string;
   variant?: 'default' | 'glass' | 'bento';
+  emphasis?: 'blue' | 'positive' | 'negative' | 'warning';
 }) {
   const variantClass =
     variant === 'bento'
       ? 'wt-bento-tile'
       : variant === 'glass'
-        ? 'wt-glass rounded-xl'
-        : 'bg-white dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] rounded-xl';
+        ? 'wt-glass rounded-lg'
+        : 'bg-[var(--wt-surface)] border border-[var(--wt-border)] rounded-lg';
+
+  const emphasisClass =
+    emphasis === 'blue'
+      ? 'border-t-2 border-t-[var(--wt-blue)]'
+      : emphasis === 'positive'
+        ? 'border-t-2 border-t-[var(--wt-positive)]'
+        : emphasis === 'negative'
+          ? 'border-t-2 border-t-[var(--wt-negative)]'
+          : emphasis === 'warning'
+            ? 'border-t-2 border-t-[var(--wt-warning)]'
+            : '';
 
   return (
     <section
       data-testid={testId}
-      className={`${variantClass} min-w-0 ${className}`}
+      className={`${variantClass} ${emphasisClass} min-w-0 ${className}`}
     >
       {children}
     </section>
@@ -103,14 +137,17 @@ export function SectionHeader({
   meta?: string[];
   actions?: React.ReactNode;
 }) {
+  const uiPrefs = useSafeUiPreferences();
+  const showSecondary = uiPrefs.interface.showSecondaryInfo;
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 border-b border-[#E2E7F0]/80 dark:border-[#232A3B]/80">
+    <div className="flex flex-wrap items-center justify-between gap-2 wt-section-head border-b border-[var(--wt-border)]">
       <div className="min-w-0">
-        <h2 className="font-heading text-xs sm:text-[13px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+        <h2 className="font-heading text-xs sm:text-[12.5px] font-semibold tracking-tight text-[var(--wt-text)] leading-snug">
           {title}
         </h2>
-        {meta && meta.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px] text-[#475569] dark:text-[#8C95AA] mt-0.5">
+        {showSecondary && meta && meta.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[10.5px] text-[var(--wt-muted)] mt-0.5">
             {meta.map((item, idx) => (
               <React.Fragment key={idx}>
                 {idx > 0 && <span aria-hidden="true">·</span>}
@@ -120,7 +157,7 @@ export function SectionHeader({
           </div>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-full">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-1.5 max-w-full">{actions}</div>}
     </div>
   );
 }
@@ -154,28 +191,28 @@ export function MetricStrip({
 
   return (
     <Panel testId={testId} className={`overflow-hidden ${className}`}>
-      <div className={`grid ${colClasses} gap-px bg-[#E2E7F0]/75 dark:bg-[#232A3B]/80`}>
+      <div className={`grid ${colClasses} gap-px bg-[var(--wt-border)]`}>
         {items.map((item) => {
           const toneClass =
             item.tone === 'positive'
-              ? 'text-[#0D946C] dark:text-[#1FD195]'
+              ? 'text-[#16A34A] dark:text-[#22C55E]'
               : item.tone === 'negative'
-                ? 'text-[#D63C49] dark:text-[#F05A66]'
+                ? 'text-[#DC2626] dark:text-[#EF4444]'
                 : item.tone === 'warning'
-                  ? 'text-[#D97706] dark:text-[#E5A93B]'
-                  : 'text-[#0F172A] dark:text-[#F1F5F9]';
+                  ? 'text-[#D97706] dark:text-[#F59E0B]'
+                  : 'text-[var(--wt-text)]';
           return (
-            <div key={item.label} className="px-3 py-2.5 sm:px-4 sm:py-3 min-w-0 bg-[var(--wt-glass-bg)]">
-              <div className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA] leading-snug truncate">
+            <div key={item.label} className="wt-panel-pad min-w-0 bg-[var(--wt-surface)]">
+              <div className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)] leading-snug truncate">
                 {item.label}
               </div>
               <div
-                className={`font-mono tabular-nums text-[13px] sm:text-[15.5px] font-semibold mt-1 break-words ${toneClass}`}
+                className={`font-mono tabular-nums text-[13px] sm:text-[15.5px] font-semibold mt-0.5 break-words ${toneClass}`}
               >
                 {item.value}
               </div>
               {item.subValue && (
-                <div className="font-mono tabular-nums text-[10px] sm:text-[10.5px] text-[#475569] dark:text-[#8C95AA] mt-0.5 leading-snug break-words">
+                <div className="font-mono tabular-nums text-[10px] text-[var(--wt-muted)] mt-0.5 leading-snug break-words">
                   {item.subValue}
                 </div>
               )}
@@ -192,31 +229,44 @@ export function KpiMetric({
   value,
   subValue,
   tone = 'neutral',
+  emphasis,
 }: {
   label: string;
   value: string;
   subValue?: string;
   tone?: 'neutral' | 'positive' | 'negative' | 'warning';
+  emphasis?: 'blue' | 'positive' | 'negative' | 'warning';
 }) {
   const toneClass =
     tone === 'positive'
-      ? 'text-[#0D946C] dark:text-[#1FD195]'
+      ? 'text-[#16A34A] dark:text-[#22C55E]'
       : tone === 'negative'
-        ? 'text-[#D63C49] dark:text-[#F05A66]'
+        ? 'text-[#DC2626] dark:text-[#EF4444]'
         : tone === 'warning'
-          ? 'text-[#D97706] dark:text-[#E5A93B]'
-          : 'text-[#0F172A] dark:text-[#F1F5F9]';
+          ? 'text-[#D97706] dark:text-[#F59E0B]'
+          : 'text-[var(--wt-text)]';
+
+  const emphasisClass =
+    emphasis === 'blue'
+      ? 'border-t-2 border-t-[var(--wt-blue)]'
+      : emphasis === 'positive'
+        ? 'border-t-2 border-t-[var(--wt-positive)]'
+        : emphasis === 'negative'
+          ? 'border-t-2 border-t-[var(--wt-negative)]'
+          : emphasis === 'warning'
+            ? 'border-t-2 border-t-[var(--wt-warning)]'
+            : '';
 
   return (
-    <div className="wt-bento-tile px-3 py-2.5 sm:px-4 sm:py-3 min-w-0">
-      <div className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#8C95AA]">
+    <div className={`wt-bento-tile wt-panel-pad min-w-0 ${emphasisClass}`}>
+      <div className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)]">
         {label}
       </div>
-      <div className={`font-mono tabular-nums text-[13px] sm:text-base font-semibold mt-1 break-words ${toneClass}`}>
+      <div className={`font-mono tabular-nums text-[13px] sm:text-[15.5px] font-semibold mt-0.5 break-words ${toneClass}`}>
         {value}
       </div>
       {subValue && (
-        <div className="font-mono tabular-nums text-[10px] sm:text-[10.5px] text-[#475569] dark:text-[#8C95AA] mt-0.5 break-words">
+        <div className="font-mono tabular-nums text-[10px] text-[var(--wt-muted)] mt-0.5 break-words">
           {subValue}
         </div>
       )}
@@ -224,7 +274,281 @@ export function KpiMetric({
   );
 }
 
-/** Inline 52-Week / Price Range Track Slider (inspired by Reference Image 2) */
+export function StatusTextBadge({
+  label,
+  tone = 'neutral',
+}: {
+  label: string;
+  tone?: 'positive' | 'negative' | 'warning' | 'info' | 'neutral';
+}) {
+  const toneClass =
+    tone === 'positive'
+      ? 'text-[#16A34A] dark:text-[#22C55E] border-[#16A34A]/35 bg-[#16A34A]/10'
+      : tone === 'negative'
+        ? 'text-[#DC2626] dark:text-[#EF4444] border-[#EF4444]/35 bg-[#EF4444]/10'
+        : tone === 'warning'
+          ? 'text-[#D97706] dark:text-[#F59E0B] border-[#F59E0B]/35 bg-[#F59E0B]/10'
+          : tone === 'info'
+            ? 'text-[#2563EB] dark:text-[#60A5FA] border-[#3B82F6]/35 bg-[#3B82F6]/10'
+            : 'text-[var(--wt-muted)] border-[var(--wt-border)] bg-[var(--wt-elevated)]';
+  return (
+    <span className={`inline-flex items-center px-1.5 py-0.5 rounded border font-mono text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap ${toneClass}`}>
+      {label}
+    </span>
+  );
+}
+
+export interface FinancialColumn<T> {
+  key: string;
+  label: string;
+  align?: 'left' | 'right';
+  sticky?: boolean;
+  defaultVisible?: boolean;
+  sortValue?: (row: T) => string | number | null | undefined;
+  exportValue?: (row: T) => string | number | null | undefined;
+  render: (row: T) => React.ReactNode;
+  headerClassName?: string;
+  cellClassName?: string;
+}
+
+export function FinancialTable<T>({
+  rows,
+  columns,
+  rowKey,
+  searchPlaceholder = 'Filter tabel...',
+  searchFilter,
+  exportFileName,
+  emptyTitle = 'Belum ada data',
+  emptyDescription = 'Sesuaikan filter atau tambahkan data terlebih dahulu.',
+  initialSortKey,
+  initialSortDir = 'desc',
+  maxHeightClass = 'max-h-[460px]',
+  onRowClick,
+  testId,
+}: {
+  rows: T[];
+  columns: FinancialColumn<T>[];
+  rowKey: (row: T) => string;
+  searchPlaceholder?: string;
+  searchFilter?: (row: T, query: string) => boolean;
+  exportFileName?: string;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  initialSortKey?: string;
+  initialSortDir?: 'asc' | 'desc';
+  maxHeightClass?: string;
+  onRowClick?: (row: T) => void;
+  testId?: string;
+}) {
+  const [query, setQuery] = useState('');
+  const [sortKey, setSortKey] = useState<string>(initialSortKey ?? '');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>(initialSortDir);
+  const [colMenuOpen, setColMenuOpen] = useState(false);
+  const [hiddenCols, setHiddenCols] = useState<Set<string>>(
+    () => new Set(columns.filter((c) => c.defaultVisible === false).map((c) => c.key))
+  );
+
+  const visibleColumns = useMemo(
+    () => columns.filter((c) => !hiddenCols.has(c.key)),
+    [columns, hiddenCols]
+  );
+
+  const filteredRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+    if (searchFilter) return rows.filter((r) => searchFilter(r, q));
+    return rows.filter((r) =>
+      columns.some((c) => {
+        const val = c.exportValue ? c.exportValue(r) : c.sortValue ? c.sortValue(r) : '';
+        return String(val ?? '').toLowerCase().includes(q);
+      })
+    );
+  }, [rows, query, searchFilter, columns]);
+
+  const sortedRows = useMemo(() => {
+    if (!sortKey) return filteredRows;
+    const col = columns.find((c) => c.key === sortKey);
+    if (!col || !col.sortValue) return filteredRows;
+    const getVal = col.sortValue;
+    return [...filteredRows].sort((a, b) => {
+      const va = getVal(a);
+      const vb = getVal(b);
+      if (va === null || va === undefined) return 1;
+      if (vb === null || vb === undefined) return -1;
+      if (typeof va === 'number' && typeof vb === 'number') {
+        return sortDir === 'asc' ? va - vb : vb - va;
+      }
+      const sa = String(va).toLowerCase();
+      const sb = String(vb).toLowerCase();
+      return sortDir === 'asc' ? sa.localeCompare(sb) : sb.localeCompare(sa);
+    });
+  }, [filteredRows, sortKey, sortDir, columns]);
+
+  const toggleSort = (key: string) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir('desc');
+    }
+  };
+
+  const handleCsvExport = () => {
+    if (!exportFileName) return;
+    exportToCSV(
+      exportFileName,
+      visibleColumns.map((c) => c.label),
+      sortedRows.map((row) =>
+        visibleColumns.map((c) => {
+          const val = c.exportValue ? c.exportValue(row) : c.sortValue ? c.sortValue(row) : '';
+          return val ?? '';
+        })
+      )
+    );
+  };
+
+  return (
+    <div data-testid={testId} className="space-y-2 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5">
+        <div className="relative flex-1 min-w-[180px] max-w-xs">
+          <Search className="w-3.5 h-3.5 text-[var(--wt-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={searchPlaceholder}
+            className="wt-input w-full pl-8"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 relative">
+          <span className="font-mono text-[10.5px] text-[var(--wt-muted)] tabular-nums">
+            {sortedRows.length} baris
+          </span>
+          <button
+            type="button"
+            onClick={() => setColMenuOpen((v) => !v)}
+            className="wt-btn-secondary !px-2"
+            aria-expanded={colMenuOpen}
+          >
+            <SlidersHorizontal className="w-3 h-3" />
+            <span className="hidden sm:inline">Kolom</span>
+          </button>
+          {colMenuOpen && (
+            <div className="absolute right-0 top-9 z-30 w-52 rounded-lg wt-glass-strong border border-[var(--wt-border-strong)] p-2 shadow-xl space-y-1 text-xs">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--wt-muted)] px-1 pb-1 border-b border-[var(--wt-border)]">
+                Visibilitas Kolom
+              </div>
+              {columns.map((c) => {
+                const checked = !hiddenCols.has(c.key);
+                return (
+                  <label
+                    key={c.key}
+                    className="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-[var(--wt-elevated)] cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => {
+                        setHiddenCols((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(c.key)) next.delete(c.key);
+                          else if (columns.length - next.size > 2) next.add(c.key);
+                          return next;
+                        });
+                      }}
+                    />
+                    <span className="truncate text-[var(--wt-text)]">{c.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          {exportFileName && (
+            <button
+              type="button"
+              onClick={handleCsvExport}
+              className="wt-btn-secondary !px-2"
+              title="Ekspor CSV"
+            >
+              <Download className="w-3 h-3" />
+              <span className="hidden sm:inline">CSV</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {sortedRows.length === 0 ? (
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      ) : (
+        <div className={`overflow-auto ${maxHeightClass} border-t border-[var(--wt-border)]`}>
+          <table className="w-full text-xs border-collapse">
+            <thead className="sticky top-0 z-20">
+              <tr className="wt-table-head">
+                {visibleColumns.map((c) => {
+                  const sortable = Boolean(c.sortValue);
+                  const active = sortKey === c.key;
+                  return (
+                    <th
+                      key={c.key}
+                      className={`px-2.5 whitespace-nowrap ${
+                        c.align === 'right' ? 'text-right' : 'text-left'
+                      } ${c.sticky ? 'wt-sticky-col' : ''} ${c.headerClassName ?? ''}`}
+                    >
+                      {sortable ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(c.key)}
+                          className={`inline-flex items-center gap-1 hover:text-[var(--wt-text)] transition-colors ${
+                            c.align === 'right' ? 'flex-row-reverse' : ''
+                          }`}
+                        >
+                          <span>{c.label}</span>
+                          {active ? (
+                            sortDir === 'asc' ? (
+                              <ArrowUp className="w-3 h-3 text-[var(--wt-blue)]" />
+                            ) : (
+                              <ArrowDown className="w-3 h-3 text-[var(--wt-blue)]" />
+                            )
+                          ) : (
+                            <ArrowUpDown className="w-3 h-3 opacity-45" />
+                          )}
+                        </button>
+                      ) : (
+                        c.label
+                      )}
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {sortedRows.map((row) => (
+                <tr
+                  key={rowKey(row)}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={`wt-table-row ${onRowClick ? 'cursor-pointer' : ''}`}
+                >
+                  {visibleColumns.map((c) => (
+                    <td
+                      key={c.key}
+                      className={`px-2.5 whitespace-nowrap ${
+                        c.align === 'right' ? 'text-right' : 'text-left'
+                      } ${c.sticky ? 'wt-sticky-col' : ''} ${c.cellClassName ?? ''}`}
+                    >
+                      {c.render(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Inline 52-Week / Price Range Track Slider */
 export function RangeTrackBar({
   low,
   high,
@@ -245,7 +569,7 @@ export function RangeTrackBar({
     current === undefined ||
     high <= low
   ) {
-    return <span className="font-mono text-[10.5px] text-[#475569] dark:text-[#8C95AA]">—</span>;
+    return <span className="font-mono text-[10.5px] text-[var(--wt-muted)]">—</span>;
   }
 
   const ratio = Math.max(0, Math.min(1, (current - low) / (high - low)));
@@ -254,32 +578,32 @@ export function RangeTrackBar({
   return (
     <div className={compact ? 'min-w-[88px] max-w-[116px]' : 'w-full min-w-[112px]'}>
       {!compact && (
-        <div className="flex items-center justify-between font-mono tabular-nums text-[10px] text-[#0F172A] dark:text-[#F1F5F9] mb-1">
-          <span className="text-[#475569] dark:text-[#8C95AA]">52W Range</span>
+        <div className="flex items-center justify-between font-mono tabular-nums text-[10px] text-[var(--wt-text)] mb-1">
+          <span className="text-[var(--wt-muted)]">52W Range</span>
           <span className="font-semibold">{current.toLocaleString('id-ID')}</span>
         </div>
       )}
       <div className="relative h-3 flex items-center">
-        <div className="w-full h-[3px] rounded-full bg-[#E2E7F0] dark:bg-[#232A3B]" />
+        <div className="w-full h-[3px] rounded-full bg-[var(--wt-border)]" />
         <div
-          className="absolute left-0 h-[3px] rounded-full bg-gradient-to-r from-[#F05A66] via-[#E5A93B] to-[#1FD195]"
+          className="absolute left-0 h-[3px] rounded-full bg-gradient-to-r from-[#EF4444] via-[#F59E0B] to-[#16A34A]"
           style={{ width: `${pct}%` }}
         />
         <span
-          className="absolute left-0 w-1 h-2.5 rounded-sm bg-[#D63C49] dark:bg-[#F05A66]"
+          className="absolute left-0 w-1 h-2.5 rounded-sm bg-[#EF4444]"
           aria-hidden="true"
         />
         <span
-          className="absolute right-0 w-1 h-2.5 rounded-sm bg-[#0D946C] dark:bg-[#1FD195]"
+          className="absolute right-0 w-1 h-2.5 rounded-sm bg-[#16A34A]"
           aria-hidden="true"
         />
         <span
-          className="absolute -translate-x-1/2 w-2 h-2 rounded-full bg-[#0F172A] dark:bg-[#F1F5F9] ring-2 ring-white dark:ring-[#141824]"
+          className="absolute -translate-x-1/2 w-2 h-2 rounded-full bg-[var(--wt-text)] ring-2 ring-[var(--wt-surface)]"
           style={{ left: `${pct}%` }}
           title={`Posisi: ${pct}% dari rentang 52W (${low.toLocaleString('id-ID')} – ${high.toLocaleString('id-ID')})`}
         />
       </div>
-      <div className="flex items-center justify-between font-mono tabular-nums text-[9.5px] text-[#475569] dark:text-[#8C95AA] mt-0.5">
+      <div className="flex items-center justify-between font-mono tabular-nums text-[9.5px] text-[var(--wt-muted)] mt-0.5">
         <span>{low.toLocaleString('id-ID')}</span>
         <span>{high.toLocaleString('id-ID')}</span>
       </div>
@@ -287,7 +611,7 @@ export function RangeTrackBar({
   );
 }
 
-/** Semi-Circle Arc Score Gauge (inspired by Reference Image 3) */
+/** Semi-Circle Arc Score Gauge */
 export function ArcScoreGauge({
   score,
   max = 100,
@@ -303,18 +627,15 @@ export function ArcScoreGauge({
 }) {
   const safeVal = score !== null && Number.isFinite(score) ? Math.max(0, Math.min(max, score)) : 0;
   const pct = max > 0 ? safeVal / max : 0;
-  const radius = 58;
-  const circumference = Math.PI * radius;
-  const dashOffset = circumference * (1 - pct);
   const strokeColor =
     accentColor ??
     (score === null
       ? '#64748B'
       : pct >= 0.75
-        ? '#1FD195'
+        ? '#16A34A'
         : pct >= 0.5
-          ? '#E5A93B'
-          : '#F05A66');
+          ? '#F59E0B'
+          : '#EF4444');
 
   return (
     <div className="flex flex-col items-center justify-center">
@@ -323,7 +644,7 @@ export function ArcScoreGauge({
           <path
             d="M 14 66 A 54 54 0 0 1 122 66"
             fill="none"
-            className="stroke-[#E2E7F0] dark:stroke-[#232A3B]"
+            className="stroke-[var(--wt-border)]"
             strokeWidth="11"
             strokeLinecap="round"
           />
@@ -339,22 +660,22 @@ export function ArcScoreGauge({
           />
         </svg>
         <div className="absolute inset-x-0 bottom-0.5 flex items-baseline justify-center gap-0.5 leading-none">
-          <span className="font-mono tabular-nums text-[22px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+          <span className="font-mono tabular-nums text-[22px] font-bold text-[var(--wt-text)]">
             {score !== null ? score : '—'}
           </span>
           {score !== null && (
-            <span className="font-mono tabular-nums text-[10px] text-[#475569] dark:text-[#8C95AA]">
+            <span className="font-mono tabular-nums text-[10px] text-[var(--wt-muted)]">
               /{max}
             </span>
           )}
         </div>
       </div>
       <div className="mt-1.5 text-center leading-snug">
-        <div className="text-[11px] font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="text-[11px] font-medium text-[var(--wt-text)]">
           {label}
         </div>
         {subLabel && (
-          <div className="font-mono tabular-nums text-[10px] text-[#475569] dark:text-[#8C95AA] mt-0.5">
+          <div className="font-mono tabular-nums text-[10px] text-[var(--wt-muted)] mt-0.5">
             {subLabel}
           </div>
         )}
@@ -378,7 +699,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex max-w-full overflow-x-auto wt-no-scrollbar items-center p-0.5 rounded-lg bg-[#F1F4F9] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] gap-0.5"
+      className="inline-flex max-w-full overflow-x-auto wt-no-scrollbar items-center p-0.5 rounded-md bg-[var(--wt-bg)] border border-[var(--wt-border)] gap-0.5"
     >
       {options.map((opt) => {
         const active = value === opt.value;
@@ -388,10 +709,10 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(opt.value)}
-            className={`h-6 px-2 text-[10.5px] sm:h-7 sm:px-2.5 sm:text-[11.5px] rounded-md font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 ${
+            className={`h-6 px-2 text-[10.5px] sm:px-2.5 sm:text-[11px] rounded font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wt-blue)]/40 ${
               active
-                ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
-                : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                ? 'bg-[var(--wt-blue)] text-white'
+                : 'text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
             }`}
           >
             {opt.label}
@@ -439,8 +760,8 @@ export function EmptyState({
 }) {
   return (
     <div className="px-6 py-10 text-center">
-      <h3 className="font-heading text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{title}</h3>
-      <p className="text-xs text-[#475569] dark:text-[#8C95AA] mt-1.5 max-w-md mx-auto leading-relaxed">
+      <h3 className="font-heading text-sm font-semibold text-[var(--wt-text)]">{title}</h3>
+      <p className="text-xs text-[var(--wt-muted)] mt-1.5 max-w-md mx-auto leading-relaxed">
         {description}
       </p>
       {actionLabel && onAction && (
@@ -462,7 +783,7 @@ export function TableSkeleton({ rows = 5, cols = 6 }: { rows?: number; cols?: nu
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="grid gap-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {Array.from({ length: cols }).map((__, c) => (
-            <div key={c} className="h-5 rounded bg-[#E2E7F0]/70 dark:bg-[#1B2030] animate-pulse" />
+            <div key={c} className="h-5 rounded bg-[var(--wt-elevated)] animate-pulse" />
           ))}
         </div>
       ))}
@@ -518,21 +839,21 @@ function adaptEChartOptionForMobile(
 
   return {
     backgroundColor: 'transparent',
-    color: ['#6C7CFF', '#E5A93B', '#1FD195', '#22D3EE', '#F05A66', '#A78BFA'],
+    color: ['#3B82F6', '#F59E0B', '#16A34A', '#22D3EE', '#EF4444', '#A78BFA'],
     textStyle: {
       fontFamily: '"Plus Jakarta Sans", sans-serif',
       fontSize: isMobile ? 10 : 11,
-      color: isDark ? '#8C95AA' : '#475569',
+      color: isDark ? '#94A3B8' : '#475569',
     },
     ...opt,
     tooltip: {
       confine: true,
-      backgroundColor: isDark ? '#10131C' : '#FFFFFF',
-      borderColor: isDark ? '#323C54' : '#CBD5E1',
+      backgroundColor: isDark ? '#111827' : '#FFFFFF',
+      borderColor: isDark ? '#273449' : '#CBD5E1',
       borderWidth: 1,
       padding: isMobile ? [6, 8] : [8, 10],
       textStyle: {
-        color: isDark ? '#F1F5F9' : '#0F172A',
+        color: isDark ? '#E5E7EB' : '#0F172A',
         fontFamily: '"JetBrains Mono", "Plus Jakarta Sans", monospace',
         fontSize: isMobile ? 10.5 : 11,
       },
@@ -546,6 +867,8 @@ export function EChartBox({
   height = 280,
   mobileHeight,
   allowFullscreen = true,
+  allowExport = true,
+  exportFilename,
   fullscreenTitle = 'Visualisasi Grafik Terminal',
   testId,
   onChartClick,
@@ -554,6 +877,8 @@ export function EChartBox({
   height?: number;
   mobileHeight?: number;
   allowFullscreen?: boolean;
+  allowExport?: boolean;
+  exportFilename?: string;
   fullscreenTitle?: string;
   testId?: string;
   onChartClick?: (params: Record<string, unknown>) => void;
@@ -622,19 +947,48 @@ export function EChartBox({
     };
   }, [isFullscreen, theme, option, isDark]);
 
+  const handleExportPng = () => {
+    const instance = isFullscreen ? fullChartRef.current : chartRef.current;
+    if (!instance) return;
+    const dataUrl = instance.getDataURL({
+      type: 'png',
+      pixelRatio: 2,
+      backgroundColor: isDark ? '#0B1120' : '#FFFFFF',
+    });
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `${exportFilename ?? 'WealthTerminal_Chart'}_${new Date().toISOString().slice(0, 10)}.png`;
+    link.click();
+  };
+
   return (
     <>
       <div className="relative w-full min-w-0">
-        {allowFullscreen && height >= 190 && (
-          <button
-            type="button"
-            onClick={() => setIsFullscreen(true)}
-            aria-label="Perbesar grafik ke layar penuh"
-            title="Layar Penuh"
-            className="absolute right-1 top-0.5 z-10 w-6 h-6 flex items-center justify-center rounded border border-[#E2E7F0]/80 dark:border-[#232A3B]/80 bg-white/85 dark:bg-[#10131C]/85 text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF] transition-colors"
-          >
-            <Maximize2 className="w-3 h-3" />
-          </button>
+        {height >= 190 && (allowFullscreen || allowExport) && (
+          <div className="absolute right-1 top-0.5 z-10 flex items-center gap-1">
+            {allowExport && (
+              <button
+                type="button"
+                onClick={handleExportPng}
+                aria-label="Ekspor grafik PNG"
+                title="Ekspor PNG"
+                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors"
+              >
+                <Download className="w-3 h-3" />
+              </button>
+            )}
+            {allowFullscreen && (
+              <button
+                type="button"
+                onClick={() => setIsFullscreen(true)}
+                aria-label="Perbesar grafik ke layar penuh"
+                title="Layar Penuh"
+                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors"
+              >
+                <Maximize2 className="w-3 h-3" />
+              </button>
+            )}
+          </div>
         )}
         <div
           ref={containerRef}
@@ -645,24 +999,36 @@ export function EChartBox({
 
       {isFullscreen && (
         <div
-          className="fixed inset-0 z-50 bg-white dark:bg-[#0B0D13] flex flex-col wt-safe-top wt-safe-bottom"
+          className="fixed inset-0 z-50 bg-[var(--wt-bg)] flex flex-col wt-safe-top wt-safe-bottom"
           role="dialog"
           aria-modal="true"
           aria-label={fullscreenTitle}
         >
-          <div className="h-12 px-4 flex items-center justify-between border-b border-[#E2E7F0] dark:border-[#232A3B] shrink-0">
-            <span className="font-heading text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+          <div className="h-12 px-4 flex items-center justify-between border-b border-[var(--wt-border)] shrink-0">
+            <span className="font-heading text-xs sm:text-sm font-semibold text-[var(--wt-text)] truncate">
               {fullscreenTitle}
             </span>
-            <button
-              type="button"
-              onClick={() => setIsFullscreen(false)}
-              aria-label="Tutup mode layar penuh"
-              className="wt-btn-secondary !h-8 !px-2.5"
-            >
-              <Minimize2 className="w-3.5 h-3.5" />
-              <span>Tutup</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {allowExport && (
+                <button
+                  type="button"
+                  onClick={handleExportPng}
+                  className="wt-btn-secondary !h-8 !px-2.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Ekspor PNG</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsFullscreen(false)}
+                aria-label="Tutup mode layar penuh"
+                className="wt-btn-secondary !h-8 !px-2.5"
+              >
+                <Minimize2 className="w-3.5 h-3.5" />
+                <span>Tutup</span>
+              </button>
+            </div>
           </div>
           <div className="flex-1 p-3 sm:p-5 min-h-0">
             <div ref={fullscreenContainerRef} className="w-full h-full" />
@@ -689,9 +1055,12 @@ export function LightweightPriceChart({
   mobileHeight,
   overlays = {},
   horizontalLines = [],
+  comparisonSeries = [],
   showControls = true,
   allowModeToggle = false,
   defaultRange = 'ALL',
+  syncGroupId = 'primary',
+  exportFilename,
   testId,
 }: {
   bars: LWBar[];
@@ -707,14 +1076,23 @@ export function LightweightPriceChart({
     vwap?: Array<number | null>;
   };
   horizontalLines?: Array<{ price: number; label: string; color: string }>;
+  comparisonSeries?: Array<{
+    symbol: string;
+    color: string;
+    bars: Array<{ date: string; close: number }>;
+  }>;
   showControls?: boolean;
   allowModeToggle?: boolean;
   defaultRange?: ChartRangeKey;
+  syncGroupId?: string;
+  exportFilename?: string;
   testId?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartInstanceRef = useRef<IChartApi | null>(null);
+  const instanceIdRef = useRef(`lw-${Math.random().toString(36).slice(2, 8)}`);
   const { theme } = useTerminal();
+  const uiPrefs = useSafeUiPreferences();
   const isMobile = useIsMobileViewport(768);
 
   const [range, setRange] = useState<ChartRangeKey>(defaultRange);
@@ -724,8 +1102,10 @@ export function LightweightPriceChart({
   const [showVwap, setShowVwap] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [crosshairBar, setCrosshairBar] = useState<LWBar | null>(null);
+  const [syncedDate, setSyncedDate] = useState<string | null>(null);
 
   const effectiveChartType = allowModeToggle ? localMode : chartType;
+  const chartPrefs = uiPrefs.charts;
 
   const { bars: rangedBars, startIndex } = useMemo(
     () => sliceBarsByRange(bars, range),
@@ -733,6 +1113,7 @@ export function LightweightPriceChart({
   );
 
   const slicedOverlays = useMemo(() => {
+    if (!chartPrefs.showIndicators) return {};
     const sliceArr = (arr?: Array<number | null>) => (arr ? arr.slice(startIndex) : undefined);
     return {
       sma20: sliceArr(overlays.sma20),
@@ -742,13 +1123,27 @@ export function LightweightPriceChart({
       bbLower: sliceArr(overlays.bbLower),
       vwap: overlays.vwap ? sliceArr(overlays.vwap) : showVwap ? computeVWAP(rangedBars) : undefined,
     };
-  }, [overlays, startIndex, showVwap, rangedBars]);
+  }, [overlays, startIndex, showVwap, rangedBars, chartPrefs.showIndicators]);
 
   const effectiveHeight = isFullscreen
     ? Math.max(300, typeof window !== 'undefined' ? window.innerHeight - 108 : 520)
     : getAdaptiveChartHeight(height, isMobile, mobileHeight);
 
-  const hasVolumeData = useMemo(() => rangedBars.some((b) => (b.volume ?? 0) > 0), [rangedBars]);
+  const hasVolumeData = useMemo(
+    () => chartPrefs.showVolume && rangedBars.some((b) => (b.volume ?? 0) > 0),
+    [rangedBars, chartPrefs.showVolume]
+  );
+
+  useEffect(() => {
+    if (!chartPrefs.syncCrosshair || typeof window === 'undefined') return;
+    const handler = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ sourceId: string; syncGroupId: string; date: string | null }>).detail;
+      if (!detail || detail.sourceId === instanceIdRef.current || detail.syncGroupId !== syncGroupId) return;
+      setSyncedDate(detail.date);
+    };
+    window.addEventListener('wt:chart-crosshair', handler as EventListener);
+    return () => window.removeEventListener('wt:chart-crosshair', handler as EventListener);
+  }, [chartPrefs.syncCrosshair, syncGroupId]);
 
   useEffect(() => {
     if (!containerRef.current || rangedBars.length === 0) return;
@@ -758,24 +1153,31 @@ export function LightweightPriceChart({
       width: containerRef.current.clientWidth,
       height: effectiveHeight,
       layout: {
-        background: { type: ColorType.Solid, color: isDark ? '#141824' : '#FFFFFF' },
-        textColor: isDark ? '#8C95AA' : '#475569',
+        background: { type: ColorType.Solid, color: isDark ? '#151F30' : '#FFFFFF' },
+        textColor: isDark ? '#94A3B8' : '#475569',
         fontFamily: '"JetBrains Mono", monospace',
         fontSize: isMobile ? 10 : 11,
       },
       grid: {
-        vertLines: { color: isDark ? '#1E2538' : '#EEF2F6' },
-        horzLines: { color: isDark ? '#1E2538' : '#EEF2F6' },
+        vertLines: {
+          visible: chartPrefs.showGrid,
+          color: isDark ? '#1E293B' : '#EEF2F6',
+        },
+        horzLines: {
+          visible: chartPrefs.showGrid,
+          color: isDark ? '#1E293B' : '#EEF2F6',
+        },
       },
       rightPriceScale: {
-        borderColor: isDark ? '#232A3B' : '#E2E7F0',
+        borderColor: isDark ? '#273449' : '#E2E7F0',
+        autoScale: chartPrefs.autoScale,
       },
       timeScale: {
-        borderColor: isDark ? '#232A3B' : '#E2E7F0',
+        borderColor: isDark ? '#273449' : '#E2E7F0',
         timeVisible: true,
       },
       crosshair: {
-        mode: 0,
+        mode: chartPrefs.showCrosshair ? 0 : 2,
       },
       handleScroll: {
         mouseWheel: true,
@@ -794,11 +1196,11 @@ export function LightweightPriceChart({
     let mainSeries;
     if (effectiveChartType === 'candlestick') {
       mainSeries = chart.addSeries(CandlestickSeries, {
-        upColor: '#1FD195',
-        downColor: '#F05A66',
+        upColor: '#16A34A',
+        downColor: '#EF4444',
         borderVisible: false,
-        wickUpColor: '#1FD195',
-        wickDownColor: '#F05A66',
+        wickUpColor: '#16A34A',
+        wickDownColor: '#EF4444',
       });
       mainSeries.setData(
         rangedBars.map((b) => ({
@@ -811,8 +1213,8 @@ export function LightweightPriceChart({
       );
     } else if (effectiveChartType === 'ohlc') {
       mainSeries = chart.addSeries(BarSeries, {
-        upColor: '#1FD195',
-        downColor: '#F05A66',
+        upColor: '#16A34A',
+        downColor: '#EF4444',
       });
       mainSeries.setData(
         rangedBars.map((b) => ({
@@ -825,15 +1227,15 @@ export function LightweightPriceChart({
       );
     } else if (effectiveChartType === 'area') {
       mainSeries = chart.addSeries(AreaSeries, {
-        lineColor: isDark ? '#6C7CFF' : '#4F5FEF',
-        topColor: isDark ? 'rgba(108, 124, 255, 0.25)' : 'rgba(79, 95, 239, 0.20)',
-        bottomColor: 'rgba(108, 124, 255, 0.01)',
+        lineColor: '#3B82F6',
+        topColor: isDark ? 'rgba(59, 130, 246, 0.25)' : 'rgba(37, 99, 235, 0.20)',
+        bottomColor: 'rgba(59, 130, 246, 0.01)',
         lineWidth: 2,
       });
       mainSeries.setData(rangedBars.map((b) => ({ time: b.date as Time, value: b.close })));
     } else {
       mainSeries = chart.addSeries(LineSeries, {
-        color: isDark ? '#6C7CFF' : '#4F5FEF',
+        color: '#3B82F6',
         lineWidth: 2,
       });
       mainSeries.setData(rangedBars.map((b) => ({ time: b.date as Time, value: b.close })));
@@ -850,6 +1252,31 @@ export function LightweightPriceChart({
       });
     }
 
+    // Optional normalized comparison overlays (rebased to primary initial close)
+    if (comparisonSeries.length > 0 && rangedBars.length > 0) {
+      const baseClose = rangedBars[0].close || 1;
+      const startDate = rangedBars[0].date;
+      const endDate = rangedBars[rangedBars.length - 1].date;
+      for (const comp of comparisonSeries) {
+        const compBars = comp.bars.filter((b) => b.date >= startDate && b.date <= endDate);
+        if (compBars.length < 2 || compBars[0].close <= 0) continue;
+        const compBase = compBars[0].close;
+        const s = chart.addSeries(LineSeries, {
+          color: comp.color,
+          lineWidth: 2,
+          lineStyle: 1,
+          title: comp.symbol,
+          priceLineVisible: false,
+        });
+        s.setData(
+          compBars.map((b) => ({
+            time: b.date as Time,
+            value: Number(((b.close / compBase) * baseClose).toFixed(2)),
+          }))
+        );
+      }
+    }
+
     if (hasVolumeData) {
       const volSeries = chart.addSeries(HistogramSeries, {
         priceFormat: { type: 'volume' },
@@ -862,7 +1289,7 @@ export function LightweightPriceChart({
         rangedBars.map((b) => ({
           time: b.date as Time,
           value: b.volume ?? 0,
-          color: b.close >= b.open ? 'rgba(31, 209, 149, 0.32)' : 'rgba(240, 90, 102, 0.32)',
+          color: b.close >= b.open ? 'rgba(22, 163, 74, 0.35)' : 'rgba(239, 68, 68, 0.35)',
         }))
       );
     }
@@ -877,10 +1304,10 @@ export function LightweightPriceChart({
     };
 
     addOverlayLine(slicedOverlays.sma20, '#22D3EE');
-    addOverlayLine(slicedOverlays.sma50, '#E5A93B');
+    addOverlayLine(slicedOverlays.sma50, '#F59E0B');
     addOverlayLine(slicedOverlays.sma200, '#A78BFA');
-    addOverlayLine(slicedOverlays.bbUpper, 'rgba(140, 149, 170, 0.50)');
-    addOverlayLine(slicedOverlays.bbLower, 'rgba(140, 149, 170, 0.50)');
+    addOverlayLine(slicedOverlays.bbUpper, 'rgba(148, 163, 184, 0.55)');
+    addOverlayLine(slicedOverlays.bbLower, 'rgba(148, 163, 184, 0.55)');
     addOverlayLine(slicedOverlays.vwap, '#EC4899');
 
     chart.timeScale().fitContent();
@@ -889,10 +1316,24 @@ export function LightweightPriceChart({
     chart.subscribeCrosshairMove((param) => {
       if (!param.time) {
         setCrosshairBar(null);
+        if (chartPrefs.syncCrosshair && typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('wt:chart-crosshair', {
+              detail: { sourceId: instanceIdRef.current, syncGroupId, date: null },
+            })
+          );
+        }
         return;
       }
       const key = typeof param.time === 'string' ? param.time : '';
       setCrosshairBar(barMap.get(key) ?? null);
+      if (chartPrefs.syncCrosshair && typeof window !== 'undefined' && key) {
+        window.dispatchEvent(
+          new CustomEvent('wt:chart-crosshair', {
+            detail: { sourceId: instanceIdRef.current, syncGroupId, date: key },
+          })
+        );
+      }
     });
 
     const obs = new ResizeObserver(() => {
@@ -907,19 +1348,55 @@ export function LightweightPriceChart({
       chartInstanceRef.current = null;
       chart.remove();
     };
-  }, [rangedBars, effectiveChartType, effectiveHeight, theme, slicedOverlays, horizontalLines, hasVolumeData, isMobile, isFullscreen]);
+  }, [
+    rangedBars,
+    effectiveChartType,
+    effectiveHeight,
+    theme,
+    slicedOverlays,
+    horizontalLines,
+    comparisonSeries,
+    hasVolumeData,
+    isMobile,
+    isFullscreen,
+    chartPrefs.showGrid,
+    chartPrefs.showCrosshair,
+    chartPrefs.autoScale,
+    chartPrefs.syncCrosshair,
+    syncGroupId,
+  ]);
 
-  const activeBar = crosshairBar ?? rangedBars[rangedBars.length - 1] ?? null;
+  const activeBar = useMemo(() => {
+    if (crosshairBar) return crosshairBar;
+    if (syncedDate) {
+      const match = rangedBars.find((b) => b.date === syncedDate);
+      if (match) return match;
+    }
+    return rangedBars[rangedBars.length - 1] ?? null;
+  }, [crosshairBar, syncedDate, rangedBars]);
+
+  const handleExportChartPng = () => {
+    const chart = chartInstanceRef.current;
+    if (!chart) return;
+    try {
+      const canvas = chart.takeScreenshot();
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = `${exportFilename ?? 'WealthTerminal_PriceChart'}_${new Date().toISOString().slice(0, 10)}.png`;
+      link.click();
+    } catch {
+      // ignore if canvas blocked
+    }
+  };
 
   const chartBody = (
     <div className="space-y-1.5 min-w-0">
       {showControls && (
         <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-[11px]">
-          {/* Timeframe Switcher */}
           <div
             role="group"
             aria-label="Rentang waktu grafik harga"
-            className="inline-flex max-w-full overflow-x-auto wt-no-scrollbar items-center p-0.5 rounded-lg bg-[#F1F4F9] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] gap-0.5"
+            className="inline-flex max-w-full overflow-x-auto wt-no-scrollbar items-center p-0.5 rounded-md bg-[var(--wt-bg)] border border-[var(--wt-border)] gap-0.5"
           >
             {CHART_RANGE_OPTIONS.map((opt) => {
               const active = range === opt.value;
@@ -929,10 +1406,10 @@ export function LightweightPriceChart({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setRange(opt.value)}
-                  className={`h-6 px-1.5 sm:px-2 rounded-md font-mono tabular-nums transition-colors whitespace-nowrap shrink-0 ${
+                  className={`h-6 px-1.5 sm:px-2 rounded font-mono tabular-nums transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white font-semibold'
-                      : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                      ? 'bg-[var(--wt-blue)] text-white font-semibold'
+                      : 'text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
                   }`}
                 >
                   {opt.label}
@@ -941,30 +1418,29 @@ export function LightweightPriceChart({
             })}
           </div>
 
-          {/* OHLC Quick Readout + Candlestick/Line Toggle + VWAP + Zoom Reset + Fullscreen */}
           <div className="flex items-center gap-1.5 ml-auto">
             {activeBar && (
-              <div className="hidden md:flex items-center gap-2 font-mono tabular-nums text-[10.5px] text-[#475569] dark:text-[#8C95AA] mr-1">
+              <div className="hidden md:flex items-center gap-2 font-mono tabular-nums text-[10.5px] text-[var(--wt-muted)] mr-1">
                 <span>{activeBar.date}</span>
                 <span>O:{activeBar.open.toLocaleString('id-ID')}</span>
                 <span>H:{activeBar.high.toLocaleString('id-ID')}</span>
                 <span>L:{activeBar.low.toLocaleString('id-ID')}</span>
-                <span className="text-[#0F172A] dark:text-[#F1F5F9] font-semibold">
+                <span className="text-[var(--wt-text)] font-semibold">
                   C:{activeBar.close.toLocaleString('id-ID')}
                 </span>
               </div>
             )}
 
             {allowModeToggle && (
-              <div className="inline-flex items-center p-0.5 rounded-lg bg-[#F1F4F9] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] gap-0.5">
+              <div className="inline-flex items-center p-0.5 rounded-md bg-[var(--wt-bg)] border border-[var(--wt-border)] gap-0.5">
                 <button
                   type="button"
                   aria-pressed={localMode === 'candlestick'}
                   onClick={() => setLocalMode('candlestick')}
-                  className={`h-6 px-2 rounded-md font-medium text-[10px] transition-colors whitespace-nowrap ${
+                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap ${
                     localMode === 'candlestick'
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
-                      : 'text-[#475569] dark:text-[#8C95AA]'
+                      ? 'bg-[var(--wt-blue)] text-white'
+                      : 'text-[var(--wt-muted)]'
                   }`}
                 >
                   Candlestick
@@ -973,10 +1449,10 @@ export function LightweightPriceChart({
                   type="button"
                   aria-pressed={localMode === 'line'}
                   onClick={() => setLocalMode('line')}
-                  className={`h-6 px-2 rounded-md font-medium text-[10px] transition-colors whitespace-nowrap ${
+                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap ${
                     localMode === 'line'
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
-                      : 'text-[#475569] dark:text-[#8C95AA]'
+                      ? 'bg-[var(--wt-blue)] text-white'
+                      : 'text-[var(--wt-muted)]'
                   }`}
                 >
                   Line
@@ -989,10 +1465,10 @@ export function LightweightPriceChart({
                 type="button"
                 aria-pressed={showVwap}
                 onClick={() => setShowVwap((v) => !v)}
-                className={`h-6 px-2 rounded-md border font-mono text-[10px] font-medium transition-colors ${
+                className={`h-6 px-2 rounded border font-mono text-[10px] font-medium transition-colors ${
                   showVwap
                     ? 'border-[#EC4899]/60 bg-[#EC4899]/10 text-[#EC4899]'
-                    : 'border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                    : 'border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
                 }`}
               >
                 VWAP
@@ -1001,10 +1477,20 @@ export function LightweightPriceChart({
 
             <button
               type="button"
+              onClick={handleExportChartPng}
+              title="Ekspor PNG"
+              aria-label="Ekspor grafik ke PNG"
+              className="h-6 w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)]"
+            >
+              <Download className="w-3 h-3" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => chartInstanceRef.current?.timeScale().fitContent()}
               title="Reset Zoom Grafik"
               aria-label="Reset zoom grafik"
-              className="h-6 px-1.5 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] inline-flex items-center gap-1"
+              className="h-6 px-1.5 rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)] inline-flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden sm:inline">Reset</span>
@@ -1015,7 +1501,7 @@ export function LightweightPriceChart({
               onClick={() => setIsFullscreen((f) => !f)}
               title={isFullscreen ? 'Keluar Layar Penuh' : 'Grafik Layar Penuh'}
               aria-label={isFullscreen ? 'Keluar layar penuh' : 'Buka grafik layar penuh'}
-              className="h-6 w-6 flex items-center justify-center rounded-md border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF]"
+              className="h-6 w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)]"
             >
               {isFullscreen ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
             </button>
@@ -1024,12 +1510,12 @@ export function LightweightPriceChart({
       )}
 
       {activeBar && (
-        <div className="flex md:hidden items-center justify-between gap-2 font-mono tabular-nums text-[10px] text-[#475569] dark:text-[#8C95AA] px-0.5">
+        <div className="flex md:hidden items-center justify-between gap-2 font-mono tabular-nums text-[10px] text-[var(--wt-muted)] px-0.5">
           <span>{activeBar.date}</span>
           <span>
             O {activeBar.open.toLocaleString('id-ID')} · H {activeBar.high.toLocaleString('id-ID')} · L{' '}
             {activeBar.low.toLocaleString('id-ID')} ·{' '}
-            <strong className="text-[#0F172A] dark:text-[#F1F5F9]">
+            <strong className="text-[var(--wt-text)]">
               C {activeBar.close.toLocaleString('id-ID')}
             </strong>
           </span>
@@ -1048,7 +1534,7 @@ export function LightweightPriceChart({
   if (isFullscreen) {
     return (
       <div
-        className="fixed inset-0 z-50 bg-white dark:bg-[#0B0D13] p-3 sm:p-5 flex flex-col wt-safe-top wt-safe-bottom"
+        className="fixed inset-0 z-50 bg-[var(--wt-bg)] p-3 sm:p-5 flex flex-col wt-safe-top wt-safe-bottom"
         role="dialog"
         aria-modal="true"
         aria-label="Grafik Harga Layar Penuh"
