@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Sliders, AlertTriangle } from 'lucide-react';
+import type { Data, Layout } from 'plotly.js-dist-min';
 import {
   Panel,
   SectionHeader,
   SegmentedControl,
-  EChartBox,
   TableSkeleton,
 } from '../ui/TerminalPrimitives.tsx';
+import { PlotlyChartBox } from '../charts/PlotlyChartBox.tsx';
+import { exportChartDatasetCSV } from '../../lib/chartEngine.ts';
 import {
   computePortfolioOptimization,
   type PortfolioOptimizationStrategy,
@@ -106,68 +108,58 @@ export function PortfolioOptimizerPanel({
     });
   }, [holdings, stockHistories, rfRatePct, blViews]);
 
-  const frontierOption = useMemo(() => {
-    if (!optimization.available) return {};
-    const frontierPts = optimization.frontier.map((p) => [p.volatilityPct, p.expectedReturnPct]);
-    const highlightPts = optimization.strategies.map((s) => ({
-      name: s.label,
-      value: [s.annualVolatilityPct, s.expectedReturnPct],
-      itemStyle: {
-        color:
+  const { frontierPlotlyData, frontierPlotlyLayout } = useMemo<{
+    frontierPlotlyData: Data[];
+    frontierPlotlyLayout: Partial<Layout>;
+  }>(() => {
+    if (!optimization.available) return { frontierPlotlyData: [], frontierPlotlyLayout: {} };
+    const frontierTrace: Data = {
+      type: 'scatter',
+      mode: 'lines+markers',
+      name: 'Efficient Frontier',
+      x: optimization.frontier.map((p) => Number(p.volatilityPct.toFixed(2))),
+      y: optimization.frontier.map((p) => Number(p.expectedReturnPct.toFixed(2))),
+      line: { color: '#3B82F6', width: 2.2, shape: 'spline' },
+      marker: { size: 5, color: '#3B82F6' },
+      hovertemplate: 'Vol: %{x:.2f}%<br>Exp. Return: %{y:.2f}%<extra>Efficient Frontier</extra>',
+    };
+
+    const strategiesTrace: Data = {
+      type: 'scatter',
+      mode: 'markers+text',
+      name: 'Strategi Alokasi',
+      x: optimization.strategies.map((s) => Number(s.annualVolatilityPct.toFixed(2))),
+      y: optimization.strategies.map((s) => Number(s.expectedReturnPct.toFixed(2))),
+      text: optimization.strategies.map((s) => s.label),
+      textposition: 'top center',
+      textfont: { size: 10 },
+      marker: {
+        size: optimization.strategies.map((s) => (s.id === selectedStrategyId ? 15 : 11)),
+        color: optimization.strategies.map((s) =>
           s.id === 'CURRENT'
-            ? '#E5A93B'
+            ? '#F59E0B'
             : s.id === 'MAX_SHARPE'
-              ? '#1FD195'
+              ? '#16A34A'
               : s.id === 'MIN_VARIANCE'
-                ? '#6C7CFF'
+                ? '#3B82F6'
                 : s.id === 'RISK_PARITY'
                   ? '#22D3EE'
-                  : '#94A3B8',
+                  : '#94A3B8'
+        ),
+        line: { width: 1.5, color: '#FFFFFF' },
       },
-    }));
+      hovertemplate: '<b>%{text}</b><br>Volatilitas: %{x:.2f}%<br>Exp. Return: %{y:.2f}%<extra></extra>',
+    };
 
     return {
-      tooltip: {
-        trigger: 'item',
-        formatter: (p: { seriesName?: string; name?: string; value?: number[] }) => {
-          const val = p.value ?? [];
-          const title = p.name || p.seriesName || 'Titik Frontier';
-          return `${title}<br/>Volatilitas: ${Number(val[0] ?? 0).toFixed(2)}%<br/>Exp. Return: ${Number(val[1] ?? 0).toFixed(2)}%`;
-        },
+      frontierPlotlyData: [frontierTrace, strategiesTrace],
+      frontierPlotlyLayout: {
+        xaxis: { title: { text: 'Volatilitas Tahunan (%)' } },
+        yaxis: { title: { text: 'Expected Return (%)' } },
+        margin: { t: 28, r: 20, b: 44, l: 54 },
       },
-      legend: { data: ['Efficient Frontier', 'Strategi Alokasi'], top: 0, textStyle: { fontSize: 10 } },
-      grid: { left: 48, right: 20, top: 32, bottom: 36 },
-      xAxis: {
-        type: 'value',
-        name: 'Volatilitas (%)',
-        nameLocation: 'middle',
-        nameGap: 22,
-        scale: true,
-      },
-      yAxis: {
-        type: 'value',
-        name: 'Exp. Return (%)',
-        scale: true,
-      },
-      series: [
-        {
-          name: 'Efficient Frontier',
-          type: 'line',
-          smooth: true,
-          data: frontierPts,
-          symbolSize: 5,
-          lineStyle: { color: '#6C7CFF', width: 2 },
-          itemStyle: { color: '#6C7CFF' },
-        },
-        {
-          name: 'Strategi Alokasi',
-          type: 'scatter',
-          symbolSize: 11,
-          data: highlightPts,
-        },
-      ],
     };
-  }, [optimization]);
+  }, [optimization, selectedStrategyId]);
 
   return (
     <Panel testId="portfolio-optimizer-panel">
@@ -337,13 +329,32 @@ export function PortfolioOptimizerPanel({
           ) : (
             <>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-                {/* Efficient Frontier Chart */}
-                <div className="rounded-md border border-[#E2E7F0] dark:border-[#232A3B] p-2.5 sm:p-3 bg-[#F1F4F9]/50 dark:bg-[#0B0D13]/40">
-                  <div className="text-[11px] sm:text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mb-1">
-                    Kurva Efficient Frontier &amp; Posisi Bobot Aktual
-                  </div>
-                  <EChartBox option={frontierOption} height={240} testId="efficient-frontier-chart" />
-                </div>
+                {/* Efficient Frontier Chart (Plotly Quantitative Engine) */}
+                <PlotlyChartBox
+                  title="Kurva Efficient Frontier & Posisi Bobot Aktual"
+                  subtitle="Klik titik strategi untuk membandingkan bobot target"
+                  badgeText="Plotly Optimizer"
+                  data={frontierPlotlyData}
+                  layout={frontierPlotlyLayout}
+                  height={265}
+                  exportFilename="WealthTerminal_EfficientFrontier"
+                  onExportCsv={() =>
+                    exportChartDatasetCSV(
+                      'WealthTerminal_EfficientFrontier',
+                      ['Volatilitas_%', 'Expected_Return_%'],
+                      optimization.frontier.map((p) => [p.volatilityPct.toFixed(2), p.expectedReturnPct.toFixed(2)])
+                    )
+                  }
+                  onPointClick={(pt) => {
+                    if (typeof pt.text === 'string') {
+                      const matched = optimization.strategies.find((s) => s.label === pt.text);
+                      if (matched && matched.id !== 'CURRENT') {
+                        setSelectedStrategyId(matched.id);
+                      }
+                    }
+                  }}
+                  testId="efficient-frontier-chart"
+                />
 
                 {/* Strategy Metrics Comparison */}
                 <div className="overflow-x-auto rounded-md border border-[#E2E7F0] dark:border-[#232A3B]">

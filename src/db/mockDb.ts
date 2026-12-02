@@ -51,6 +51,28 @@ const PERSISTED_TABLES = new Set([
   'data_sync_jobs',
   'data_sync_logs',
   'data_source_observations',
+  'strategies',
+  'strategy_versions',
+  'strategy_rules',
+  'quant_strategies',
+  'strategy_parameters',
+  'backtest_configs',
+  'backtest_runs',
+  'backtest_metrics',
+  'backtest_equity_curves',
+  'backtest_trades',
+  'backtest_positions',
+  'backtest_logs',
+  'optimization_runs',
+  'walk_forward_runs',
+  'monte_carlo_runs',
+  'portfolio_allocations',
+  'research_experiments',
+  'risk_snapshots',
+  'market_data_sources',
+  'market_instruments',
+  'market_data_imports',
+  'market_bars',
 ]);
 
 function serializeSnapshotValue(val: unknown): unknown {
@@ -174,6 +196,12 @@ const UNIQUE_KEY_GROUPS: Record<string, string[][]> = {
   market_bars: [['id'], ['instrumentId', 'timeframe', 'barTimestamp']],
   quant_strategies: [['id'], ['userId', 'slug']],
   strategy_parameters: [['id'], ['quantStrategyId', 'paramKey']],
+  strategy_rules: [['id']],
+  backtest_configs: [['id']],
+  optimization_runs: [['id']],
+  walk_forward_runs: [['id']],
+  monte_carlo_runs: [['id']],
+  portfolio_allocations: [['id']],
 };
 
 declare global {

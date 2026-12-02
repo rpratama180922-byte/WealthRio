@@ -45,6 +45,13 @@ import {
   Bell,
   Command,
   Sliders,
+  Activity,
+  GitBranch,
+  Library,
+  Grid,
+  Shuffle,
+  ClipboardList,
+  BarChart3,
 } from 'lucide-react';
 import { useTerminal } from '../../context/TerminalContext.tsx';
 import { formatCompactIDR, formatIDR, formatPct } from '../../lib/finance.ts';
@@ -95,10 +102,27 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/technical', label: 'Analisis Teknikal', icon: CandlestickChart },
       { to: '/risk', label: 'Analitik Risiko', icon: ShieldAlert },
       { to: '/backtest', label: 'Backtesting', icon: FlaskConical },
-      { to: '/quant-lab', label: 'Lab Kuantitatif', icon: Sigma },
+      { to: '/quant-lab', label: 'Lab Ekonometrika', icon: Sigma },
       { to: '/derivatives-bonds', label: 'Obligasi & Derivatif', icon: Landmark },
       { to: '/academy', label: 'Lab Akademik', icon: GraduationCap },
       { to: '/learning', label: 'Modul Pembelajaran', icon: BookOpenCheck },
+    ],
+  },
+  {
+    label: 'Quantitative Lab',
+    items: [
+      { to: '/quant-lab/backtesting', label: 'Backtesting Engine', icon: Activity },
+      { to: '/quant-lab/strategy-builder', label: 'Strategy Builder', icon: GitBranch },
+      { to: '/quant-lab/strategy-library', label: 'Strategy Library', icon: Library },
+      { to: '/quant-lab/market-data', label: 'Market Data', icon: Database },
+      { to: '/quant-lab/indicators', label: 'Technical Indicators', icon: Sliders },
+      { to: '/quant-lab/optimization', label: 'Optimization', icon: Grid },
+      { to: '/quant-lab/walk-forward', label: 'Walk-Forward', icon: ArrowLeftRight },
+      { to: '/quant-lab/monte-carlo', label: 'Monte Carlo', icon: Shuffle },
+      { to: '/quant-lab/portfolio', label: 'Portfolio Backtest', icon: PieChart },
+      { to: '/quant-lab/trade-journal', label: 'Trade Journal', icon: ClipboardList },
+      { to: '/quant-lab/performance', label: 'Performance', icon: BarChart3 },
+      { to: '/quant-lab/risk', label: 'Risk Analysis', icon: ShieldAlert },
     ],
   },
   {

@@ -46,6 +46,7 @@ import {
   computePortfolioAttribution,
   type DashboardPeriodKey,
 } from '../lib/analytics.ts';
+import { exportChartDatasetCSV } from '../lib/chartEngine.ts';
 import {
   analyzePortfolioCashFlowAndLiquidity,
   evaluatePortfolioHealthDiagnostics,
@@ -1017,7 +1018,7 @@ export function DashboardPage() {
                       Modul Pembelajaran &amp; Kurikulum Institusional BEI
                     </h2>
                     <span className="text-[10.5px] font-mono text-[var(--wt-muted)]">
-                      12 Modul A–H · 20 Topik Teori · Latihan Level 1–5 · Capstone Rp 1 Miliar
+                      12 Modul A–H · 20 Topik Teori · Latihan Level 1–5 · Capstone Rp1 Miliar
                     </span>
                   </div>
                   <p className="text-[11px] text-[var(--wt-muted)] mt-0.5 leading-snug">
@@ -1259,7 +1260,21 @@ export function DashboardPage() {
                               option={primaryChartOption}
                               height={295}
                               mobileHeight={225}
+                              allowSvgExport
                               exportFilename="wealthrio_portfolio_equity"
+                              onExportCsv={() =>
+                                exportChartDatasetCSV(
+                                  'wealthrio_portfolio_equity',
+                                  ['Tanggal', 'Portofolio_Idx', 'IHSG_Idx', 'Spread_%', 'Drawdown_%'],
+                                  alignedAnalysis.series.map((s) => [
+                                    s.date,
+                                    s.portfolioIdx.toFixed(2),
+                                    s.ihsgIdx.toFixed(2),
+                                    s.activeSpreadPct.toFixed(2),
+                                    s.drawdownPct.toFixed(2),
+                                  ])
+                                )
+                              }
                               testId="dashboard-primary-chart"
                             />
                           ) : (

@@ -874,13 +874,17 @@ export const backtestRuns = pgTable('backtest_runs', {
     .notNull(),
   strategyId: uuid('strategy_id').references(() => strategies.id, { onDelete: 'set null' }),
   strategyVersionId: uuid('strategy_version_id').references(() => strategyVersions.id, { onDelete: 'set null' }),
+  quantStrategyId: uuid('quant_strategy_id'),
   name: text('name').notNull(),
+  mode: text('mode').notNull().default('SINGLE_ASSET'), // SINGLE_ASSET | MULTI_ASSET | PORTFOLIO | BENCHMARK_COMPARE
   strategyType: text('strategy_type').notNull(),
   universe: text('universe').notNull(),
+  timeframe: text('timeframe').notNull().default('1D'),
   startDate: date('start_date').notNull(),
   endDate: date('end_date').notNull(),
   initialCapital: numeric('initial_capital', { precision: 22, scale: 2 }).notNull(),
-  engineVersion: text('engine_version').notNull().default('py-quant-1.0.0'),
+  engineVersion: text('engine_version').notNull().default('py-quant-2.0.0'),
+  dataSnapshotId: text('data_snapshot_id'),
   parameters: jsonb('parameters').$type<Record<string, unknown>>().notNull(),
   dataReferences: jsonb('data_references').$type<Record<string, unknown>>().notNull().default({}),
   status: text('status').notNull().default('COMPLETED'),
@@ -930,13 +934,25 @@ export const backtestTrades = pgTable('backtest_trades', {
   runId: uuid('run_id')
     .references(() => backtestRuns.id, { onDelete: 'cascade' })
     .notNull(),
+  tradeCode: text('trade_code'),
+  strategyName: text('strategy_name'),
   tradeDate: date('trade_date').notNull(),
+  entryDate: date('entry_date'),
+  exitDate: date('exit_date'),
   symbol: text('symbol').notNull(),
   side: text('side').notNull(),
   units: numeric('units', { precision: 20, scale: 4 }).notNull(),
   price: numeric('price', { precision: 20, scale: 4 }).notNull(),
+  entryPrice: numeric('entry_price', { precision: 20, scale: 4 }),
+  exitPrice: numeric('exit_price', { precision: 20, scale: 4 }),
   fee: numeric('fee', { precision: 20, scale: 4 }).notNull(),
   pnl: numeric('pnl', { precision: 22, scale: 4 }),
+  grossPnl: numeric('gross_pnl', { precision: 22, scale: 4 }),
+  netPnl: numeric('net_pnl', { precision: 22, scale: 4 }),
+  returnPct: numeric('return_pct', { precision: 12, scale: 4 }),
+  holdingDays: integer('holding_days'),
+  exitReason: text('exit_reason'),
+  rMultiple: numeric('r_multiple', { precision: 12, scale: 4 }),
 });
 
 export const backtestPositions = pgTable('backtest_positions', {
@@ -1254,10 +1270,11 @@ export const optimizationRuns = pgTable(
     quantStrategyId: uuid('quant_strategy_id').references(() => quantStrategies.id, { onDelete: 'set null' }),
     strategyVersionId: uuid('strategy_version_id').references(() => strategyVersions.id, { onDelete: 'set null' }),
     name: text('name').notNull(),
+    method: text('method').notNull().default('GRID'), // GRID | RANDOM | BAYESIAN
     universe: text('universe').notNull().default('LQ45'),
     startDate: date('start_date').notNull(),
     endDate: date('end_date').notNull(),
-    objectiveMetric: text('objective_metric').notNull().default('SHARPE_RATIO'), // SHARPE_RATIO | CAGR | CALMAR_RATIO | SORTINO_RATIO
+    objectiveMetric: text('objective_metric').notNull().default('SHARPE_RATIO'), // SHARPE_RATIO | CAGR | CALMAR_RATIO | SORTINO_RATIO | MULTI_OBJECTIVE
     paramGrid: jsonb('param_grid').$type<Record<string, unknown>>().notNull().default({}),
     bestParams: jsonb('best_params').$type<Record<string, unknown>>().default({}),
     bestScore: numeric('best_score', { precision: 14, scale: 6 }),
@@ -1269,4 +1286,107 @@ export const optimizationRuns = pgTable(
   },
   (t) => [index('optimization_runs_user_created_idx').on(t.userId, t.createdAt)]
 );
+
+export const strategyRules = pgTable(
+  'strategy_rules',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    quantStrategyId: uuid('quant_strategy_id')
+      .references(() => quantStrategies.id, { onDelete: 'cascade' })
+      .notNull(),
+    strategyVersionId: uuid('strategy_version_id').references(() => strategyVersions.id, { onDelete: 'set null' }),
+    ruleGroup: text('rule_group').notNull().default('ENTRY_LONG'), // ENTRY_LONG | EXIT_LONG | ENTRY_SHORT | EXIT_SHORT | POSITION_FILTER | RISK_CONTROL
+    logicOperator: text('logic_operator').notNull().default('AND'), // AND | OR
+    dslVersion: text('dsl_version').notNull().default('1.0'),
+    ruleJson: jsonb('rule_json').$type<Record<string, unknown>>().notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('strategy_rules_strat_idx').on(t.quantStrategyId, t.sortOrder)]
+);
+
+export const backtestConfigs = pgTable(
+  'backtest_configs',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    quantStrategyId: uuid('quant_strategy_id').references(() => quantStrategies.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    mode: text('mode').notNull().default('SINGLE_ASSET'),
+    timeframe: text('timeframe').notNull().default('1D'),
+    executionTiming: text('execution_timing').notNull().default('NEXT_BAR_OPEN'), // NEXT_BAR_OPEN | SAME_BAR_CLOSE
+    positionSizingMode: text('position_sizing_mode').notNull().default('PERCENT_EQUITY'),
+    costModel: jsonb('cost_model').$type<Record<string, unknown>>().notNull().default({}),
+    riskModel: jsonb('risk_model').$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('backtest_configs_user_idx').on(t.userId)]
+);
+
+export const walkForwardRuns = pgTable(
+  'walk_forward_runs',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    quantStrategyId: uuid('quant_strategy_id').references(() => quantStrategies.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    windowMode: text('window_mode').notNull().default('ROLLING'), // ROLLING | EXPANDING
+    foldsCount: integer('folds_count').notNull().default(4),
+    inSamplePct: numeric('in_sample_pct', { precision: 6, scale: 2 }).notNull().default('60'),
+    validationPct: numeric('validation_pct', { precision: 6, scale: 2 }).notNull().default('20'),
+    outOfSamplePct: numeric('out_of_sample_pct', { precision: 6, scale: 2 }).notNull().default('20'),
+    objectiveMetric: text('objective_metric').notNull().default('SHARPE_RATIO'),
+    overfittingRisk: text('overfitting_risk').notNull().default('LOW'), // LOW | MODERATE | HIGH
+    summary: jsonb('summary').$type<Record<string, unknown>>().notNull().default({}),
+    foldsResult: jsonb('folds_result').$type<Array<Record<string, unknown>>>().notNull().default([]),
+    status: text('status').notNull().default('COMPLETED'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('walk_forward_runs_user_idx').on(t.userId, t.createdAt)]
+);
+
+export const monteCarloRuns = pgTable(
+  'monte_carlo_runs',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    backtestRunId: uuid('backtest_run_id').references(() => backtestRuns.id, { onDelete: 'set null' }),
+    method: text('method').notNull().default('TRADE_BOOTSTRAP'), // TRADE_BOOTSTRAP | RETURN_BOOTSTRAP
+    iterations: integer('iterations').notNull().default(1000),
+    seed: integer('seed').notNull().default(42),
+    ruinThresholdPct: numeric('ruin_threshold_pct', { precision: 8, scale: 2 }).notNull().default('30'),
+    riskOfRuinPct: numeric('risk_of_ruin_pct', { precision: 8, scale: 4 }).notNull().default('0'),
+    percentiles: jsonb('percentiles').$type<Record<string, unknown>>().notNull().default({}),
+    distribution: jsonb('distribution').$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('monte_carlo_runs_user_idx').on(t.userId, t.createdAt)]
+);
+
+export const portfolioAllocations = pgTable(
+  'portfolio_allocations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    backtestRunId: uuid('backtest_run_id')
+      .references(() => backtestRuns.id, { onDelete: 'cascade' })
+      .notNull(),
+    symbol: text('symbol').notNull(),
+    sector: text('sector'),
+    allocationMethod: text('allocation_method').notNull().default('EQUAL_WEIGHT'),
+    targetWeightPct: numeric('target_weight_pct', { precision: 10, scale: 4 }).notNull(),
+    actualWeightPct: numeric('actual_weight_pct', { precision: 10, scale: 4 }).notNull(),
+    contributionReturnPct: numeric('contribution_return_pct', { precision: 12, scale: 4 }).notNull(),
+    volatilityPct: numeric('volatility_pct', { precision: 12, scale: 4 }),
+  },
+  (t) => [index('portfolio_alloc_run_idx').on(t.backtestRunId)]
+);
+
 

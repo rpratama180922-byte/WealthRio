@@ -35,6 +35,13 @@ import {
 } from '../lib/finance.ts';
 import { computeIntelligentRebalancing } from '../lib/institutionalAnalytics.ts';
 import { buildAlignedPortfolioAnalysis } from '../lib/analytics.ts';
+import {
+  FinancialAreaChart,
+  FinancialBarChart,
+  FinancialEquityCurve,
+  FinancialWaterfall,
+} from '../components/charts/index.ts';
+import { buildPortfolioAttributionWaterfall } from '../lib/chartEngine.ts';
 
 // 1. /portfolio — Multi-Portfolio & Broker Accounts Overview
 export function PortfolioListPage() {
@@ -100,6 +107,55 @@ export function PortfolioListPage() {
       ),
     [ihsgBars, holdingPriceMap, activePortfolio]
   );
+
+  const fullPortfolioAligned = useMemo(
+    () =>
+      buildAlignedPortfolioAnalysis(
+        ihsgBars,
+        holdingPriceMap,
+        activePortfolio?.summary.holdings ?? [],
+        'ALL'
+      ),
+    [ihsgBars, holdingPriceMap, activePortfolio]
+  );
+
+  const portfolioEquityPoints = useMemo(() => {
+    const series = fullPortfolioAligned.series;
+    if (series.length === 0) return [];
+    const currentVal = activePortfolio
+      ? Math.max(1_000_000, activePortfolio.summary.equityValue || activePortfolio.summary.totalValue)
+      : 100_000_000;
+    const lastIdx = series[series.length - 1].portfolioIdx || 100;
+    const scale = currentVal / lastIdx;
+    return series.map((pt) => ({
+      date: pt.date,
+      portfolioValue: pt.portfolioIdx * scale,
+      benchmarkValue: pt.ihsgIdx,
+    }));
+  }, [fullPortfolioAligned.series, activePortfolio]);
+
+  const portfolioWaterfallSteps = useMemo(() => {
+    if (!activePortfolio) return [];
+    return buildPortfolioAttributionWaterfall(
+      activePortfolio.summary.holdings,
+      activePortfolio.summary.cashBalance,
+      activePortfolio.summary.realizedPnl,
+      activePortfolio.summary.dividendIncome,
+      8
+    );
+  }, [activePortfolio]);
+
+  const holdingWeightBars = useMemo(() => {
+    const active = (activePortfolio?.summary.holdings ?? [])
+      .filter((h) => h.units > 0 && (h.weightPct ?? 0) > 0)
+      .sort((a, b) => (b.weightPct ?? 0) - (a.weightPct ?? 0))
+      .slice(0, 12);
+    return {
+      categories: active.map((h) => h.symbol),
+      weights: active.map((h) => Number((h.weightPct ?? 0).toFixed(2))),
+      pnlPct: active.map((h) => Number((h.unrealizedPnlPct ?? 0).toFixed(2))),
+    };
+  }, [activePortfolio]);
   const [showNewPort, setShowNewPort] = useState(false);
   const [name, setName] = useState('');
   const [strategyType, setStrategyType] = useState('CORE_VALUE');
@@ -512,6 +568,69 @@ export function PortfolioListPage() {
 
       {activePortfolio && <AssetAllocationXRay portfolio={activePortfolio} stocks={stocks} />}
 
+      {activePortfolio && activePortfolio.summary.holdings.some((h) => h.units > 0) && (
+        <Panel testId="portfolio-performance-studio">
+          <SectionHeader
+            title={`Studio Performa & Atribusi Portofolio — ${activePortfolio.name}`}
+            meta={[
+              `${fullPortfolioAligned.series.length} Hari Bursa`,
+              `Max DD: ${formatPct(fullPortfolioAligned.risk.maxDrawdownPct)}`,
+              `Beta: ${fullPortfolioAligned.risk.beta !== null ? fullPortfolioAligned.risk.beta.toFixed(2) : '—'}`,
+            ]}
+          />
+          <div className="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <FinancialEquityCurve
+              title="Pertumbuhan Nilai Portofolio vs IHSG Benchmark"
+              subtitle="Slicer periode 1M–ALL & mode Return % atau Nilai IDR"
+              badgeText="ECharts Analytics"
+              points={portfolioEquityPoints}
+              portfolioLabel={activePortfolio.name}
+              benchmarkLabel="IHSG (^JKSE)"
+              height={290}
+              exportFilename={`WealthTerminal_${activePortfolio.name.replace(/\s+/g, '_')}_Equity`}
+              testId="portfolio-equity-curve"
+            />
+            <FinancialWaterfall
+              title="Jembatan Atribusi Nilai & P/L Portofolio (NAV Bridge)"
+              subtitle="Kontribusi Modal, Unrealized P/L per Emiten, Realized P/L & Dividen"
+              badgeText="Waterfall Bridge"
+              steps={portfolioWaterfallSteps}
+              height={290}
+              exportFilename={`WealthTerminal_${activePortfolio.name.replace(/\s+/g, '_')}_Waterfall`}
+              testId="portfolio-attribution-waterfall"
+            />
+            <FinancialAreaChart
+              title="Kurva Drawdown Historis Portofolio (%)"
+              subtitle="Penurunan dari puncak tertinggi (Underwater Curve)"
+              badgeText="Risk Telemetry"
+              labels={fullPortfolioAligned.series.map((s) => s.date)}
+              values={fullPortfolioAligned.series.map((s) => Number(s.drawdownPct.toFixed(2)))}
+              seriesName="Drawdown (%)"
+              tone="negative"
+              yAxisSuffix="%"
+              height={250}
+              exportFilename={`WealthTerminal_${activePortfolio.name.replace(/\s+/g, '_')}_Drawdown`}
+              testId="portfolio-drawdown-area"
+            />
+            <FinancialBarChart
+              title="Distribusi Bobot & Imbal Hasil Posisi Aktif"
+              subtitle="Bobot Portofolio (%) vs Unrealized Return (%) per Emiten"
+              badgeText="Holdings Attribution"
+              categories={holdingWeightBars.categories}
+              horizontal
+              series={[
+                { name: 'Bobot Ekuitas (%)', values: holdingWeightBars.weights },
+                { name: 'Unrealized P/L (%)', values: holdingWeightBars.pnlPct, colorBySign: true },
+              ]}
+              valueSuffix="%"
+              height={250}
+              exportFilename={`WealthTerminal_${activePortfolio.name.replace(/\s+/g, '_')}_Weights`}
+              testId="portfolio-weights-bar"
+            />
+          </div>
+        </Panel>
+      )}
+
       {activePortfolio && (
         <PortfolioHealthDiagnosticsPanel
           portfolio={activePortfolio}
@@ -804,7 +923,7 @@ export function PortfolioDetailPage() {
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                        {r.intelligentLots} lot ({r.intelligentShares.toLocaleString('id-ID')} lbr)
+                        {r.intelligentLots} lot ({r.intelligentShares.toLocaleString('id-ID')} lembar)
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#475569] dark:text-[#8C95AA]">
                         {r.estimatedBrokerFeeIdr + r.estimatedSellTaxIdr > 0
@@ -1007,7 +1126,7 @@ export function HoldingsPage() {
                       <td className="px-1.5 py-2 text-right font-mono tabular-nums whitespace-nowrap">
                         <div>{h.lots.toLocaleString('id-ID')} lot</div>
                         <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">
-                          {h.units.toLocaleString('id-ID')} lbr
+                          {h.units.toLocaleString('id-ID')} lembar
                         </div>
                       </td>
                       <td className={`px-1.5 py-2 text-right font-mono tabular-nums whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>{formatIDR(h.avgCost)}</td>

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { TerminalProvider } from './context/TerminalContext.tsx';
+import { QuantLabProvider } from './context/QuantLabContext.tsx';
 import { TerminalShell } from './components/layout/TerminalShell.tsx';
 import { TableSkeleton } from './components/ui/TerminalPrimitives.tsx';
 
@@ -36,6 +37,42 @@ const JournalPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m
 const ReportsPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.ReportsPage })));
 const DataCenterPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.DataCenterPage })));
 const SettingsPage = lazy(() => import('./pages/WorkspaceToolsPages.tsx').then((m) => ({ default: m.SettingsPage })));
+const QuantBacktestingDashboardPage = lazy(() =>
+  import('./pages/quant/BacktestingDashboardPage.tsx').then((m) => ({ default: m.BacktestingDashboardPage }))
+);
+const QuantStrategyBuilderPage = lazy(() =>
+  import('./pages/quant/StrategyBuilderPage.tsx').then((m) => ({ default: m.StrategyBuilderPage }))
+);
+const QuantStrategyLibraryPage = lazy(() =>
+  import('./pages/quant/StrategyLibraryPage.tsx').then((m) => ({ default: m.StrategyLibraryPage }))
+);
+const QuantMarketDataPage = lazy(() =>
+  import('./pages/quant/MarketDataAndIndicatorsPages.tsx').then((m) => ({ default: m.MarketDataPage }))
+);
+const QuantIndicatorsExplorerPage = lazy(() =>
+  import('./pages/quant/MarketDataAndIndicatorsPages.tsx').then((m) => ({ default: m.IndicatorsExplorerPage }))
+);
+const QuantOptimizationPage = lazy(() =>
+  import('./pages/quant/OptimizationAndWalkForwardPages.tsx').then((m) => ({ default: m.OptimizationPage }))
+);
+const QuantWalkForwardPage = lazy(() =>
+  import('./pages/quant/OptimizationAndWalkForwardPages.tsx').then((m) => ({ default: m.WalkForwardPage }))
+);
+const QuantMonteCarloPage = lazy(() =>
+  import('./pages/quant/MonteCarloAndPortfolioPages.tsx').then((m) => ({ default: m.MonteCarloPage }))
+);
+const QuantPortfolioBacktestPage = lazy(() =>
+  import('./pages/quant/MonteCarloAndPortfolioPages.tsx').then((m) => ({ default: m.PortfolioBacktestPage }))
+);
+const QuantTradeJournalPage = lazy(() =>
+  import('./pages/quant/TradeJournalPerformanceRiskPages.tsx').then((m) => ({ default: m.TradeJournalPage }))
+);
+const QuantPerformanceAnalyticsPage = lazy(() =>
+  import('./pages/quant/TradeJournalPerformanceRiskPages.tsx').then((m) => ({ default: m.PerformanceAnalyticsPage }))
+);
+const QuantRiskAnalysisPage = lazy(() =>
+  import('./pages/quant/TradeJournalPerformanceRiskPages.tsx').then((m) => ({ default: m.RiskAnalysisPage }))
+);
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -95,42 +132,56 @@ export default function App() {
   return (
     <BrowserRouter>
       <TerminalProvider>
-        <TerminalShell>
-          <TerminalErrorBoundary>
-            <Suspense fallback={<RouteFallback />}>
-              <Routes>
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/portfolio" element={<PortfolioListPage />} />
-                <Route path="/portfolio/:id" element={<PortfolioDetailPage />} />
-                <Route path="/holdings" element={<HoldingsPage />} />
-                <Route path="/transactions" element={<TransactionsPage />} />
-                <Route path="/markets" element={<MarketsPage />} />
-                <Route path="/stocks" element={<StocksListPage />} />
-                <Route path="/stocks/:symbol" element={<StockDetailPage />} />
-                <Route path="/screener" element={<ScreenerPage />} />
-                <Route path="/research" element={<ResearchPage />} />
-                <Route path="/valuation" element={<ValuationPage />} />
-                <Route path="/technical" element={<TechnicalPage />} />
-                <Route path="/dividends" element={<DividendsPage />} />
-                <Route path="/sectors" element={<SectorsPage />} />
-                <Route path="/risk" element={<RiskPage />} />
-                <Route path="/backtest" element={<BacktestBuilderPage />} />
-                <Route path="/backtest/:id" element={<BacktestDetailPage />} />
-                <Route path="/quant-lab" element={<QuantLabPage />} />
-                <Route path="/derivatives-bonds" element={<FixedIncomeDerivativesPage />} />
-                <Route path="/academy" element={<AcademicResearchLabPage />} />
-                <Route path="/learning" element={<LearningHubPage />} />
-                <Route path="/watchlists" element={<WatchlistsPage />} />
-                <Route path="/journal" element={<JournalPage />} />
-                <Route path="/reports" element={<ReportsPage />} />
-                <Route path="/data-center" element={<DataCenterPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Routes>
-            </Suspense>
-          </TerminalErrorBoundary>
-        </TerminalShell>
+        <QuantLabProvider>
+          <TerminalShell>
+            <TerminalErrorBoundary>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/portfolio" element={<PortfolioListPage />} />
+                  <Route path="/portfolio/:id" element={<PortfolioDetailPage />} />
+                  <Route path="/holdings" element={<HoldingsPage />} />
+                  <Route path="/transactions" element={<TransactionsPage />} />
+                  <Route path="/markets" element={<MarketsPage />} />
+                  <Route path="/stocks" element={<StocksListPage />} />
+                  <Route path="/stocks/:symbol" element={<StockDetailPage />} />
+                  <Route path="/screener" element={<ScreenerPage />} />
+                  <Route path="/research" element={<ResearchPage />} />
+                  <Route path="/valuation" element={<ValuationPage />} />
+                  <Route path="/technical" element={<TechnicalPage />} />
+                  <Route path="/dividends" element={<DividendsPage />} />
+                  <Route path="/sectors" element={<SectorsPage />} />
+                  <Route path="/risk" element={<RiskPage />} />
+                  <Route path="/backtest" element={<BacktestBuilderPage />} />
+                  <Route path="/backtest/:id" element={<BacktestDetailPage />} />
+                  <Route path="/quant-lab" element={<QuantLabPage />} />
+                  <Route path="/quant-lab/backtesting" element={<QuantBacktestingDashboardPage />} />
+                  <Route path="/quant-lab/strategy-builder" element={<QuantStrategyBuilderPage />} />
+                  <Route path="/quant-lab/strategy-library" element={<QuantStrategyLibraryPage />} />
+                  <Route path="/quant-lab/market-data" element={<QuantMarketDataPage />} />
+                  <Route path="/quant-lab/indicators" element={<QuantIndicatorsExplorerPage />} />
+                  <Route path="/quant-lab/optimization" element={<QuantOptimizationPage />} />
+                  <Route path="/quant-lab/walk-forward" element={<QuantWalkForwardPage />} />
+                  <Route path="/quant-lab/monte-carlo" element={<QuantMonteCarloPage />} />
+                  <Route path="/quant-lab/portfolio" element={<QuantPortfolioBacktestPage />} />
+                  <Route path="/quant-lab/trade-journal" element={<QuantTradeJournalPage />} />
+                  <Route path="/quant-lab/performance" element={<QuantPerformanceAnalyticsPage />} />
+                  <Route path="/quant-lab/risk" element={<QuantRiskAnalysisPage />} />
+                  <Route path="/derivatives-bonds" element={<FixedIncomeDerivativesPage />} />
+                  <Route path="/academy" element={<AcademicResearchLabPage />} />
+                  <Route path="/learning" element={<LearningHubPage />} />
+                  <Route path="/watchlists" element={<WatchlistsPage />} />
+                  <Route path="/journal" element={<JournalPage />} />
+                  <Route path="/reports" element={<ReportsPage />} />
+                  <Route path="/data-center" element={<DataCenterPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                </Routes>
+              </Suspense>
+            </TerminalErrorBoundary>
+          </TerminalShell>
+        </QuantLabProvider>
       </TerminalProvider>
     </BrowserRouter>
   );

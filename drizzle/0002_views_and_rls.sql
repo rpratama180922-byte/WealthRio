@@ -60,3 +60,34 @@ CREATE POLICY user_isolation_portfolios ON portfolios
 DROP POLICY IF EXISTS user_isolation_transactions ON transactions;
 CREATE POLICY user_isolation_transactions ON transactions
   USING (user_id::text = current_setting('app.current_user_id', true));
+
+ALTER TABLE quant_strategies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE backtest_configs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE optimization_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE walk_forward_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE monte_carlo_runs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS user_isolation_backtest_runs ON backtest_runs;
+CREATE POLICY user_isolation_backtest_runs ON backtest_runs
+  USING (user_id::text = current_setting('app.current_user_id', true));
+
+DROP POLICY IF EXISTS user_isolation_quant_strategies ON quant_strategies;
+CREATE POLICY user_isolation_quant_strategies ON quant_strategies
+  USING (user_id::text = current_setting('app.current_user_id', true));
+
+DROP POLICY IF EXISTS user_isolation_backtest_configs ON backtest_configs;
+CREATE POLICY user_isolation_backtest_configs ON backtest_configs
+  USING (user_id::text = current_setting('app.current_user_id', true));
+
+DROP POLICY IF EXISTS user_isolation_optimization_runs ON optimization_runs;
+CREATE POLICY user_isolation_optimization_runs ON optimization_runs
+  USING (user_id::text = current_setting('app.current_user_id', true));
+
+DROP POLICY IF EXISTS user_isolation_walk_forward_runs ON walk_forward_runs;
+CREATE POLICY user_isolation_walk_forward_runs ON walk_forward_runs
+  USING (user_id::text = current_setting('app.current_user_id', true));
+
+DROP POLICY IF EXISTS user_isolation_monte_carlo_runs ON monte_carlo_runs;
+CREATE POLICY user_isolation_monte_carlo_runs ON monte_carlo_runs
+  USING (user_id::text = current_setting('app.current_user_id', true));
+

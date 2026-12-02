@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import type { Data, Layout } from 'plotly.js-dist-min';
 import { ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { useTerminal } from '../context/TerminalContext.tsx';
 import { fetchJson } from '../lib/apiClient.ts';
@@ -18,6 +19,13 @@ import {
 } from '../lib/quantModels.ts';
 import { VolatilityAnalysisCard } from '../components/risk/VolatilityAnalysisCard.tsx';
 import { PortfolioOptimizerPanel } from '../components/risk/PortfolioOptimizerPanel.tsx';
+import {
+  FinancialAreaChart,
+  FinancialBarChart,
+  FinancialCorrelationMatrix,
+  PlotlyChartBox,
+} from '../components/charts/index.ts';
+import { buildVarLossDistribution, exportChartDatasetCSV } from '../lib/chartEngine.ts';
 
 export function RiskPage() {
   const { activePortfolio, stocks, settings } = useTerminal();
@@ -27,6 +35,7 @@ export function RiskPage() {
   const [rfRatePct, setRfRatePct] = useState(6.0);
   const [varConfidence, setVarConfidence] = useState<'95' | '99'>('95');
   const [matrixMode, setMatrixMode] = useState<'CORR' | 'COV'>('CORR');
+  const [selectedPair, setSelectedPair] = useState<{ rowSymbol: string; colSymbol: string; value: number } | null>(null);
   const [factorModel, setFactorModel] = useState<'CAPM' | 'FF3' | 'CARHART4' | 'FF5'>('FF5');
   const [factorTarget, setFactorTarget] = useState<string>('PORTFOLIO');
 
@@ -238,9 +247,9 @@ export function RiskPage() {
     return Math.max(0, ...Array.from(secMap.values()));
   }, [holdings]);
 
-  // Pairwise correlation / covariance matrix across top 6 holdings
-  const corrSymbols = holdings.slice(0, 6).map((h) => h.symbol);
-  const matrixData = useMemo(() => {
+  // Pairwise correlation / covariance matrix across top 8 holdings
+  const corrSymbols = holdings.slice(0, 8).map((h) => h.symbol);
+  const corrMatrix = useMemo(() => {
     const metric = (a: number[], b: number[]) => {
       const n = Math.min(a.length, b.length);
       if (n < 5) return 0;
@@ -257,68 +266,68 @@ export function RiskPage() {
         db += xb * xb;
       }
       if (matrixMode === 'COV') {
-        // Annualized covariance in %^2 units scaled cleanly (e.g. 252 * 10000)
-        return Number(((num / (n - 1)) * 252 * 100).toFixed(2));
+        return Number(((num / (n - 1)) * 252 * 100).toFixed(4));
       }
-      return da > 0 && db > 0 ? num / Math.sqrt(da * db) : 0;
+      return da > 0 && db > 0 ? Number((num / Math.sqrt(da * db)).toFixed(3)) : 0;
     };
 
-    const data: Array<[number, number, number]> = [];
-    for (let i = 0; i < corrSymbols.length; i++) {
-      for (let j = 0; j < corrSymbols.length; j++) {
-        const c = metric(symReturnsMap[corrSymbols[i]] ?? [], symReturnsMap[corrSymbols[j]] ?? []);
-        data.push([i, j, Number(c.toFixed(2))]);
-      }
-    }
-    return data;
+    return corrSymbols.map((rowSym) =>
+      corrSymbols.map((colSym) => metric(symReturnsMap[rowSym] ?? [], symReturnsMap[colSym] ?? []))
+    );
   }, [corrSymbols, symReturnsMap, matrixMode]);
 
-  const heatmapOption = useMemo(
-    () => ({
-      tooltip: { position: 'top' },
-      grid: { left: 60, right: 20, top: 20, bottom: 45 },
-      xAxis: { type: 'category', data: corrSymbols, splitArea: { show: true } },
-      yAxis: { type: 'category', data: corrSymbols, splitArea: { show: true } },
-      visualMap: {
-        min: matrixMode === 'COV' ? 0 : -1,
-        max: matrixMode === 'COV' ? Math.max(5, ...matrixData.map((d) => d[2])) : 1,
-        calculable: false,
-        orient: 'horizontal',
-        left: 'center',
-        bottom: 0,
-        inRange: matrixMode === 'COV' ? { color: ['#1B2030', '#6C7CFF', '#E5A93B'] } : { color: ['#F05A66', '#1B2030', '#1FD195'] },
-      },
-      series: [
-        {
-          name: matrixMode === 'COV' ? 'Kovarians (Ann. ×100)' : 'Korelasi',
-          type: 'heatmap',
-          data: matrixData,
-          label: { show: true },
-        },
-      ],
-    }),
-    [corrSymbols, matrixData, matrixMode]
-  );
+  const varBins = useMemo(() => {
+    const pctReturns = portReturns.map((r) => r * 100);
+    return buildVarLossDistribution(pctReturns, risk.historicalVar95Pct, risk.historicalVar99Pct, 24);
+  }, [portReturns, risk.historicalVar95Pct, risk.historicalVar99Pct]);
 
-  const ddOption = useMemo(
-    () => ({
-      tooltip: { trigger: 'axis' },
-      grid: { left: 48, right: 20, top: 20, bottom: 28 },
-      xAxis: { type: 'category', data: dates },
-      yAxis: { type: 'value', max: 0 },
-      series: [
+  const { varPlotlyData, varPlotlyLayout } = useMemo<{
+    varPlotlyData: Data[];
+    varPlotlyLayout: Partial<Layout>;
+  }>(() => {
+    if (varBins.length === 0) return { varPlotlyData: [], varPlotlyLayout: {} };
+    const var95x = -Math.abs(risk.historicalVar95Pct);
+    const var99x = -Math.abs(risk.historicalVar99Pct);
+    const maxFreq = Math.max(1, ...varBins.map((b) => b.count));
+    return {
+      varPlotlyData: [
         {
-          name: 'Drawdown (%)',
-          type: 'line',
-          data: risk.drawdownSeries.map((v) => Number(v.toFixed(2))),
-          showSymbol: false,
-          lineStyle: { color: '#F05A66', width: 1.5 },
-          areaStyle: { color: 'rgba(225, 91, 100, 0.2)' },
+          type: 'bar',
+          name: 'Frekuensi Return Harian',
+          x: varBins.map((b) => Number(b.midpoint.toFixed(2))),
+          y: varBins.map((b) => b.count),
+          marker: {
+            color: varBins.map((b) =>
+              b.zone === 'tail99' ? '#DC2626' : b.zone === 'tail95' ? '#F59E0B' : '#3B82F6'
+            ),
+          },
+          hovertemplate: 'Return: %{x:.2f}%<br>Hari: %{y}<extra></extra>',
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: `VaR 95% (${var95x.toFixed(2)}%)`,
+          x: [var95x, var95x],
+          y: [0, maxFreq],
+          line: { color: '#F59E0B', width: 2, dash: 'dash' },
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: `VaR 99% (${var99x.toFixed(2)}%)`,
+          x: [var99x, var99x],
+          y: [0, maxFreq],
+          line: { color: '#EF4444', width: 2, dash: 'dot' },
         },
       ],
-    }),
-    [dates, risk.drawdownSeries]
-  );
+      varPlotlyLayout: {
+        xaxis: { title: { text: 'Return Harian Portofolio (%)' } },
+        yaxis: { title: { text: 'Frekuensi (Hari Bursa)' } },
+        bargap: 0.08,
+        margin: { t: 28, r: 18, b: 44, l: 50 },
+      },
+    };
+  }, [varBins, risk.historicalVar95Pct, risk.historicalVar99Pct]);
 
   const equityVal = activePortfolio?.summary.equityValue ?? 0;
   const betaEff = risk.beta ?? 1;
@@ -619,6 +628,30 @@ export function RiskPage() {
             </tbody>
           </table>
         </div>
+        {eulerVar.eulerBreakdown.length > 0 && (
+          <div className="p-3 border-t border-[#E2E7F0] dark:border-[#232A3B]">
+            <FinancialBarChart
+              title={`Kontribusi Risiko Euler VaR vs Bobot Ekuitas (${varConfidence}%)`}
+              subtitle="Identifikasi emiten penyumbang risiko terbesar relatif terhadap bobot modal"
+              badgeText="Euler Decomposition"
+              categories={eulerVar.eulerBreakdown.map((r) => r.symbol)}
+              series={[
+                {
+                  name: 'Kontribusi Risiko (%)',
+                  values: eulerVar.eulerBreakdown.map((r) => Number(r.riskContributionPct.toFixed(1))),
+                },
+                {
+                  name: 'Bobot Modal (%)',
+                  values: eulerVar.eulerBreakdown.map((r) => Number(r.weightPct.toFixed(1))),
+                },
+              ]}
+              valueSuffix="%"
+              height={220}
+              exportFilename="WealthTerminal_EulerRiskContribution"
+              testId="euler-risk-bar-chart"
+            />
+          </div>
+        )}
       </Panel>
 
       {/* Asset Pricing: CAPM SML & Empirical Fama-French / Carhart Regression */}
@@ -716,7 +749,7 @@ export function RiskPage() {
         </Panel>
       </div>
 
-      {/* Charts: Correlation/Covariance Matrix & Historical Drawdown */}
+      {/* Charts: Correlation/Covariance Matrix, Drawdown Area & Plotly VaR Tail Loss */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Panel>
           <SectionHeader
@@ -734,18 +767,64 @@ export function RiskPage() {
               />
             }
           />
-          <div className="p-3">
-            <EChartBox option={heatmapOption} height={310} testId="risk-correlation-chart" />
+          <div className="p-3 space-y-2">
+            <FinancialCorrelationMatrix
+              symbols={corrSymbols}
+              matrix={corrMatrix}
+              mode={matrixMode}
+              height={310}
+              exportFilename={`WealthTerminal_${matrixMode}_Matrix`}
+              onSelectPair={(pair) => setSelectedPair(pair)}
+              testId="risk-correlation-chart"
+            />
+            {selectedPair && (
+              <div className="px-3 py-1.5 rounded border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/40 text-[11px] font-mono flex items-center justify-between">
+                <span>
+                  Pasangan Dipilih: <strong>{selectedPair.rowSymbol}</strong> ↔ <strong>{selectedPair.colSymbol}</strong>
+                </span>
+                <span className="font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                  {matrixMode === 'CORR'
+                    ? `ρ = ${selectedPair.value.toFixed(2)}`
+                    : `Cov = ${selectedPair.value.toFixed(4)}`}
+                </span>
+              </div>
+            )}
           </div>
         </Panel>
 
-        <Panel>
-          <SectionHeader title="Kurva Drawdown Portofolio (%)" meta={[`VaR 99%: ${formatPct(risk.historicalVar99Pct)}`]} />
-          <div className="p-3">
-            <EChartBox option={ddOption} height={310} testId="risk-drawdown-chart" />
-          </div>
-        </Panel>
+        <FinancialAreaChart
+          title="Kurva Drawdown Portofolio (%)"
+          subtitle="Penurunan historis dari puncak ekuitas dengan zoom interaktif"
+          badgeText={`VaR 99%: ${formatPct(risk.historicalVar99Pct)}`}
+          labels={dates}
+          values={risk.drawdownSeries.map((v) => Number(v.toFixed(2)))}
+          seriesName="Drawdown (%)"
+          tone="negative"
+          yAxisSuffix="%"
+          height={310}
+          exportFilename="WealthTerminal_Risk_Drawdown"
+          testId="risk-drawdown-chart"
+        />
       </div>
+
+      <PlotlyChartBox
+        title="Distribusi Return Harian & Zona Risiko Ekor (VaR 95% / 99%)"
+        subtitle="Visualisasi probabilitas kerugian harian ekstrem di sisi kiri distribusi (Plotly Scientific)"
+        badgeText={`CVaR 95%: ${formatPct(risk.cvar95Pct)}`}
+        data={varPlotlyData}
+        layout={varPlotlyLayout}
+        height={295}
+        empty={varBins.length === 0}
+        exportFilename="WealthTerminal_VaR_TailDistribution"
+        onExportCsv={() =>
+          exportChartDatasetCSV(
+            'WealthTerminal_VaR_TailDistribution',
+            ['Bin_Mid_%', 'Start_%', 'End_%', 'Days', 'Freq_%', 'Zone'],
+            varBins.map((b) => [b.midpoint.toFixed(3), b.start.toFixed(3), b.end.toFixed(3), b.count, b.frequencyPct, b.zone])
+          )
+        }
+        testId="risk-var-tail-plotly"
+      />
     </div>
   );
 }

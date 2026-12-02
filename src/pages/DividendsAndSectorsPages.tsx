@@ -11,6 +11,12 @@ import {
   TableSkeleton,
 } from '../components/ui/TerminalPrimitives.tsx';
 import { formatIDR, formatCompactIDR, formatPct } from '../lib/finance.ts';
+import {
+  AnalyticalViewsBar,
+  FinancialBarChart,
+  FinancialScatterChart,
+  FinancialTreemap,
+} from '../components/charts/index.ts';
 
 interface DividendEventRow {
   id: string;
@@ -227,6 +233,7 @@ export function SectorsPage() {
   const { activePortfolio } = useTerminal();
   const [sectorsData, setSectorsData] = useState<SectorItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedSector, setSelectedSector] = useState<string | null>(null);
 
   useEffect(() => {
     fetchJson<{ sectors?: SectorItem[] }>('/api/market/sectors')
@@ -247,45 +254,98 @@ export function SectorsPage() {
     return m;
   }, [activePortfolio]);
 
-  const heatmapOption = useMemo(
-    () => ({
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      legend: { data: ['1 Bulan (%)', '3 Bulan (%)', '1 Tahun (%)'], top: 0 },
-      grid: { left: 150, right: 24, top: 32, bottom: 25 },
-      xAxis: { type: 'value' },
-      yAxis: {
-        type: 'category',
-        data: sectorsData.map((s) => s.nameId),
-      },
-      series: [
-        { name: '1 Bulan (%)', type: 'bar', data: sectorsData.map((s) => Number(s.avg1MPct.toFixed(2))), itemStyle: { color: '#6C7CFF' } },
-        { name: '3 Bulan (%)', type: 'bar', data: sectorsData.map((s) => Number(s.avg3MPct.toFixed(2))), itemStyle: { color: '#22D3EE' } },
-        { name: '1 Tahun (%)', type: 'bar', data: sectorsData.map((s) => Number(s.avg1YPct.toFixed(2))), itemStyle: { color: '#1FD195' } },
-      ],
-    }),
-    [sectorsData]
-  );
-
   return (
     <div className="space-y-4">
       <PageHeader
         title="Sector Rotation — Peta Kinerja 11 Sektor BEI"
-        subtitle="Lihat sektor mana yang lagi leading di market, bandingkan valuasinya, dan cek eksposur di portfolio Anda."
+        subtitle="Klik sektor pada treemap, scatter rotasi, atau grafik batang untuk cross-filter matriks valuasi & eksposur portofolio."
       />
+
+      <AnalyticalViewsBar
+        scope="sectors"
+        currentFilters={{ selectedSector: selectedSector ?? undefined }}
+        activeFilterLabels={selectedSector ? [`Sektor: ${selectedSector}`] : []}
+        onApplyView={(f) => setSelectedSector(f.selectedSector ?? null)}
+        onResetFilters={() => setSelectedSector(null)}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Panel>
+          <SectionHeader title="Treemap Kapitalisasi & Kinerja 11 Sektor IDX-IC" meta={['Klik untuk Cross-Filter']} />
+          <div className="p-3">
+            <FinancialTreemap
+              loading={loading}
+              height={320}
+              selectedNodeId={selectedSector}
+              nodes={sectorsData.map((s) => ({
+                id: s.nameId,
+                name: s.nameId,
+                value: s.totalMarketCap,
+                changePct: s.avg1MPct,
+                meta: `${s.stockCount} emiten · 1T: ${formatPct(s.avg1YPct)}`,
+              }))}
+              onSelectNode={(n) => setSelectedSector((prev) => (prev === n.id ? null : n.id))}
+              exportFilename="WealthTerminal_Sectors_Treemap"
+              testId="sectors-treemap-chart"
+            />
+          </div>
+        </Panel>
+
+        <Panel>
+          <SectionHeader title="Kuadran Rotasi Sektor (1 Bulan % vs 3 Bulan %)" meta={['Ukuran = Market Cap']} />
+          <div className="p-3">
+            <FinancialScatterChart
+              loading={loading}
+              height={320}
+              xLabel="Return 1 Bulan"
+              yLabel="Return 3 Bulan"
+              xSuffix="%"
+              ySuffix="%"
+              highlightId={selectedSector}
+              points={sectorsData.map((s) => ({
+                id: s.nameId,
+                label: s.code,
+                group: s.nameId,
+                x: s.avg1MPct,
+                y: s.avg3MPct,
+                size: s.totalMarketCap,
+                meta: `1T: ${formatPct(s.avg1YPct)} · Avg PER: ${s.avgPer ? `${s.avgPer.toFixed(1)}x` : '—'}`,
+              }))}
+              onPointClick={(pt) => setSelectedSector((prev) => (prev === pt.id ? null : pt.id))}
+              exportFilename="WealthTerminal_Sectors_Rotation"
+              testId="sectors-rotation-scatter"
+            />
+          </div>
+        </Panel>
+      </div>
 
       <Panel>
         <SectionHeader title="Performa & Rotasi Lintas 11 Sektor IDX-IC" meta={['Return Rata-rata 1B, 3B, 1T']} />
         <div className="p-3">
-          {loading ? (
-            <TableSkeleton rows={6} cols={4} />
-          ) : (
-            <EChartBox option={heatmapOption} height={360} testId="sectors-comparison-chart" />
-          )}
+          <FinancialBarChart
+            loading={loading}
+            horizontal
+            height={360}
+            highlightCategory={selectedSector}
+            categories={sectorsData.map((s) => s.nameId)}
+            series={[
+              { name: '1 Bulan (%)', values: sectorsData.map((s) => Number(s.avg1MPct.toFixed(2))), color: '#3B82F6' },
+              { name: '3 Bulan (%)', values: sectorsData.map((s) => Number(s.avg3MPct.toFixed(2))), color: '#22D3EE' },
+              { name: '1 Tahun (%)', values: sectorsData.map((s) => Number(s.avg1YPct.toFixed(2))), color: '#16A34A' },
+            ]}
+            valueSuffix="%"
+            onBarClick={(p) => setSelectedSector((prev) => (prev === p.category ? null : p.category))}
+            exportFilename="WealthTerminal_Sectors_Comparison"
+            testId="sectors-comparison-chart"
+          />
         </div>
       </Panel>
 
       <Panel>
-        <SectionHeader title="Matriks Valuasi, Pertumbuhan & Eksposur Portofolio per Sektor" />
+        <SectionHeader
+          title="Matriks Valuasi, Pertumbuhan & Eksposur Portofolio per Sektor"
+          meta={selectedSector ? [`Sorot: ${selectedSector}`] : ['Semua 11 Sektor']}
+        />
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -304,8 +364,16 @@ export function SectorsPage() {
             <tbody>
               {sectorsData.map((s) => {
                 const portW = portfolioSectorWeight.get(s.nameId) ?? 0;
+                const isSelected = selectedSector === s.nameId;
+                const dimmed = selectedSector !== null && !isSelected;
                 return (
-                  <tr key={s.code} className="wt-table-row">
+                  <tr
+                    key={s.code}
+                    onClick={() => setSelectedSector((prev) => (prev === s.nameId ? null : s.nameId))}
+                    className={`wt-table-row cursor-pointer transition-opacity ${
+                      isSelected ? 'bg-[var(--wt-blue)]/10' : dimmed ? 'opacity-45' : ''
+                    }`}
+                  >
                     <td className="px-4 py-2.5">
                       <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{s.nameId}</div>
                       <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
@@ -336,7 +404,7 @@ export function SectorsPage() {
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#0D946C] dark:text-[#1FD195]">
                       {s.avgDividendYieldPct ? `${s.avgDividendYieldPct.toFixed(2)}%` : '—'}
                     </td>
-                    <td className="px-3 py-2.5 font-mono">
+                    <td className="px-3 py-2.5 font-mono" onClick={(e) => e.stopPropagation()}>
                       {s.topPerformer ? (
                         <Link
                           to={`/stocks/${s.topPerformer.symbol}`}

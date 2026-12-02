@@ -23,7 +23,6 @@ import {
   AdaptiveColumnToggle,
   LightweightPriceChart,
   RangeTrackBar,
-  EChartBox,
   TableSkeleton,
   EmptyState,
   type LWBar,
@@ -44,6 +43,14 @@ import { calculateExtendedValuationSuite } from '../lib/quantExpansion.ts';
 import { calculateTwoStageDDM, calculateAPVValuation } from '../lib/quantModels.ts';
 import { buildFundamentalNarrativeReport } from '../lib/fundamentalNarrative.ts';
 import { FundamentalNarrativePanel } from '../components/research/FundamentalNarrativePanel.tsx';
+import {
+  AnalyticalViewsBar,
+  FinancialBarChart,
+  FinancialLineChart,
+  FinancialTreemap,
+  FinancialWaterfall,
+} from '../components/charts/index.ts';
+import { buildDcfValuationBridge } from '../lib/chartEngine.ts';
 
 function SortArrow({ active, dir }: { active: boolean; dir: 'asc' | 'desc' }) {
   if (!active) return <ArrowUpDown className="w-3 h-3 opacity-45 shrink-0" aria-hidden="true" />;
@@ -59,6 +66,8 @@ export function MarketsPage() {
   const { overview, stocks, marketLoading, syncLiveMarket, syncingLive, lastSyncedAt } = useTerminal();
   const [selectedIndex, setSelectedIndex] = useState('^JKSE');
   const [indexBars, setIndexBars] = useState<LWBar[]>([]);
+  const [selectedSector, setSelectedSector] = useState<string>('ALL');
+  const [indexMembershipFilter, setIndexMembershipFilter] = useState<string>('ALL');
 
   const syncEpoch = overview?.freshness?.lastSyncedAt ?? lastSyncedAt ?? overview?.freshness?.latestDate;
 
@@ -74,6 +83,54 @@ export function MarketsPage() {
   const syncedTimeStr = lastSyncedAt
     ? new Date(lastSyncedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
     : null;
+
+  const indexScopedStocks = useMemo(() => {
+    if (indexMembershipFilter === 'ALL') return stocks;
+    if (indexMembershipFilter === 'ISSI') return stocks.filter((s) => s.isSyariah);
+    return stocks.filter((s) => s.indicesMembership.includes(indexMembershipFilter));
+  }, [stocks, indexMembershipFilter]);
+
+  const sectorStats = useMemo(() => {
+    const map = new Map<
+      string,
+      { sector: string; totalCap: number; weightedChangeNum: number; adv: number; dec: number; unch: number; totalVolValue: number; count: number }
+    >();
+    for (const s of indexScopedStocks) {
+      const key = s.sectorName || 'Lainnya';
+      const cur = map.get(key) ?? {
+        sector: key,
+        totalCap: 0,
+        weightedChangeNum: 0,
+        adv: 0,
+        dec: 0,
+        unch: 0,
+        totalVolValue: 0,
+        count: 0,
+      };
+      const cap = Math.max(1e9, s.marketCap ?? 0);
+      cur.totalCap += cap;
+      cur.weightedChangeNum += cap * s.changePct;
+      cur.totalVolValue += s.tradingValue || 0;
+      cur.count += 1;
+      if (s.changePct > 0.0001) cur.adv += 1;
+      else if (s.changePct < -0.0001) cur.dec += 1;
+      else cur.unch += 1;
+      map.set(key, cur);
+    }
+    return Array.from(map.values()).sort((a, b) => b.totalCap - a.totalCap);
+  }, [indexScopedStocks]);
+
+  const filteredStocks = useMemo(() => {
+    if (selectedSector === 'ALL') return indexScopedStocks;
+    return indexScopedStocks.filter((s) => s.sectorName === selectedSector);
+  }, [indexScopedStocks, selectedSector]);
+
+  const filteredTopMovers = useMemo(() => {
+    const gainers = [...filteredStocks].sort((a, b) => b.changePct - a.changePct).slice(0, 6);
+    const losers = [...filteredStocks].sort((a, b) => a.changePct - b.changePct).slice(0, 6);
+    const active = [...filteredStocks].sort((a, b) => (b.tradingValue ?? 0) - (a.tradingValue ?? 0)).slice(0, 6);
+    return { gainers, losers, active };
+  }, [filteredStocks]);
 
   return (
     <div className="space-y-4">
@@ -153,21 +210,154 @@ export function MarketsPage() {
         </div>
       </Panel>
 
+      {/* Power BI Interactive Cross-Filter Studio */}
+      <AnalyticalViewsBar
+        scope="markets"
+        currentFilters={{
+          selectedSector,
+          indexFilter: indexMembershipFilter,
+        }}
+        activeFilterLabels={[
+          ...(indexMembershipFilter !== 'ALL' ? [`Indeks: ${indexMembershipFilter}`] : []),
+          ...(selectedSector !== 'ALL' ? [`Sektor: ${selectedSector}`] : []),
+        ]}
+        onApplyView={(f) => {
+          setSelectedSector(f.selectedSector ?? 'ALL');
+          setIndexMembershipFilter(f.indexFilter ?? 'ALL');
+        }}
+        onResetFilters={() => {
+          setSelectedSector('ALL');
+          setIndexMembershipFilter('ALL');
+        }}
+      />
+
+      <Panel>
+        <SectionHeader
+          title="Intelijen Lintas Sektor & Breadth BEI (Klik Sektor untuk Cross-Filter)"
+          meta={[
+            `${filteredStocks.length} Emiten Aktif`,
+            selectedSector === 'ALL' ? 'Semua Sektor' : `Filter: ${selectedSector}`,
+          ]}
+          actions={
+            <SegmentedControl
+              value={indexMembershipFilter}
+              onChange={setIndexMembershipFilter}
+              ariaLabel="Slicer keanggotaan indeks"
+              options={[
+                { value: 'ALL', label: 'Semua' },
+                { value: 'LQ45', label: 'LQ45' },
+                { value: 'IDX30', label: 'IDX30' },
+                { value: 'ISSI', label: 'Syariah' },
+              ]}
+            />
+          }
+        />
+        <div className="p-3 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <FinancialTreemap
+            title="Treemap Kapitalisasi & Sentimen Sektor"
+            subtitle="Klik sektor untuk memfilter Market Breadth, Volume & Top Movers di bawah"
+            height={285}
+            loading={marketLoading}
+            selectedNodeId={selectedSector === 'ALL' ? null : selectedSector}
+            nodes={sectorStats.map((sec) => ({
+              id: sec.sector,
+              name: sec.sector,
+              value: sec.totalCap,
+              changePct: sec.totalCap > 0 ? sec.weightedChangeNum / sec.totalCap : 0,
+              meta: `${sec.count} emiten · Naik ${sec.adv} / Turun ${sec.dec}`,
+            }))}
+            onSelectNode={(node) =>
+              setSelectedSector((prev) => (prev === node.id ? 'ALL' : node.id))
+            }
+            exportFilename="WealthTerminal_Markets_Treemap"
+            testId="markets-interactive-treemap"
+          />
+
+          <div className="space-y-4">
+            <FinancialBarChart
+              title={
+                selectedSector === 'ALL'
+                  ? 'Market Breadth per Sektor (Naik vs Turun)'
+                  : `Perubahan Harian Emiten — ${selectedSector}`
+              }
+              subtitle={
+                selectedSector === 'ALL'
+                  ? 'Klik batang sektor untuk menyaring daftar emiten'
+                  : 'Klik emiten atau Reset untuk kembali ke semua sektor'
+              }
+              height={285}
+              loading={marketLoading}
+              categories={
+                selectedSector === 'ALL'
+                  ? sectorStats.slice(0, 8).map((s) => s.sector)
+                  : filteredStocks.slice(0, 10).map((s) => s.symbol)
+              }
+              series={
+                selectedSector === 'ALL'
+                  ? [
+                      {
+                        name: 'Naik',
+                        values: sectorStats.slice(0, 8).map((s) => s.adv),
+                        color: '#16A34A',
+                        stack: 'breadth',
+                      },
+                      {
+                        name: 'Tetap',
+                        values: sectorStats.slice(0, 8).map((s) => s.unch),
+                        color: '#64748B',
+                        stack: 'breadth',
+                      },
+                      {
+                        name: 'Turun',
+                        values: sectorStats.slice(0, 8).map((s) => -s.dec),
+                        color: '#EF4444',
+                        stack: 'breadth',
+                      },
+                    ]
+                  : [
+                      {
+                        name: 'Perubahan (%)',
+                        values: filteredStocks.slice(0, 10).map((s) => Number(s.changePct.toFixed(2))),
+                        colorBySign: true,
+                      },
+                    ]
+              }
+              onBarClick={(p) => {
+                if (selectedSector === 'ALL') {
+                  setSelectedSector((prev) => (prev === p.category ? 'ALL' : p.category));
+                }
+              }}
+              exportFilename="WealthTerminal_Markets_Breadth"
+              testId="markets-breadth-chart"
+            />
+          </div>
+        </div>
+      </Panel>
+
       {/* D3 Sectoral Performance & Daily Gain/Loss Distribution Heatmap */}
-      <SectorDistributionHeatmap stocks={stocks} loading={marketLoading} />
+      <SectorDistributionHeatmap stocks={filteredStocks} loading={marketLoading} />
 
       {/* Cross-Asset Global Indices, FX & Commodities */}
       <GlobalMacroPulsePanel />
 
-      {/* Movers */}
+      {/* Movers (Cross-Filtered by Selected Sector & Index Slicer) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {[
-          { title: 'Top Gainers BEI', rows: overview?.topGainers ?? [] },
-          { title: 'Top Losers BEI', rows: overview?.topLosers ?? [] },
-          { title: 'Nilai Transaksi Terbesar (Most Active)', rows: overview?.mostActive ?? [] },
+          {
+            title: selectedSector === 'ALL' ? 'Top Gainers BEI' : `Top Gainers · ${selectedSector}`,
+            rows: selectedSector === 'ALL' && indexMembershipFilter === 'ALL' ? (overview?.topGainers ?? []) : filteredTopMovers.gainers,
+          },
+          {
+            title: selectedSector === 'ALL' ? 'Top Losers BEI' : `Top Losers · ${selectedSector}`,
+            rows: selectedSector === 'ALL' && indexMembershipFilter === 'ALL' ? (overview?.topLosers ?? []) : filteredTopMovers.losers,
+          },
+          {
+            title: selectedSector === 'ALL' ? 'Nilai Transaksi Terbesar' : `Most Active · ${selectedSector}`,
+            rows: selectedSector === 'ALL' && indexMembershipFilter === 'ALL' ? (overview?.mostActive ?? []) : filteredTopMovers.active,
+          },
         ].map((box) => (
           <Panel key={box.title}>
-            <SectionHeader title={box.title} meta={[`${stocks.length} Saham Dipantau`]} />
+            <SectionHeader title={box.title} meta={[`${filteredStocks.length} Saham Dipantau`]} />
             {marketLoading ? (
               <TableSkeleton rows={5} cols={3} />
             ) : (
@@ -818,18 +1008,6 @@ export function StockDetailPage() {
   const symTheses = theses.filter((t) => t.symbol === detail.asset.symbol);
   const symNotes = notes.filter((n) => n.symbol === detail.asset.symbol);
 
-  const ratioChartOption = {
-    tooltip: { trigger: 'axis' },
-    legend: { data: ['ROE (%)', 'Net Margin (%)'], top: 0 },
-    grid: { left: 45, right: 20, top: 30, bottom: 25 },
-    xAxis: { type: 'category', data: detail.ratios.map((r) => `FY${r.fiscalYear}`) },
-    yAxis: { type: 'value' },
-    series: [
-      { name: 'ROE (%)', type: 'bar', data: detail.ratios.map((r) => r.roePct ?? 0), itemStyle: { color: '#6C7CFF' } },
-      { name: 'Net Margin (%)', type: 'line', data: detail.ratios.map((r) => r.netMarginPct ?? 0), lineStyle: { color: '#1FD195' } },
-    ],
-  };
-
   return (
     <div className="space-y-4">
       <PageHeader
@@ -1136,12 +1314,69 @@ export function StockDetailPage() {
             )}
           </Panel>
 
-          <Panel>
-            <SectionHeader title="Tren Rasio Profitabilitas & Pertumbuhan" />
-            <div className="p-3">
-              <EChartBox option={ratioChartOption} height={240} />
-            </div>
-          </Panel>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Panel>
+              <SectionHeader title="Tren Rasio Profitabilitas & Margin" />
+              <div className="p-3">
+                <FinancialLineChart
+                  labels={detail.ratios.map((r) => `FY${r.fiscalYear}`)}
+                  series={[
+                    { name: 'ROE (%)', values: detail.ratios.map((r) => r.roePct ?? null), color: '#3B82F6' },
+                    { name: 'Net Margin (%)', values: detail.ratios.map((r) => r.netMarginPct ?? null), color: '#16A34A' },
+                  ]}
+                  yAxisSuffix="%"
+                  height={240}
+                  exportFilename={`WealthTerminal_${detail.asset.symbol}_Ratios`}
+                />
+              </div>
+            </Panel>
+
+            <Panel>
+              <SectionHeader title="Perbandingan Pendapatan, Laba Bersih & FCF (Triliun IDR)" />
+              <div className="p-3">
+                <FinancialBarChart
+                  categories={years.map((y) => `FY${y}`)}
+                  series={[
+                    {
+                      name: 'Pendapatan',
+                      values: years.map((y) => {
+                        const st = detail.statements.find(
+                          (s) => s.fiscalYear === y && matchesStatementType(s.statementType, 'INCOME')
+                        );
+                        const val = st?.items.find((i) => i.lineCode === 'REVENUE')?.amount ?? null;
+                        return val !== null ? Number((val / 1e12).toFixed(2)) : null;
+                      }),
+                      color: '#3B82F6',
+                    },
+                    {
+                      name: 'Laba Bersih',
+                      values: years.map((y) => {
+                        const st = detail.statements.find(
+                          (s) => s.fiscalYear === y && matchesStatementType(s.statementType, 'INCOME')
+                        );
+                        const val = st?.items.find((i) => i.lineCode === 'NET_INCOME')?.amount ?? null;
+                        return val !== null ? Number((val / 1e12).toFixed(2)) : null;
+                      }),
+                      color: '#16A34A',
+                    },
+                    {
+                      name: 'Free Cash Flow',
+                      values: years.map((y) => {
+                        const r = detail.ratios.find((x) => x.fiscalYear === y);
+                        return r?.freeCashFlow !== null && r?.freeCashFlow !== undefined
+                          ? Number((r.freeCashFlow / 1e12).toFixed(2))
+                          : null;
+                      }),
+                      color: '#22D3EE',
+                    },
+                  ]}
+                  valueSuffix=" T"
+                  height={240}
+                  exportFilename={`WealthTerminal_${detail.asset.symbol}_Financials`}
+                />
+              </div>
+            </Panel>
+          </div>
 
           {fundamentalNarrativeReport && (
             <FundamentalNarrativePanel report={fundamentalNarrativeReport} />
@@ -1231,6 +1466,24 @@ export function StockDetailPage() {
             </div>
           </Panel>
         </div>
+
+        {dcf.status === 'VALID' && (
+          <Panel>
+            <SectionHeader title={`Jembatan Valuasi DCF Enterprise → Equity (${detail.asset.symbol})`} />
+            <div className="p-3">
+              <FinancialWaterfall
+                steps={buildDcfValuationBridge({
+                  pvStage1: dcf.pvProjectedCashflows ?? 0,
+                  pvTerminal: dcf.pvTerminalValue ?? 0,
+                  cashAndEquivalents: cashItem,
+                  totalDebt: debtItem,
+                })}
+                height={265}
+                exportFilename={`WealthTerminal_${detail.asset.symbol}_DCF_Bridge`}
+              />
+            </div>
+          </Panel>
+        )}
 
         {fundamentalNarrativeReport && (
           <FundamentalNarrativePanel report={fundamentalNarrativeReport} />

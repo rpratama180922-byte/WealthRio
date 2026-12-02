@@ -228,7 +228,7 @@ export function LearningHubPage() {
         `- **Teori**: ${activeModule.theory}`,
         `- **Formula**: \`${activeModule.formula}\``,
         `- **Contoh BEI**: ${activeModule.idxExampleTitle}`,
-        ...activeModule.idxExampleSteps.map((s) => `  - ${s}`),
+        ...activeModule.idxExampleSteps.map((s, i) => `  ${i + 1}. ${s}`),
         `- **Interpretasi**: ${activeModule.interpretation}`,
         `- **Batasan Penting**: ${activeModule.limitations}`,
       ].join('\n');
@@ -834,7 +834,7 @@ export function LearningHubPage() {
           {/* Capstone 5-Stage Checklist (7 cols) */}
           <Panel className="lg:col-span-7 overflow-hidden">
             <SectionHeader
-              title="Proyek Akhir Level 5 · Mandat Ekuitas BEI Rp 1 Miliar"
+              title="Proyek Akhir Level 5 · Mandat Ekuitas BEI Rp1 Miliar"
               meta={[
                 `${progress.completedCapstoneTaskKeys.length}/${totalCapstoneTasks} langkah selesai`,
                 `Workspace ${workspaceUser.name}`,

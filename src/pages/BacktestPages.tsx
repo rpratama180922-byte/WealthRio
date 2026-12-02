@@ -7,12 +7,20 @@ import {
   SectionHeader,
   PageHeader,
   MetricStrip,
-  EChartBox,
   TableSkeleton,
   EmptyState,
 } from '../components/ui/TerminalPrimitives.tsx';
 import { NominalInput } from '../components/ui/NominalInput.tsx';
 import { formatIDR, formatPct } from '../lib/finance.ts';
+import {
+  FinancialAreaChart,
+  FinancialBarChart,
+  FinancialDistributionChart,
+  FinancialEquityCurve,
+  FinancialHeatmap,
+  FinancialLineChart,
+} from '../components/charts/index.ts';
+import { buildMonthlyReturnMatrix } from '../lib/chartEngine.ts';
 
 export interface BacktestPayloadResult {
   id: string;
@@ -514,55 +522,15 @@ export function BacktestDetailPage() {
       .finally(() => setLoading(false));
   }, [id, lastBacktestResult, apiFetch, isAuthenticated]);
 
-  const equityOption = useMemo(() => {
-    const curve = data?.equityCurve ?? [];
-    return {
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['Strategi (IDR)', 'Benchmark IHSG (IDR)'], top: 0 },
-      grid: { left: 72, right: 20, top: 32, bottom: 28 },
-      xAxis: { type: 'category', data: curve.map((c) => c.date) },
-      yAxis: { type: 'value', scale: true },
-      series: [
-        { name: 'Strategi (IDR)', type: 'line', data: curve.map((c) => c.portfolioValue), showSymbol: false, lineStyle: { color: '#6C7CFF', width: 2 } },
-        { name: 'Benchmark IHSG (IDR)', type: 'line', data: curve.map((c) => c.benchmarkValue), showSymbol: false, lineStyle: { color: '#22D3EE', type: 'dashed', width: 1.5 } },
-      ],
-    };
-  }, [data]);
+  const monthlyMatrix = useMemo(
+    () => buildMonthlyReturnMatrix(data?.monthlyReturns ?? []),
+    [data?.monthlyReturns]
+  );
 
-  const drawdownOption = useMemo(() => {
-    const curve = data?.equityCurve ?? [];
-    return {
-      tooltip: { trigger: 'axis' },
-      grid: { left: 48, right: 20, top: 20, bottom: 28 },
-      xAxis: { type: 'category', data: curve.map((c) => c.date) },
-      yAxis: { type: 'value', max: 0 },
-      series: [
-        {
-          name: 'Drawdown (%)',
-          type: 'line',
-          data: curve.map((c) => c.drawdownPct),
-          showSymbol: false,
-          lineStyle: { color: '#F05A66', width: 1.5 },
-          areaStyle: { color: 'rgba(225, 91, 100, 0.2)' },
-        },
-      ],
-    };
-  }, [data]);
-
-  const annualOption = useMemo(() => {
-    const ann = data?.annualReturns ?? [];
-    return {
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['Strategi (%)', 'IHSG (%)'], top: 0 },
-      grid: { left: 45, right: 20, top: 30, bottom: 28 },
-      xAxis: { type: 'category', data: ann.map((a) => String(a.year)) },
-      yAxis: { type: 'value' },
-      series: [
-        { name: 'Strategi (%)', type: 'bar', data: ann.map((a) => a.portfolioPct), itemStyle: { color: '#6C7CFF' } },
-        { name: 'IHSG (%)', type: 'bar', data: ann.map((a) => a.benchmarkPct), itemStyle: { color: '#22D3EE' } },
-      ],
-    };
-  }, [data]);
+  const tradePnlValues = useMemo(
+    () => (data?.trades ?? []).map((t) => t.pnl).filter((v): v is number => typeof v === 'number' && Number.isFinite(v)),
+    [data?.trades]
+  );
 
   if (loading) return <TableSkeleton rows={8} cols={4} />;
   if (!data) {
@@ -636,29 +604,83 @@ export function BacktestDetailPage() {
 
       {/* Equity Curve + Annual Returns */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Panel className="lg:col-span-2">
-          <SectionHeader title="Kurva Ekuitas Simulasi vs IHSG (IDR)" />
-          <div className="p-3">
-            <EChartBox option={equityOption} height={300} testId="backtest-equity-chart" />
-          </div>
-        </Panel>
+        <div className="lg:col-span-2">
+          <FinancialEquityCurve
+            title="Kurva Ekuitas Simulasi vs IHSG"
+            subtitle="Pilih slicer periode 1M–ALL atau ganti mode Nilai IDR / Return %"
+            badgeText="Python Backtester"
+            points={data.equityCurve.map((c) => ({
+              date: c.date,
+              portfolioValue: c.portfolioValue,
+              benchmarkValue: c.benchmarkValue,
+            }))}
+            portfolioLabel={`Strategi (${data.strategyType})`}
+            benchmarkLabel="IHSG Benchmark"
+            defaultDisplayMode="NAV"
+            height={300}
+            exportFilename={`WealthTerminal_Backtest_${data.id}_Equity`}
+            testId="backtest-equity-chart"
+          />
+        </div>
 
-        <Panel>
-          <SectionHeader title="Perbandingan Imbal Hasil Tahunan" />
-          <div className="p-3">
-            <EChartBox option={annualOption} height={300} testId="backtest-annual-chart" />
-          </div>
-        </Panel>
+        <FinancialBarChart
+          title="Perbandingan Imbal Hasil Tahunan (%)"
+          subtitle="Strategi vs IHSG per Tahun Kalender"
+          badgeText="Annual Attribution"
+          categories={data.annualReturns.map((a) => String(a.year))}
+          series={[
+            { name: 'Strategi (%)', values: data.annualReturns.map((a) => Number(a.portfolioPct.toFixed(2))) },
+            { name: 'IHSG (%)', values: data.annualReturns.map((a) => Number(a.benchmarkPct.toFixed(2))) },
+          ]}
+          valueSuffix="%"
+          height={300}
+          exportFilename={`WealthTerminal_Backtest_${data.id}_Annual`}
+          testId="backtest-annual-chart"
+        />
       </div>
 
-      {/* Drawdown + Walk-Forward & Monte Carlo */}
+      {/* Drawdown + Rolling Sharpe & Volatility + Walk-Forward */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Panel>
-          <SectionHeader title="Drawdown Historis Strategi (%)" />
-          <div className="p-3">
-            <EChartBox option={drawdownOption} height={240} />
-          </div>
-        </Panel>
+        <FinancialAreaChart
+          title="Drawdown Historis Strategi (%)"
+          subtitle="Kurva underwater strategi selama periode uji"
+          badgeText="Tail Risk"
+          labels={data.equityCurve.map((c) => c.date)}
+          values={data.equityCurve.map((c) => Number(c.drawdownPct.toFixed(2)))}
+          seriesName="Drawdown (%)"
+          tone="negative"
+          yAxisSuffix="%"
+          height={250}
+          exportFilename={`WealthTerminal_Backtest_${data.id}_Drawdown`}
+          testId="backtest-drawdown-chart"
+        />
+
+        <FinancialLineChart
+          title="Rolling Sharpe Ratio & Volatilitas Tahunan"
+          subtitle="Dinamika stabilitas risk-adjusted return sepanjang waktu"
+          badgeText="Rolling Telemetry"
+          labels={data.rollingMetrics.map((r) => r.date)}
+          series={[
+            {
+              name: 'Volatilitas Rolling (%)',
+              values: data.rollingMetrics.map((r) => Number(r.rollingVolatilityPct.toFixed(2))),
+              yAxisIndex: 0,
+            },
+            {
+              name: 'Rolling Sharpe',
+              values: data.rollingMetrics.map((r) => Number(r.rollingSharpe.toFixed(2))),
+              yAxisIndex: 1,
+              dashed: true,
+            },
+          ]}
+          yAxisSuffix="%"
+          height={250}
+          exportFilename={`WealthTerminal_Backtest_${data.id}_Rolling`}
+          testId="backtest-rolling-chart"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4">
 
         <Panel>
           <SectionHeader title="Validasi Out-of-Sample (Walk-Forward) & Monte Carlo" />
@@ -714,60 +736,80 @@ export function BacktestDetailPage() {
         </Panel>
       </div>
 
-      {/* Monthly Returns + Sector Contribution */}
+      {/* Monthly Calendar Heatmap + Sector Contribution Bars + Trade PnL Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Panel>
-          <SectionHeader title="Imbal Hasil Bulanan (%)" />
-          <div className="p-3 grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono tabular-nums">
-            {data.monthlyReturns.map((mr) => (
-              <div
-                key={`${mr.year}-${mr.month}`}
-                className={`px-2.5 py-1.5 rounded border border-[#E2E7F0] dark:border-[#232A3B] flex items-center justify-between ${
-                  mr.returnPct >= 0
-                    ? 'text-[#0D946C] dark:text-[#1FD195] bg-[#0D946C]/[0.06] dark:bg-[#1FD195]/[0.08]'
-                    : 'text-[#D63C49] dark:text-[#F05A66] bg-[#D63C49]/[0.06] dark:bg-[#F05A66]/[0.08]'
-                }`}
-              >
-                <span className="text-[#475569] dark:text-[#8C95AA]">
-                  {mr.year}-{String(mr.month).padStart(2, '0')}
-                </span>
-                <span className="font-semibold">{formatPct(mr.returnPct)}</span>
-              </div>
-            ))}
+          <SectionHeader title="Matriks Kalender Imbal Hasil Bulanan (%)" meta={[`${data.monthlyReturns.length} Bulan`]} />
+          <div className="p-3 space-y-3">
+            <FinancialHeatmap
+              xLabels={monthlyMatrix.months}
+              yLabels={monthlyMatrix.years}
+              cells={monthlyMatrix.cells}
+              min={monthlyMatrix.min}
+              max={monthlyMatrix.max}
+              valueSuffix="%"
+              height={Math.max(220, monthlyMatrix.years.length * 42 + 95)}
+              exportFilename={`WealthTerminal_Backtest_${data.id}_MonthlyHeatmap`}
+              testId="backtest-monthly-heatmap"
+            />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-mono tabular-nums max-h-40 overflow-y-auto pt-1">
+              {data.monthlyReturns.map((mr) => (
+                <div
+                  key={`${mr.year}-${mr.month}`}
+                  className={`px-2 py-1 rounded border border-[#E2E7F0] dark:border-[#232A3B] flex items-center justify-between ${
+                    mr.returnPct >= 0
+                      ? 'text-[#0D946C] dark:text-[#1FD195] bg-[#0D946C]/[0.06] dark:bg-[#1FD195]/[0.08]'
+                      : 'text-[#D63C49] dark:text-[#F05A66] bg-[#D63C49]/[0.06] dark:bg-[#F05A66]/[0.08]'
+                  }`}
+                >
+                  <span className="text-[#475569] dark:text-[#8C95AA]">
+                    {mr.year}-{String(mr.month).padStart(2, '0')}
+                  </span>
+                  <span className="font-semibold">{formatPct(mr.returnPct)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </Panel>
 
-        <Panel>
-          <SectionHeader title="Kontribusi Sektor & Posisi Akhir" />
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="wt-table-head">
-                  <th className="text-left px-4 py-2 font-medium">Sektor</th>
-                  <th className="text-right px-3 py-2 font-medium">Rata-rata Bobot</th>
-                  <th className="text-right px-4 py-2 font-medium">Kontribusi Return</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.sectorContribution.map((sc) => (
-                  <tr key={sc.sector} className="wt-table-row">
-                    <td className="px-4 py-2">{sc.sector}</td>
-                    <td className="px-3 py-2 text-right font-mono tabular-nums">{sc.avgWeightPct.toFixed(1)}%</td>
-                    <td
-                      className={`px-4 py-2 text-right font-mono tabular-nums ${
-                        sc.contributionPct >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
-                      }`}
-                    >
-                      {formatPct(sc.contributionPct)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
+        <div className="space-y-4">
+          <FinancialBarChart
+            title="Kontribusi Return per Sektor BEI (%)"
+            subtitle="Sektor penggerak alpha & bobot rata-rata portofolio"
+            badgeText="Sector Attribution"
+            categories={data.sectorContribution.map((sc) => sc.sector)}
+            horizontal
+            series={[
+              {
+                name: 'Kontribusi Return (%)',
+                values: data.sectorContribution.map((sc) => Number(sc.contributionPct.toFixed(2))),
+                colorBySign: true,
+              },
+              {
+                name: 'Bobot Rata-rata (%)',
+                values: data.sectorContribution.map((sc) => Number(sc.avgWeightPct.toFixed(1))),
+              },
+            ]}
+            valueSuffix="%"
+            height={260}
+            exportFilename={`WealthTerminal_Backtest_${data.id}_Sectors`}
+            testId="backtest-sector-chart"
+          />
+
+          {tradePnlValues.length > 0 && (
+            <FinancialDistributionChart
+              title="Distribusi PnL Realisasi per Transaksi (IDR)"
+              subtitle="Sebaran profit/loss transaksi tertutup"
+              badgeText="Trade Distribution"
+              values={tradePnlValues}
+              xSuffix=""
+              seriesLabel="Jumlah Trade"
+              height={220}
+              exportFilename={`WealthTerminal_Backtest_${data.id}_TradePnL`}
+              testId="backtest-trade-pnl-dist"
+            />
+          )}
+        </div>
       </div>
 
       {/* Trades & Logs */}

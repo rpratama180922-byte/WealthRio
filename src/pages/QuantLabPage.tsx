@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import type { Data, Layout } from 'plotly.js-dist-min';
 import {
   Activity,
   FlaskConical,
@@ -17,6 +18,8 @@ import {
   SectionHeader,
   SegmentedControl,
 } from '../components/ui/TerminalPrimitives.tsx';
+import { PlotlyChartBox } from '../components/charts/PlotlyChartBox.tsx';
+import { exportChartDatasetCSV } from '../lib/chartEngine.ts';
 import { MethodologyPopover } from '../components/ui/MethodologyPopover.tsx';
 import { formatCompactIDR, formatIDR, formatPct } from '../lib/finance.ts';
 import {
@@ -369,63 +372,63 @@ export function QuantLabPage() {
     }
   };
 
-  // ECharts options
-  const histOption = useMemo(() => {
-    if (!jbStats) return {};
+  // Plotly Scientific Options (Histogram+PDF, Q-Q, OLS, Stochastic Fan + 3D Surface, Monte Carlo Fan + 3D Surface)
+  const histPlotly = useMemo<{ data: Data[]; layout: Partial<Layout> }>(() => {
+    if (!jbStats) return { data: [], layout: {} };
+    const labels = jbStats.histogramBins.map((b) => b.label);
     return {
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['Frekuensi Aktual', 'Kurva Normal'], top: 0 },
-      grid: { left: 45, right: 20, top: 32, bottom: 32 },
-      xAxis: { type: 'category', data: jbStats.histogramBins.map((b) => b.label) },
-      yAxis: { type: 'value', name: 'Hari' },
-      series: [
+      data: [
         {
-          name: 'Frekuensi Aktual',
           type: 'bar',
-          data: jbStats.histogramBins.map((b) => b.actualCount),
-          itemStyle: { color: '#6C7CFF', borderRadius: [3, 3, 0, 0] },
+          name: 'Frekuensi Aktual',
+          x: labels,
+          y: jbStats.histogramBins.map((b) => b.actualCount),
+          marker: { color: '#3B82F6', opacity: 0.86 },
         },
         {
+          type: 'scatter',
+          mode: 'lines',
           name: 'Kurva Normal',
-          type: 'line',
-          smooth: true,
-          data: jbStats.histogramBins.map((b) => b.normalExpectedCount),
-          lineStyle: { color: '#E5A93B', width: 2 },
-          itemStyle: { color: '#E5A93B' },
+          x: labels,
+          y: jbStats.histogramBins.map((b) => b.normalExpectedCount),
+          line: { color: '#F59E0B', width: 2.5, shape: 'spline' },
         },
       ],
+      layout: {
+        xaxis: { title: { text: 'Return Harian (%)' } },
+        yaxis: { title: { text: 'Frekuensi (Hari)' } },
+        bargap: 0.12,
+        margin: { t: 28, r: 16, b: 44, l: 48 },
+      },
     };
   }, [jbStats]);
 
-  const qqOption = useMemo(() => {
-    if (!jbStats) return {};
-    const pts = jbStats.qqPoints.map((p) => [p.theoreticalZ, p.sampleZ]);
-    const minZ = -3.2;
-    const maxZ = 3.2;
+  const qqPlotly = useMemo<{ data: Data[]; layout: Partial<Layout> }>(() => {
+    if (!jbStats) return { data: [], layout: {} };
     return {
-      tooltip: { trigger: 'item' },
-      grid: { left: 48, right: 22, top: 24, bottom: 36 },
-      xAxis: { type: 'value', name: 'Theoretical Normal Z', min: minZ, max: maxZ },
-      yAxis: { type: 'value', name: 'Sample Standardized Z' },
-      series: [
+      data: [
         {
-          name: 'Q-Q Kuantil',
           type: 'scatter',
-          symbolSize: 6,
-          data: pts,
-          itemStyle: { color: '#22D3EE' },
+          mode: 'markers',
+          name: 'Q-Q Kuantil',
+          x: jbStats.qqPoints.map((p) => p.theoreticalZ),
+          y: jbStats.qqPoints.map((p) => p.sampleZ),
+          marker: { color: '#22D3EE', size: 6, opacity: 0.85 },
         },
         {
+          type: 'scatter',
+          mode: 'lines',
           name: 'Garis 45° Normal',
-          type: 'line',
-          showSymbol: false,
-          data: [
-            [minZ, minZ],
-            [maxZ, maxZ],
-          ],
-          lineStyle: { color: '#F05A66', type: 'dashed', width: 1.5 },
+          x: [-3.2, 3.2],
+          y: [-3.2, 3.2],
+          line: { color: '#EF4444', width: 1.8, dash: 'dash' },
         },
       ],
+      layout: {
+        xaxis: { title: { text: 'Theoretical Normal Z' }, range: [-3.2, 3.2] },
+        yaxis: { title: { text: 'Sample Standardized Z' } },
+        margin: { t: 28, r: 16, b: 44, l: 50 },
+      },
     };
   }, [jbStats]);
 
@@ -461,36 +464,37 @@ export function QuantLabPage() {
     };
   }, [acfPacf]);
 
-  const olsOption = useMemo(() => {
-    if (!olsResult) return {};
+  const olsPlotly = useMemo<{ data: Data[]; layout: Partial<Layout> }>(() => {
+    if (!olsResult || olsResult.scatterPoints.length === 0) return { data: [], layout: {} };
     const xs = olsResult.scatterPoints.map((p) => p.xPct);
     const minX = Math.min(...xs);
     const maxX = Math.max(...xs);
-    const linePts = [
-      [minX, Number((olsResult.alphaDailyPct + olsResult.beta * minX).toFixed(2))],
-      [maxX, Number((olsResult.alphaDailyPct + olsResult.beta * maxX).toFixed(2))],
-    ];
+    const lineX = [minX, maxX];
+    const lineY = lineX.map((x) => Number((olsResult.alphaDailyPct + olsResult.beta * x).toFixed(3)));
     return {
-      tooltip: { trigger: 'item' },
-      grid: { left: 50, right: 20, top: 24, bottom: 36 },
-      xAxis: { type: 'value', name: 'Return IHSG (%)' },
-      yAxis: { type: 'value', name: `Return ${selectedSymbol} (%)` },
-      series: [
+      data: [
         {
-          name: 'Observasi Harian',
           type: 'scatter',
-          symbolSize: 5,
-          data: olsResult.scatterPoints.map((p) => [p.xPct, p.yPct]),
-          itemStyle: { color: 'rgba(108, 124, 255, 0.72)' },
+          mode: 'markers',
+          name: 'Observasi Harian',
+          x: xs,
+          y: olsResult.scatterPoints.map((p) => p.yPct),
+          marker: { color: 'rgba(59, 130, 246, 0.72)', size: 6 },
         },
         {
-          name: 'Garis Regresi OLS',
-          type: 'line',
-          showSymbol: false,
-          data: linePts,
-          lineStyle: { color: '#E5A93B', width: 2 },
+          type: 'scatter',
+          mode: 'lines',
+          name: `Regresi OLS (β=${olsResult.beta})`,
+          x: lineX,
+          y: lineY,
+          line: { color: '#F59E0B', width: 2.5 },
         },
       ],
+      layout: {
+        xaxis: { title: { text: 'Return IHSG (%)' } },
+        yaxis: { title: { text: `Return ${selectedSymbol} (%)` } },
+        margin: { t: 28, r: 16, b: 44, l: 52 },
+      },
     };
   }, [olsResult, selectedSymbol]);
 
@@ -524,46 +528,98 @@ export function QuantLabPage() {
     };
   }, [garchResult]);
 
-  const stochFanOption = useMemo(() => {
-    const xData = stochSim.timeAxisYears.map((t) => `${t.toFixed(2)}y`);
-    const sampleSeries = stochSim.samplePaths.slice(0, 6).map((path, idx) => ({
+  const stochFanPlotly = useMemo<{ data: Data[]; layout: Partial<Layout> }>(() => {
+    const xData = stochSim.timeAxisYears;
+    const sampleTraces: Data[] = stochSim.samplePaths.slice(0, 6).map((path, idx) => ({
+      type: 'scatter',
+      mode: 'lines',
       name: `Jalur #${idx + 1}`,
-      type: 'line',
-      showSymbol: false,
-      data: path,
-      lineStyle: { width: 1, opacity: 0.32, color: '#8C95AA' },
-      silent: true,
+      x: xData,
+      y: path,
+      line: { width: 1, color: 'rgba(148, 163, 184, 0.35)' },
+      showlegend: false,
+      hoverinfo: 'skip',
     }));
+
     return {
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['P5', 'Median (P50)', 'P95'], top: 0 },
-      grid: { left: 62, right: 20, top: 32, bottom: 32 },
-      xAxis: { type: 'category', data: xData },
-      yAxis: { type: 'value', scale: true },
-      series: [
-        ...sampleSeries,
+      data: [
+        ...sampleTraces,
         {
-          name: 'P5',
-          type: 'line',
-          showSymbol: false,
-          data: stochSim.p5Path,
-          lineStyle: { color: '#F05A66', type: 'dashed', width: 1.5 },
+          type: 'scatter',
+          mode: 'lines',
+          name: 'P5 (Bawah)',
+          x: xData,
+          y: stochSim.p5Path,
+          line: { color: '#EF4444', width: 1.5, dash: 'dash' },
         },
         {
+          type: 'scatter',
+          mode: 'lines',
+          name: 'P95 (Atas)',
+          x: xData,
+          y: stochSim.p95Path,
+          fill: 'tonexty',
+          fillcolor: 'rgba(59, 130, 246, 0.10)',
+          line: { color: '#16A34A', width: 1.5, dash: 'dash' },
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: 'P25',
+          x: xData,
+          y: stochSim.p25Path,
+          line: { width: 0 },
+          showlegend: false,
+          hoverinfo: 'skip',
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: 'P75 (IQR)',
+          x: xData,
+          y: stochSim.p75Path,
+          fill: 'tonexty',
+          fillcolor: 'rgba(59, 130, 246, 0.18)',
+          line: { width: 0 },
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
           name: 'Median (P50)',
-          type: 'line',
-          showSymbol: false,
-          data: stochSim.p50Path,
-          lineStyle: { color: '#6C7CFF', width: 2.5 },
-        },
-        {
-          name: 'P95',
-          type: 'line',
-          showSymbol: false,
-          data: stochSim.p95Path,
-          lineStyle: { color: '#1FD195', type: 'dashed', width: 1.5 },
+          x: xData,
+          y: stochSim.p50Path,
+          line: { color: '#3B82F6', width: 2.6 },
         },
       ],
+      layout: {
+        xaxis: { title: { text: 'Horizon (Tahun)' } },
+        yaxis: { title: { text: 'Nilai Simulasi' } },
+        margin: { t: 30, r: 16, b: 44, l: 60 },
+      },
+    };
+  }, [stochSim]);
+
+  const stochSurfacePlotly = useMemo<{ data: Data[]; layout: Partial<Layout> }>(() => {
+    const percentiles = [5, 25, 50, 75, 95];
+    return {
+      data: [
+        {
+          type: 'surface',
+          x: stochSim.timeAxisYears,
+          y: percentiles,
+          z: [stochSim.p5Path, stochSim.p25Path, stochSim.p50Path, stochSim.p75Path, stochSim.p95Path],
+          colorscale: 'Viridis',
+          showscale: false,
+        },
+      ],
+      layout: {
+        margin: { t: 10, r: 10, b: 10, l: 10 },
+        scene: {
+          xaxis: { title: { text: 'Tahun' } },
+          yaxis: { title: { text: 'Persentil' } },
+          zaxis: { title: { text: 'Nilai' } },
+        },
+      },
     };
   }, [stochSim]);
 
@@ -643,56 +699,108 @@ export function QuantLabPage() {
     };
   }, [markovResult]);
 
-  const mcFanOption = useMemo(() => {
+  const mcFanPlotly = useMemo<{ data: Data[]; layout: Partial<Layout> }>(() => {
+    const xYears = mcResult.yearsAxis;
     return {
-      tooltip: {
-        trigger: 'axis',
-        valueFormatter: (val: unknown) => formatCompactIDR(Number(val)),
-      },
-      legend: { data: ['P10 Pesimis', 'Median P50 (Nominal)', 'P50 Riil (Inflasi)', 'P90 Optimis', 'Modal Disetor'], top: 0 },
-      grid: { left: 72, right: 20, top: 36, bottom: 32 },
-      xAxis: { type: 'category', data: mcResult.yearsAxis.map((y) => `Thn ${y}`) },
-      yAxis: {
-        type: 'value',
-        axisLabel: { formatter: (v: number) => formatCompactIDR(v) },
-      },
-      series: [
+      data: [
         {
+          type: 'scatter',
+          mode: 'lines',
           name: 'P10 Pesimis',
-          type: 'line',
-          showSymbol: false,
-          data: mcResult.p10Nominal,
-          lineStyle: { color: '#F05A66', type: 'dashed', width: 1.5 },
+          x: xYears,
+          y: mcResult.p10Nominal,
+          line: { color: '#EF4444', width: 1.6, dash: 'dash' },
         },
         {
-          name: 'Median P50 (Nominal)',
-          type: 'line',
-          showSymbol: false,
-          data: mcResult.p50Nominal,
-          lineStyle: { color: '#6C7CFF', width: 2.5 },
-        },
-        {
-          name: 'P50 Riil (Inflasi)',
-          type: 'line',
-          showSymbol: false,
-          data: mcResult.p50Real,
-          lineStyle: { color: '#22D3EE', width: 2 },
-        },
-        {
+          type: 'scatter',
+          mode: 'lines',
           name: 'P90 Optimis',
-          type: 'line',
-          showSymbol: false,
-          data: mcResult.p90Nominal,
-          lineStyle: { color: '#1FD195', type: 'dashed', width: 1.5 },
+          x: xYears,
+          y: mcResult.p90Nominal,
+          fill: 'tonexty',
+          fillcolor: 'rgba(59, 130, 246, 0.10)',
+          line: { color: '#16A34A', width: 1.6, dash: 'dash' },
         },
         {
+          type: 'scatter',
+          mode: 'lines',
+          name: 'P25',
+          x: xYears,
+          y: mcResult.p25Nominal,
+          line: { width: 0 },
+          showlegend: false,
+          hoverinfo: 'skip',
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: 'P75 (IQR)',
+          x: xYears,
+          y: mcResult.p75Nominal,
+          fill: 'tonexty',
+          fillcolor: 'rgba(59, 130, 246, 0.18)',
+          line: { width: 0 },
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: 'Median P50 (Nominal)',
+          x: xYears,
+          y: mcResult.p50Nominal,
+          line: { color: '#3B82F6', width: 2.6 },
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: 'P50 Riil (Inflasi)',
+          x: xYears,
+          y: mcResult.p50Real,
+          line: { color: '#22D3EE', width: 2 },
+        },
+        {
+          type: 'scatter',
+          mode: 'lines',
           name: 'Modal Disetor',
-          type: 'line',
-          showSymbol: false,
-          data: mcResult.contributedPath,
-          lineStyle: { color: '#8C95AA', type: 'dotted', width: 1.5 },
+          x: xYears,
+          y: mcResult.contributedPath,
+          line: { color: '#94A3B8', width: 1.5, dash: 'dot' },
         },
       ],
+      layout: {
+        xaxis: { title: { text: 'Tahun Proyeksi' } },
+        yaxis: { title: { text: 'Kekayaan Portofolio (IDR)' } },
+        margin: { t: 32, r: 16, b: 44, l: 72 },
+      },
+    };
+  }, [mcResult]);
+
+  const mcSurfacePlotly = useMemo<{ data: Data[]; layout: Partial<Layout> }>(() => {
+    const percentiles = [10, 25, 50, 75, 90];
+    return {
+      data: [
+        {
+          type: 'surface',
+          x: mcResult.yearsAxis,
+          y: percentiles,
+          z: [
+            mcResult.p10Nominal,
+            mcResult.p25Nominal,
+            mcResult.p50Nominal,
+            mcResult.p75Nominal,
+            mcResult.p90Nominal,
+          ],
+          colorscale: 'Cividis',
+          showscale: false,
+        },
+      ],
+      layout: {
+        margin: { t: 10, r: 10, b: 10, l: 10 },
+        scene: {
+          xaxis: { title: { text: 'Tahun' } },
+          yaxis: { title: { text: 'Persentil' } },
+          zaxis: { title: { text: 'Nilai (IDR)' } },
+        },
+      },
     };
   }, [mcResult]);
 
@@ -842,25 +950,41 @@ export function QuantLabPage() {
               />
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <Panel>
-                  <SectionHeader
-                    title="Distribusi Return Harian vs Kurva Normal"
-                    meta={[`N=${jbStats.n}`, `JB=${jbStats.jarqueBeraStat} (p=${jbStats.jarqueBeraPValue})`]}
-                  />
-                  <div className="p-3">
-                    <EChartBox option={histOption} height={260} fullscreenTitle={`Histogram Return ${selectedSymbol}`} />
-                  </div>
-                </Panel>
+                <PlotlyChartBox
+                  title="Distribusi Return Harian vs Kurva Normal"
+                  subtitle={`N=${jbStats.n} · JB=${jbStats.jarqueBeraStat} (p=${jbStats.jarqueBeraPValue})`}
+                  badgeText="Plotly Distribution"
+                  data={histPlotly.data}
+                  layout={histPlotly.layout}
+                  height={275}
+                  exportFilename={`WealthTerminal_${selectedSymbol}_ReturnHist`}
+                  onExportCsv={() =>
+                    exportChartDatasetCSV(
+                      `WealthTerminal_${selectedSymbol}_ReturnHist`,
+                      ['Bin', 'Frekuensi_Aktual', 'Normal_Expected'],
+                      jbStats.histogramBins.map((b) => [b.label, b.actualCount, b.normalExpectedCount])
+                    )
+                  }
+                  testId="quant-histogram-plotly"
+                />
 
-                <Panel>
-                  <SectionHeader
-                    title="Normal Q-Q Plot (Ekor Distribusi)"
-                    meta={['Penyimpangan dari garis 45° menandakan fat-tails / skewness']}
-                  />
-                  <div className="p-3">
-                    <EChartBox option={qqOption} height={260} fullscreenTitle={`Q-Q Plot ${selectedSymbol}`} />
-                  </div>
-                </Panel>
+                <PlotlyChartBox
+                  title="Normal Q-Q Plot (Ekor Distribusi)"
+                  subtitle="Penyimpangan dari garis 45° menandakan fat-tails atau skewness"
+                  badgeText="Plotly Quantiles"
+                  data={qqPlotly.data}
+                  layout={qqPlotly.layout}
+                  height={275}
+                  exportFilename={`WealthTerminal_${selectedSymbol}_QQ`}
+                  onExportCsv={() =>
+                    exportChartDatasetCSV(
+                      `WealthTerminal_${selectedSymbol}_QQ`,
+                      ['Theoretical_Z', 'Sample_Z'],
+                      jbStats.qqPoints.map((p) => [p.theoreticalZ, p.sampleZ])
+                    )
+                  }
+                  testId="quant-qq-plotly"
+                />
 
                 <Panel>
                   <SectionHeader
@@ -877,7 +1001,20 @@ export function QuantLabPage() {
                   />
                   <div className="p-3">
                     {acfPacf ? (
-                      <EChartBox option={acfOption} height={250} fullscreenTitle={`ACF & PACF ${selectedSymbol}`} />
+                      <EChartBox
+                        option={acfOption}
+                        height={250}
+                        fullscreenTitle={`ACF & PACF ${selectedSymbol}`}
+                        allowSvgExport
+                        exportFilename={`WealthTerminal_${selectedSymbol}_ACF`}
+                        onExportCsv={() =>
+                          exportChartDatasetCSV(
+                            `WealthTerminal_${selectedSymbol}_ACF`,
+                            ['Lag', 'ACF', 'PACF'],
+                            acfPacf.lags.map((l) => [l.lag, l.acf, l.pacf])
+                          )
+                        }
+                      />
                     ) : (
                       <div className="py-12 text-center text-xs text-[#475569] dark:text-[#8C95AA]">
                         Butuh minimal 22 observasi return.
@@ -886,29 +1023,32 @@ export function QuantLabPage() {
                   </div>
                 </Panel>
 
-                <Panel>
-                  <SectionHeader
+                {olsResult ? (
+                  <PlotlyChartBox
                     title={`Regresi OLS ${selectedSymbol} terhadap IHSG (^JKSE)`}
-                    meta={
-                      olsResult
-                        ? [
-                            `β=${olsResult.beta} (t=${olsResult.tStatSlope})`,
-                            `α=${olsResult.alphaAnnualPct}%/thn`,
-                            `R²=${olsResult.rSquared}`,
-                          ]
-                        : []
+                    subtitle={`β=${olsResult.beta} (t=${olsResult.tStatSlope}) · α=${olsResult.alphaAnnualPct}%/thn · R²=${olsResult.rSquared}`}
+                    badgeText="Plotly Regression"
+                    data={olsPlotly.data}
+                    layout={olsPlotly.layout}
+                    height={275}
+                    exportFilename={`WealthTerminal_${selectedSymbol}_OLS`}
+                    onExportCsv={() =>
+                      exportChartDatasetCSV(
+                        `WealthTerminal_${selectedSymbol}_OLS`,
+                        ['IHSG_Return_%', `${selectedSymbol}_Return_%`],
+                        olsResult.scatterPoints.map((p) => [p.xPct, p.yPct])
+                      )
                     }
+                    testId="quant-ols-plotly"
                   />
-                  <div className="p-3">
-                    {olsResult ? (
-                      <EChartBox option={olsOption} height={250} fullscreenTitle={`OLS Scatter ${selectedSymbol} vs IHSG`} />
-                    ) : (
-                      <div className="py-12 text-center text-xs text-[#475569] dark:text-[#8C95AA]">
-                        Histori gabungan IHSG dan {selectedSymbol} belum mencukupi.
-                      </div>
-                    )}
-                  </div>
-                </Panel>
+                ) : (
+                  <Panel>
+                    <SectionHeader title={`Regresi OLS ${selectedSymbol} terhadap IHSG (^JKSE)`} />
+                    <div className="py-12 text-center text-xs text-[#475569] dark:text-[#8C95AA]">
+                      Histori gabungan IHSG dan {selectedSymbol} belum mencukupi.
+                    </div>
+                  </Panel>
+                )}
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -928,7 +1068,20 @@ export function QuantLabPage() {
                   />
                   <div className="p-3">
                     {garchResult ? (
-                      <EChartBox option={garchOption} height={250} fullscreenTitle={`GARCH(1,1) ${selectedSymbol}`} />
+                      <EChartBox
+                        option={garchOption}
+                        height={250}
+                        fullscreenTitle={`GARCH(1,1) ${selectedSymbol}`}
+                        allowSvgExport
+                        exportFilename={`WealthTerminal_${selectedSymbol}_GARCH`}
+                        onExportCsv={() =>
+                          exportChartDatasetCSV(
+                            `WealthTerminal_${selectedSymbol}_GARCH`,
+                            ['Step', 'Cond_Vol_Annual_%'],
+                            garchResult.conditionalVolSeriesPct.map((v, i) => [i + 1, v])
+                          )
+                        }
+                      />
                     ) : (
                       <div className="py-10 text-center text-xs text-[#475569] dark:text-[#8C95AA]">
                         Butuh minimal 30 return harian untuk estimasi Quasi-MLE GARCH(1,1).
@@ -1268,22 +1421,63 @@ export function QuantLabPage() {
                 ]}
               />
 
-              <Panel>
-                <SectionHeader
-                  title="Jalur Simulasi Stokastik & Pita Kuantil (P5 – P50 – P95)"
-                  meta={[stochSim.equationSummary]}
-                />
-                <div className="p-3">
-                  <EChartBox option={stochFanOption} height={270} fullscreenTitle="Simulasi SDE Stokastik" />
-                </div>
-              </Panel>
+              <PlotlyChartBox
+                title="Jalur Simulasi Stokastik & Pita Kuantil (P5 – P25 – P50 – P75 – P95)"
+                subtitle={stochSim.equationSummary}
+                badgeText="Plotly SDE Fan"
+                data={stochFanPlotly.data}
+                layout={stochFanPlotly.layout}
+                height={295}
+                exportFilename={`WealthTerminal_SDE_${stochProcess}`}
+                onExportCsv={() =>
+                  exportChartDatasetCSV(
+                    `WealthTerminal_SDE_${stochProcess}`,
+                    ['Year', 'P5', 'P25', 'P50', 'P75', 'P95'],
+                    stochSim.timeAxisYears.map((t, i) => [
+                      t,
+                      stochSim.p5Path[i],
+                      stochSim.p25Path[i],
+                      stochSim.p50Path[i],
+                      stochSim.p75Path[i],
+                      stochSim.p95Path[i],
+                    ])
+                  )
+                }
+                testId="quant-stochastic-fan-plotly"
+              />
 
-              <Panel>
-                <SectionHeader title="Distribusi Nilai Terminal Simulasi" meta={[`${stochPaths} jalur`]} />
-                <div className="p-3">
-                  <EChartBox option={stochHistOption} height={210} fullscreenTitle="Histogram Terminal SDE" />
-                </div>
-              </Panel>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <Panel>
+                  <SectionHeader title="Distribusi Nilai Terminal Simulasi" meta={[`${stochPaths} jalur`]} />
+                  <div className="p-3">
+                    <EChartBox
+                      option={stochHistOption}
+                      height={250}
+                      fullscreenTitle="Histogram Terminal SDE"
+                      allowSvgExport
+                      exportFilename={`WealthTerminal_SDE_Hist_${stochProcess}`}
+                      onExportCsv={() =>
+                        exportChartDatasetCSV(
+                          `WealthTerminal_SDE_Hist_${stochProcess}`,
+                          ['Bin', 'Jalur'],
+                          stochSim.terminalHistogram.map((b) => [b.binLabel, b.count])
+                        )
+                      }
+                    />
+                  </div>
+                </Panel>
+
+                <PlotlyChartBox
+                  title="Permukaan Probabilitas 3D SDE (Horizon × Kuantil)"
+                  subtitle="Putar & zoom permukaan 3D evolusi kuantil harga dari waktu ke waktu"
+                  badgeText="Plotly 3D Surface"
+                  data={stochSurfacePlotly.data}
+                  layout={stochSurfacePlotly.layout}
+                  height={255}
+                  exportFilename={`WealthTerminal_SDE_3D_${stochProcess}`}
+                  testId="quant-stochastic-3d-plotly"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -1620,12 +1814,43 @@ export function QuantLabPage() {
                 ]}
               />
 
-              <Panel>
-                <SectionHeader title="Fan Chart Proyeksi Kekayaan Portofolio (P10 – P50 – P90)" />
-                <div className="p-3">
-                  <EChartBox option={mcFanOption} height={275} fullscreenTitle="Monte Carlo Portofolio Multivariat" />
-                </div>
-              </Panel>
+              <PlotlyChartBox
+                title="Fan Chart Proyeksi Kekayaan Portofolio (P10 – P25 – P50 – P75 – P90)"
+                subtitle="Pita kepercayaan nominal, nilai riil setelah inflasi, dan total modal disetor"
+                badgeText="Plotly Monte Carlo"
+                data={mcFanPlotly.data}
+                layout={mcFanPlotly.layout}
+                height={295}
+                exportFilename="WealthTerminal_Portfolio_MonteCarlo"
+                onExportCsv={() =>
+                  exportChartDatasetCSV(
+                    'WealthTerminal_Portfolio_MonteCarlo',
+                    ['Tahun', 'P10', 'P25', 'P50_Nominal', 'P50_Riil', 'P75', 'P90', 'Modal_Disetor'],
+                    mcResult.yearsAxis.map((y, i) => [
+                      y,
+                      mcResult.p10Nominal[i],
+                      mcResult.p25Nominal[i],
+                      mcResult.p50Nominal[i],
+                      mcResult.p50Real[i],
+                      mcResult.p75Nominal[i],
+                      mcResult.p90Nominal[i],
+                      mcResult.contributedPath[i],
+                    ])
+                  )
+                }
+                testId="quant-mc-fan-plotly"
+              />
+
+              <PlotlyChartBox
+                title="Permukaan Distribusi Kekayaan 3D (Tahun × Persentil)"
+                subtitle="Eksplorasi interaktif 3D lintas skenario persentil P10–P90 sepanjang horizon investasi"
+                badgeText="Plotly 3D Surface"
+                data={mcSurfacePlotly.data}
+                layout={mcSurfacePlotly.layout}
+                height={285}
+                exportFilename="WealthTerminal_Portfolio_MC_3D"
+                testId="quant-mc-3d-plotly"
+              />
             </div>
           </div>
 

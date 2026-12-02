@@ -145,10 +145,10 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['portfolios', 'transactions', 'investment_accounts', 'portfolio_targets'],
     idxExampleTitle: 'Simulasi BBCA: AVG_COST vs FIFO (Pajak & Fee BEI)',
     idxExampleSteps: [
-      'Beli 50 lot (5.000 lbr) BBCA @ Rp 9.000 + fee 0,15% (Rp 67.500) → Total modal Rp 45.067.500 (Avg Rp 9.013,50).',
-      'Beli 50 lot lagi @ Rp 9.800 + fee 0,15% (Rp 73.500) → Total 10.000 lbr, AvgCost gabungan = Rp 9.414,10.',
-      'Jual 40 lot (4.000 lbr) @ Rp 10.200 dikurangi fee+PPh final 0,25% (Rp 102.000) → Net proceeds Rp 40.698.000.',
-      'Realized P&L: AVG_COST = +Rp 3.041.600, sedangkan FIFO = +Rp 4.644.000 karena lot Rp 9.013,50 terjual lebih dulu.',
+      'Membeli 50 lot (5.000 lembar) saham BBCA pada harga Rp9.000 per lembar dengan fee 0,15% sebesar Rp67.500. Total modal yang dikeluarkan adalah Rp45.067.500, sehingga harga beli rata-rata menjadi Rp9.013,50 per lembar.',
+      'Membeli tambahan 50 lot pada harga Rp9.800 per lembar dengan fee 0,15% sebesar Rp73.500. Total kepemilikan menjadi 100 lot (10.000 lembar), dengan harga rata-rata gabungan (AvgCost) sebesar Rp9.414,10 per lembar.',
+      'Menjual 40 lot (4.000 lembar) pada harga Rp10.200 per lembar. Setelah dikurangi fee transaksi dan PPh final sebesar 0,25% (Rp102.000), hasil penjualan bersih yang diterima sebesar Rp40.698.000.',
+      'Keuntungan dari penjualan saham (Realized P&L) berbeda berdasarkan metode perhitungan. Dengan metode AVG_COST, keuntungan sebesar Rp3.041.600, sedangkan metode FIFO menghasilkan keuntungan Rp4.644.000 karena saham yang dibeli lebih awal pada harga Rp9.013,50 dianggap terjual terlebih dahulu.',
     ],
     interpretation:
       'Jika TWR mengalahkan IHSG tetapi XIRR lebih rendah dari TWR, pemilihan saham Anda unggul namun waktu top-up modal terjadi di pucuk harga.',
@@ -188,9 +188,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['portfolios', 'sectors', 'user_settings'],
     idxExampleTitle: 'Audit Konsentrasi 3 Saham Bank Besar',
     idxExampleSteps: [
-      'Portofolio berisi 45% BBCA, 35% BBRI, 20% BMRI dalam satu sektor Keuangan.',
-      'HHI = 0,45² + 0,35² + 0,20² = 0,365 → Effective N hanya 2,74 saham independen.',
-      'Jika IPS membatasi Maks. 1 Saham 25% dan Maks. Sektor 40%, panel IPS otomatis menandai status MELANGGAR.',
+      'Sebuah portofolio berisi 45% saham BBCA, 35% saham BBRI, dan 20% saham BMRI yang seluruhnya berada di dalam satu sektor Keuangan.',
+      'Perhitungan konsentrasi menghasilkan nilai HHI sebesar 0,45² + 0,35² + 0,20² = 0,365, sehingga jumlah saham efektif (Effective N) hanya setara dengan 2,74 saham independen.',
+      'Apabila kebijakan IPS membatasi maksimal 25% untuk satu saham dan maksimal 40% untuk satu sektor, panel IPS akan otomatis menandai portofolio ini dengan status MELANGGAR.',
     ],
     interpretation:
       'Effective N yang jauh lebih kecil dari jumlah saham berarti bobot terlalu menumpuk di 1–2 emiten; Selection Effect positif membuktikan riset emiten lebih baik daripada bobot sektor.',
@@ -226,9 +226,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['assets', 'sectors', 'market_prices', 'index_prices', 'data_quality_issues'],
     idxExampleTitle: 'Mendeteksi Reli IHSG Semu',
     idxExampleSteps: [
-      'IHSG naik +0,85% dalam sehari didorong 2 emiten berkapitalisasi jumbo (BBCA +2,3%, BREN +4,0%).',
-      'Namun A/D Breadth mencatat 14 naik vs 34 turun dan % > SMA50 menurun ke 36%.',
-      'McClellan Oscillator menukik negatif → indikasi reli sempit yang rawan koreksi.',
+      'Indeks IHSG menguat +0,85% dalam sehari terutama karena didorong oleh kenaikan dua emiten berkapitalisasi besar, yaitu BBCA (+2,3%) dan BREN (+4,0%).',
+      'Namun, indikator A/D Breadth justru mencatat hanya 14 saham yang menguat berbanding 34 saham yang melemah, disertai penurunan persentase saham di atas SMA50 menjadi 36%.',
+      'Sementara itu, McClellan Oscillator menukik ke wilayah negatif yang menjadi indikasi reli sempit dan berisiko tinggi mengalami koreksi.',
     ],
     interpretation:
       'Reli pasar yang sehat ditandai konfirmasi naiknya IHSG bersamaan dengan A/D Line dan >60% konstituen di atas SMA50.',
@@ -268,9 +268,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['financial_ratios', 'custom_screeners'],
     idxExampleTitle: 'Perbandingan ASII vs BBCA pada Skor Altman Z',
     idxExampleSteps: [
-      'ASII (manufaktur/otomotif): rasio modal kerja & utang wajar menghasilkan Z ≈ 3,18 → Zona SAFE (>2,99).',
-      'BBCA (perbankan): struktur kewajiban didominasi Dana Pihak Ketiga (DPK) nasabah.',
-      'Sistem otomatis menetapkan BBCA sebagai NOT_APPLICABLE_BANK agar tidak disalahartikan sebagai emiten berisiko bangkrut.',
+      'Pada saham ASII di sektor manufaktur dan otomotif, rasio modal kerja serta tingkat utangnya tergolong wajar sehingga menghasilkan nilai Altman Z-Score sekitar 3,18 dan masuk ke dalam zona aman (SAFE, di atas 2,99).',
+      'Sebaliknya, pada saham perbankan seperti BBCA, struktur kewajibannya didominasi oleh Dana Pihak Ketiga (DPK) milik nasabah.',
+      'Oleh karena itu, sistem secara otomatis menetapkan status NOT_APPLICABLE_BANK untuk BBCA agar struktur dana simpanan nasabah tersebut tidak disalahartikan sebagai risiko kebangkrutan.',
     ],
     interpretation:
       'F-Score ≥ 7 menandakan momentum fundamental solid; Magic Formula memadukan harga murah (PER rendah) dengan efisiensi modal tinggi (ROIC/ROE tinggi).',
@@ -293,7 +293,7 @@ export const LEARNING_MODULES: LearningModule[] = [
     code: '05',
     track: 'FUNDAMENTAL_VALUATION',
     title: 'Laporan Keuangan Live, DCF, Reverse DCF & Two-Stage DDM',
-    subtitle: 'Menghitung nilai intrinsik, Margin of Safety & konversi otomatis laporan USD→IDR',
+    subtitle: 'Menghitung nilai intrinsik, Margin of Safety, dan konversi otomatis laporan keuangan USD ke IDR',
     route: '/valuation',
     routeLabel: 'Buka Lab Valuasi',
     provenance: 'MODEL_BASED',
@@ -310,9 +310,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['financial_periods', 'financial_statements', 'financial_statement_items', 'fx_rates'],
     idxExampleTitle: 'Valuasi TLKM (DCF) vs BMRI (Two-Stage DDM)',
     idxExampleSteps: [
-      'TLKM (non-bank): FCF Rp 26T, NetDebt Rp 38T, 99,06M lbr saham, g 5%, WACC 10%, g_∞ 3,5% → IV ≈ Rp 3.907 vs pasar Rp 3.100 (Margin of Safety +20,7%).',
-      'ADRO/ITMG (pelapor USD): sync otomatis mengalikan laporan USD dengan USD/IDR agar valuasi per saham tetap akurat dalam Rupiah.',
-      'BMRI (perbankan): gunakan Two-Stage DDM & Residual Income karena FCF bank sering fluktuatif oleh penyaluran kredit.',
+      'Pada saham non-bank seperti TLKM, dengan Free Cash Flow sebesar Rp26 triliun, utang bersih (Net Debt) Rp38 triliun, jumlah saham 99,06 miliar lembar, asumsi pertumbuhan 5%, WACC 10%, dan pertumbuhan terminal 3,5%, model DCF menghasilkan nilai intrinsik wajar sekitar Rp3.907 per lembar. Dibandingkan harga pasar Rp3.100 per lembar, terdapat Margin of Safety sebesar +20,7%.',
+      'Untuk emiten pelapor dolar AS seperti ADRO atau ITMG, fitur sinkronisasi otomatis mengalikan angka laporan keuangan USD dengan kurs USD/IDR agar estimasi valuasi per saham tetap akurat dalam satuan Rupiah.',
+      'Untuk emiten perbankan seperti BMRI, gunakan model Two-Stage DDM dan Residual Income karena arus kas bebas (FCF) bank cenderung berfluktuasi mengikuti siklus penyaluran kredit.',
     ],
     interpretation:
       'Reverse DCF mengungkap pertumbuhan laba berapa persen yang sudah tersirat di harga pasar saat ini; pilih saham dengan Margin of Safety ≥ 15–20%.',
@@ -352,9 +352,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['market_prices'],
     idxExampleTitle: 'Setup Mean-Reversion BBRI dengan Konfluensi Volume',
     idxExampleSteps: [
-      'Harga BBRI menembus Lower Bollinger Band (20,2) dengan RSI(14) = 24,5 (<30) dan Z-Score = -2,2.',
-      'Cek ADX(14): jika mulai melandai dari puncak sementara MFI(14) berbalik naik, tekanan jual jenuh terkonfirmasi oleh aliran uang.',
-      'Gunakan 2 × ATR(14) di bawah support sebagai batas stop-loss objektif.',
+      'Harga saham BBRI menembus batas bawah Lower Bollinger Band (20,2) dengan indikator RSI(14) berada di level 24,5 (di bawah 30) dan Z-Score sebesar -2,2.',
+      'Selanjutnya, periksa indikator ADX(14). Apabila garisnya mulai melandai dari puncak sementara MFI(14) berbalik naik, kondisi tersebut menandakan tekanan jual jenuh sudah terkonfirmasi oleh aliran uang masuk.',
+      'Gunakan jarak 2 × ATR(14) di bawah area support sebagai batas stop-loss yang objektif dan terukur.',
     ],
     interpretation:
       'Gunakan indikator tren saat ADX > 25 dan hindari memakai 3 osilator serupa sekaligus (RSI + Stochastic + Williams %R) karena memberi konfirmasi semu.',
@@ -394,9 +394,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['backtest_runs', 'backtest_metrics', 'backtest_equity_curves', 'backtest_trades', 'backtest_positions'],
     idxExampleTitle: 'Uji Sensitivitas Biaya pada SMA_CROSS LQ45',
     idxExampleSteps: [
-      'Modal Rp 100 juta, maks 5 saham (20% per posisi), rounding lot 100 lembar.',
-      'Fee beli 0,15%, jual 0,25% (incl. PPh), slippage 10 bps → transaksi bolak-balik memakan ~0,60% per rotasi.',
-      'Strategi dengan frekuensi trading terlalu tinggi sering tergerus biaya walau Profit Factor kotor tampak positif.',
+      'Simulasi dimulai dengan modal awal sebesar Rp100 juta, alokasi maksimal 5 saham (20% per posisi), dan pembulatan transaksi mengikuti aturan standar 1 lot sama dengan 100 lembar.',
+      'Dengan memperhitungkan fee beli sebesar 0,15%, fee jual sebesar 0,25% (termasuk PPh final 0,1%), serta slippage sebesar 10 bps, setiap transaksi beli-jual bolak-balik akan mengurangi hasil sekitar 0,60% per rotasi.',
+      'Akibatnya, strategi dengan frekuensi perdagangan yang terlalu tinggi sering kali tergerus oleh biaya transaksi meskipun Profit Factor kotornya tampak positif.',
     ],
     interpretation:
       'Cari strategi dengan Profit Factor > 1,4, jumlah trade cukup (≥ 20), dan Sharpe/MaxDD lebih unggul daripada IHSG.',
@@ -436,9 +436,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['market_prices', 'index_prices'],
     idxExampleTitle: 'Diagnosa Ekonometrika Saham BBRI',
     idxExampleSteps: [
-      'Return harian BBRI biasanya menghasilkan Excess Kurtosis > 4 dan Jarque-Bera p < 0,001 → distribusi berekor tebal (fat tails).',
-      'ADF pada level harga gagal tolak unit root (non-stasioner), namun ADF pada return harian sangat stasioner (τ < -10).',
-      'GARCH(1,1) dengan α+β ≈ 0,94 menunjukkan gejolak volatilitas cenderung bertahan berhari-hari.',
+      'Imbal hasil harian saham BBRI umumnya menunjukkan nilai Excess Kurtosis di atas 4 dan nilai p-value Jarque-Bera di bawah 0,001, yang membuktikan bahwa sebaran return memiliki ekor tebal (fat tails).',
+      'Uji Augmented Dickey-Fuller (ADF) pada level harga mentah gagal menolak unit root (non-stasioner), tetapi uji ADF pada return harian terbukti sangat stasioner dengan nilai statistik di bawah -10.',
+      'Pemodelan GARCH(1,1) menghasilkan nilai persistensi α + β sekitar 0,94, yang menandakan bahwa lonjakan volatilitas cenderung bertahan selama beberapa hari berturut-turut.',
     ],
     interpretation:
       'Jika JB p < 0,05, VaR Normal standar terlalu optimistis; gunakan 21-Day Block Bootstrap atau Stress Test untuk anggaran risiko.',
@@ -478,9 +478,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['market_prices'],
     idxExampleTitle: 'Cholesky Normal vs 21-Day Block Bootstrap',
     idxExampleSteps: [
-      'Model Cholesky mengasumsikan korelasi linier dan inovasi Gaussian setiap hari.',
-      '21-Day Block Bootstrap mengambil blok 21 hari trading berurutan secara aktual dari sejarah emiten portofolio.',
-      'Hasil P5 downside Block Bootstrap otomatis mempertahankan krisis korelasi dan klaster volatilitas riil.',
+      'Model Cholesky mengasumsikan hubungan korelasi linier dan guncangan harian mengikuti distribusi normal (Gaussian) yang seragam.',
+      'Sebaliknya, metode 21-Day Block Bootstrap mengambil blok data selama 21 hari perdagangan berurutan secara langsung dari riwayat historis emiten di dalam portofolio.',
+      'Dengan cara tersebut, proyeksi risiko penurunan (P5 downside) pada Block Bootstrap secara otomatis mempertahankan fenomena lonjakan korelasi saat krisis dan pengelompokan volatilitas yang nyata.',
     ],
     interpretation:
       'Gunakan Merton Jump / Heston untuk memvisualisasikan risiko gap (ARA/ARB/shock makro) dan Hurst Exponent untuk memilih antara strategi trend-following vs mean-reversion.',
@@ -520,9 +520,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['market_statistics', 'portfolio_alert_rules', 'portfolio_notifications'],
     idxExampleTitle: 'Paradoks Risiko Bobot Kecil Volatilitas Tinggi',
     idxExampleSteps: [
-      'Portofolio berisi 80% BBCA (vol 20%) dan 20% saham siklikal/momentum bervolatilitas 65%.',
-      'Meski bobot modal hanya 20%, Euler Component VaR menunjukkan posisi tersebut menyumbang >48% total risiko ekor portofolio.',
-      'Dengan Risk Parity atau Black-Litterman + view moderat, bobot saham bervolatilitas ekstrem otomatis dipangkas demi Sharpe yang lebih seimbang.',
+      'Sebuah portofolio memiliki komposisi 80% saham BBCA dengan volatilitas 20% dan 20% saham siklikal bervolatilitas tinggi sebesar 65%.',
+      'Meskipun bobot modal saham siklikal tersebut hanya 20%, perhitungan Euler Component VaR menunjukkan bahwa posisi tersebut menyumbang lebih dari 48% total risiko ekor portofolio.',
+      'Dengan menerapkan optimasi Risk Parity atau Black-Litterman berpandangan moderat, bobot saham bervolatilitas ekstrem otomatis dipangkas demi menghasilkan rasio Sharpe yang lebih seimbang.',
     ],
     interpretation:
       'Jika % Component VaR sebuah saham melebihi 1,5× bobot modalnya, pastikan ekspektasi alpha-nya sepadan atau terapkan batas Smart Alert WEIGHT_PCT / VAR_95.',
@@ -558,9 +558,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['index_prices', 'market_prices'],
     idxExampleTitle: 'Sensitivitas SBN Seri FR Tenor 10 Tahun terhadap Kenaikan Yield',
     idxExampleSteps: [
-      'Nominal Rp 500 juta pada SBN kupon 6,625% dengan YTM 7,00% memiliki nilai bersih ~Rp 486,7 juta dan Modified Duration ~6,80 tahun.',
-      'Jika BI-Rate memicu kenaikan yield SBN +50 bps (+0,005), estimasi penurunan harga ≈ -6,80 × 0,005 × Rp 486,7 jt = -Rp 16,55 juta.',
-      'Konveksitas positif sedikit meredam penurunan dibandingkan aproksimasi linear.',
+      'Obligasi SBN dengan nilai nominal Rp500 juta, kupon 6,625%, dan tingkat imbal hasil (YTM) 7,00% memiliki harga pasar bersih sekitar Rp486,7 juta dengan Modified Duration sekitar 6,80 tahun.',
+      'Apabila kenaikan suku bunga BI-Rate memicu naiknya yield SBN sebesar +50 bps (+0,005), perkiraan penurunan nilai pasarnya adalah sekitar -6,80 × 0,005 × Rp486,7 juta, yaitu turun sekitar Rp16,55 juta.',
+      'Efek konveksitas positif pada obligasi akan sedikit meredam penurunan harga aktual dibandingkan perkiraan garis lurus (aproksimasi linear) tersebut.',
     ],
     interpretation:
       'Bandingkan bond ladder bertenor bertahap vs obligasi bullet 10Y untuk menyeimbangkan arus kupon dan DV01; gunakan Lab Akademik (/academy) untuk mengecek apakah alpha saham berasal dari faktor SMB/HML.',
@@ -606,9 +606,9 @@ export const LEARNING_MODULES: LearningModule[] = [
     dbTables: ['research_notes', 'investment_theses'],
     idxExampleTitle: 'Audit Berita Sentimen & Devil’s Advocate Portofolio',
     idxExampleSteps: [
-      'MarketIntelligenceSummary menarik berita IDX & emiten yang Anda pegang (mis. BBRI & ADRO), merangkum sentimen, dan melabeli dampak POSITIF/NETRAL/WASPADA beserta tautan sumber.',
-      'Multi-Perspective Council memaksa 6 lensa (Value, Growth, Quant, Macro, Risk, IDX Flow) plus Adversarial Devil’s Advocate menantang asumsi bullish Anda.',
-      'Sementara itu FundamentalNarrativePanel menghitung rekomendasi BELI/TAHAN/JUAL seketika di browser tanpa risiko halusinasi angka.',
+      'Panel Market Intelligence Summary menarik berita terkini seputar BEI dan emiten yang Anda miliki (misalnya BBRI dan ADRO), lalu merangkum sentimennya serta melabeli dampaknya sebagai POSITIF, NETRAL, atau WASPADA lengkap dengan tautan sumber.',
+      'Fitur Multi-Perspective Council menganalisis tesis investasi melalui 6 sudut pandang (Value, Growth, Quant, Macro, Risk, dan IDX Flow) ditambah lensa Adversarial Devil’s Advocate untuk menguji asumsi optimistis Anda.',
+      'Sementara itu, panel Fundamental Narrative menghitung rekomendasi BELI, TAHAN, atau JUAL secara langsung di browser berdasarkan angka laporan keuangan tanpa risiko halusinasi model AI.',
     ],
     interpretation:
       'Gunakan AI LLM untuk membaca konteks berita tak terstruktur dan mencari blind-spot tesis, namun verifikasi seluruh angka valuasi & risiko terhadap tabel deterministik terminal.',
@@ -633,7 +633,7 @@ export const THEORY_CURRICULUM_TOPICS: TheoryTopicItem[] = [
   { number: 2, topic: 'Pasar Ekuitas (IHSG & Indeks)', theorySummary: 'Konstituen ^JKSE, LQ45, IDX30, sektor IDX-IC, ISSI Syariah & aksi korporasi.', verifiedModule: 'Pasar, Sektor & Dividen', route: '/sectors', provenance: 'LIVE', note: 'Mendukung filter Syariah & penyesuaian stock split/rights issue.' },
   { number: 3, topic: 'Pendapatan Tetap (Fixed Income)', theorySummary: 'Harga bersih obligasi, YTM, Durasi Macaulay/Modifikasi, Konveksitas, DV01, Nelson-Siegel.', verifiedModule: 'Obligasi SBN & Kurva Makro', route: '/derivatives-bonds', provenance: 'REFERENCE_BENCHMARK', note: 'Kurva SBN memakai titik acuan benchmark yang dapat diedit pengguna.' },
   { number: 4, topic: 'Analisis Fundamental Kuantitatif', theorySummary: 'Skor kekuatan keuangan Piotroski F-Score, Altman Z-Score & Greenblatt Magic Formula.', verifiedModule: 'Screener Multi-Faktor', route: '/screener', provenance: 'MODEL_BASED', note: 'Altman Z otomatis nonaktif untuk sektor Perbankan/Keuangan.' },
-  { number: 5, topic: 'Analisis Laporan Keuangan', theorySummary: 'Laba Rugi, Neraca, Arus Kas, kualitas akrual (FCF/NI) & translasi mata uang USD→IDR.', verifiedModule: 'Riset Emiten & Narrative', route: '/research', provenance: 'LIVE', note: 'Laporan tahunan live ditarik via Yahoo Fundamentals Timeseries.' },
+  { number: 5, topic: 'Analisis Laporan Keuangan', theorySummary: 'Laba Rugi, Neraca, Arus Kas, kualitas akrual (FCF/NI), serta translasi mata uang USD ke IDR.', verifiedModule: 'Riset Emiten & Narrative', route: '/research', provenance: 'LIVE', note: 'Laporan tahunan live ditarik via Yahoo Fundamentals Timeseries.' },
   { number: 6, topic: 'Valuasi Ekuitas Intrinsik', theorySummary: '5Y DCF, Reverse DCF, Gordon/Two-Stage DDM, APV, Owner Earnings, Residual Income & Graham.', verifiedModule: 'Lab Valuasi Multi-Model', route: '/valuation', provenance: 'MODEL_BASED', note: 'Dilengkapi matriks sensitivitas WACC × g terminal & football field.' },
   { number: 7, topic: 'Manajemen Portofolio & Akuntansi', theorySummary: 'AVG_COST vs FIFO, XIRR vs TWR, rebalancing lot 100, atribusi Brinson & IPS.', verifiedModule: 'Portofolio, Transaksi & IPS', route: '/portfolio', provenance: 'LIVE', note: 'Terisolasi penuh per Workspace User & mendukung target bobot DB.' },
   { number: 8, topic: 'Modern Portfolio Theory (MPT)', theorySummary: 'Efficient Frontier Mean-Variance, Min Variance, Max Sharpe & korelasi lintas aset.', verifiedModule: 'Optimizer Portofolio', route: '/risk', provenance: 'MODEL_BASED', note: 'Dihitung dari matriks kovarians return harian empiris emiten.' },
@@ -658,11 +658,11 @@ export const PRACTICE_EXERCISES: PracticeExerciseItem[] = [
     levelTitle: 'Level 1 · Akuntansi Portofolio',
     title: 'Menghitung Avg Cost & Realized P&L FIFO vs AVG_COST di BEI',
     prompt:
-      'Deposit Rp 50 jt. Beli 20 lot BBCA @ Rp 9.000 (fee 0,15%), lalu beli 30 lot @ Rp 9.500 (fee 0,15%). Kemudian jual 25 lot @ Rp 10.000 (fee+PPh 0,25%). Berapa Realized P&L dengan metode FIFO?',
-    options: ['+Rp 2.153.375', '+Rp 1.652.625', '+Rp 2.500.000'],
+      'Anda melakukan deposit sebesar Rp50 juta. Pertama, Anda membeli 20 lot (2.000 lembar) saham BBCA pada harga Rp9.000 per lembar dengan fee beli 0,15%. Kedua, Anda membeli tambahan 30 lot (3.000 lembar) pada harga Rp9.500 per lembar dengan fee beli 0,15%. Terakhir, Anda menjual 25 lot (2.500 lembar) pada harga Rp10.000 per lembar dengan potongan fee jual dan PPh final sebesar 0,25%. Berapakah keuntungan terealisasi (Realized P&L) dengan metode FIFO?',
+    options: ['+Rp2.153.375', '+Rp1.652.625', '+Rp2.500.000'],
     correctIndex: 0,
     workedSolution:
-      'Lot 1: 2.000 × 9.000 × 1,0015 = Rp 18.027.000. Lot 2: 3.000 × 9.500 × 1,0015 = Rp 28.542.750 (Rp 9.514,25/lbr). Hasil bersih jual 2.500 lbr @ 10.000 × 0,9975 = Rp 24.937.500. FIFO mengambil 2.000 lbr Lot 1 (18.027.000) + 500 lbr Lot 2 (4.757.125) = Rp 22.784.125 → Laba = +Rp 2.153.375 (sedangkan AVG_COST = +Rp 1.652.625).',
+      '1. Pembelian pertama (Lot 1): 2.000 lembar × Rp9.000 × (1 + 0,15%) mengeluarkan total modal Rp18.027.000, sehingga harga rata-ratanya menjadi Rp9.013,50 per lembar. 2. Pembelian kedua (Lot 2): 3.000 lembar × Rp9.500 × (1 + 0,15%) mengeluarkan modal Rp28.542.750, dengan harga rata-rata Rp9.514,25 per lembar. 3. Penjualan 25 lot (2.500 lembar) pada harga Rp10.000 dikurangi biaya 0,25% menghasilkan penerimaan bersih sebesar Rp24.937.500. 4. Dengan metode FIFO, modal penjualan diambil dari 2.000 lembar Lot 1 (Rp18.027.000) ditambah 500 lembar Lot 2 (Rp4.757.125), sehingga total modal terjual adalah Rp22.784.125 dan keuntungan bersihnya sebesar +Rp2.153.375 (sedangkan metode AVG_COST menghasilkan +Rp1.652.625).',
     relatedRoute: '/transactions',
   },
   {
@@ -722,11 +722,11 @@ export const PRACTICE_EXERCISES: PracticeExerciseItem[] = [
     levelTitle: 'Level 5 · SBN Fixed Income & IPS Governance',
     title: 'Menghitung Dampak Kenaikan Yield +50 bps pada Obligasi SBN FR',
     prompt:
-      'Anda memegang SBN senilai Rp 500 juta dengan Modified Duration 6,80 tahun. Jika imbal hasil (YTM) pasar naik mendadak +50 bps (+0,50%), berapakah perkiraan penurunan nilai pasar linear obligasi?',
-    options: ['-Rp 17.000.000 (-3,40%)', '+Rp 17.000.000 (+3,40%)', '-Rp 3.400.000 (-0,68%)'],
+      'Anda memegang obligasi SBN senilai Rp500 juta dengan Modified Duration 6,80 tahun. Jika imbal hasil (YTM) pasar naik mendadak sebesar +50 bps (+0,50%), berapakah perkiraan penurunan nilai pasar linear obligasi tersebut?',
+    options: ['-Rp17.000.000 (-3,40%)', '+Rp17.000.000 (+3,40%)', '-Rp3.400.000 (-0,68%)'],
     correctIndex: 0,
     workedSolution:
-      'Aproksimasi linear durasi: ΔP ≈ -ModDur × Δy × Nilai = -6,80 × 0,0050 × Rp 500.000.000 = -Rp 17.000.000 (-3,40%), yang di dunia nyata sedikit diredam oleh konveksitas positif obligasi.',
+      'Berdasarkan aproksimasi linear durasi (ΔP ≈ -ModDur × Δy × Nilai), perhitungannya adalah -6,80 × 0,0050 × Rp500.000.000 sehingga nilainya turun sebesar -Rp17.000.000 (-3,40%). Pada kondisi pasar nyata, penurunan ini sedikit diredam oleh efek konveksitas positif obligasi.',
     relatedRoute: '/derivatives-bonds',
   },
 ];
@@ -738,7 +738,7 @@ export const CAPSTONE_STAGES: CapstoneStageItem[] = [
     title: 'Mandat IPS & Konfigurasi Akuntansi BEI',
     objective: 'Tetapkan profil Workspace baru, metode FIFO, fee BEI (0,15% / 0,25%), serta batas risiko IPS.',
     tasks: [
-      'Buat user workspace baru dengan modal awal Rp 1.000.000.000.',
+      'Buat user workspace baru dengan modal awal sebesar Rp1.000.000.000.',
       'Aktifkan costBasisMethod FIFO & pajak dividen 10% di Pengaturan.',
       'Simpan aturan IPS (Maks 1 Saham 25%, Min Kas 15%, Plafon Vol 22%) di Portofolio.',
     ],
@@ -815,7 +815,7 @@ export const IDX_GLOSSARY_TERMS: GlossaryEntry[] = [
   { term: 'Hurst Exponent (H)', category: 'QUANT_RISK', indonesian: 'Eksponen Persistensi R/S', definition: 'H < 0,45 menandakan sifat mean-reverting, ~0,50 acak (random walk), dan > 0,55 tren persisten.', route: '/quant-lab' },
   { term: 'IPS', category: 'SYSTEM', indonesian: 'Investment Policy Statement', definition: 'Mandat tata kelola portofolio pribadi (batas saham, sektor, kas minimum, Syariah ISSI, plafon volatilitas) yang diaudit live.', route: '/portfolio' },
   { term: 'Jarque-Bera (JB)', category: 'QUANT_RISK', indonesian: 'Uji Normalitas Skewness & Kurtosis', definition: 'Uji χ² dua derajat kebebasan; nilai p < 0,05 menandakan distribusi return berekor tebal (tidak normal).', route: '/quant-lab' },
-  { term: 'Lot BEI (100 lbr)', category: 'IDX_MARKET', indonesian: 'Satuan Perdagangan Standar BEI', definition: 'Order saham reguler BEI wajib dalam kelipatan 100 lembar; dipatuhi oleh Rebalancer dan Backtester Python.', route: '/backtest' },
+  { term: 'Lot BEI (100 lembar)', category: 'IDX_MARKET', indonesian: 'Satuan Perdagangan Standar BEI', definition: 'Order saham reguler BEI wajib dalam kelipatan 100 lembar; dipatuhi oleh Rebalancer dan Backtester Python.', route: '/backtest' },
   { term: 'mockDb Failover', category: 'SYSTEM', indonesian: 'Penyimpanan JSON Cadangan Lokal', definition: 'Proxy Drizzle otomatis (.data/wealthterminal-mockdb.json) bila koneksi PostgreSQL tidak tersedia agar terminal tetap jalan.', route: '/data-center' },
   { term: 'PPh Final Jual (0,1%)', category: 'IDX_MARKET', indonesian: 'Pajak Penjualan Saham BEI', definition: 'Pajak penghasilan final 0,1% dari nilai transaksi penjualan kotor saham yang tergabung dalam default sell fee 0,25%.', route: '/settings' },
   { term: 'Piotroski F-Score', category: 'VALUATION', indonesian: 'Skor Kesehatan Fundamental 0–9', definition: 'Sembilan pemeriksaan biner atas profitabilitas, arus kas, leverage, dan pertumbuhan penjualan/margin.', route: '/screener' },

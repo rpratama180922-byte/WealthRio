@@ -22,6 +22,12 @@ import {
 } from '../components/research/ResearchCommandPanels.tsx';
 import { FundamentalNarrativePanel } from '../components/research/FundamentalNarrativePanel.tsx';
 import { buildFundamentalNarrativeReport } from '../lib/fundamentalNarrative.ts';
+import {
+  FinancialHeatmap,
+  FinancialScatterChart,
+  FinancialWaterfall,
+} from '../components/charts/index.ts';
+import { buildDcfValuationBridge } from '../lib/chartEngine.ts';
 
 // 1. /valuation — DCF, Bull/Base/Bear, 2D Sensitivity Matrix, DDM & Peer Comparison
 export function ValuationPage() {
@@ -533,6 +539,37 @@ export function ValuationPage() {
                       <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] mb-2">
                         Matriks Sensitivitas Nilai Intrinsik (Baris = WACC, Kolom = Terminal Growth)
                       </div>
+                      <div className="mb-3">
+                        <FinancialHeatmap
+                          title="Peta Panas Sensitivitas DCF (Klik sel untuk terapkan asumsi)"
+                          xLabels={tgGrid.map((tg) => `${tg.toFixed(1)}%`)}
+                          yLabels={waccGrid.map((w) => `${w.toFixed(2)}%`)}
+                          cells={waccGrid.flatMap((w, yi) =>
+                            tgGrid.map((tg, xi) => {
+                              const cell = calculateDCF({
+                                freeCashFlow: latestFcf,
+                                sharesOutstanding: shares,
+                                netDebt,
+                                growthRate5Y: growth5yPct / 100,
+                                terminalGrowthRate: tg / 100,
+                                wacc: w / 100,
+                                currentPrice: close,
+                              });
+                              return [xi, yi, Math.round(cell.intrinsicValuePerShare ?? 0)] as [number, number, number];
+                            })
+                          )}
+                          valueFormatter={(v) => formatIDR(v)}
+                          height={225}
+                          onCellClick={({ xLabel, yLabel }) => {
+                            const parsedTg = Number.parseFloat(xLabel);
+                            const parsedWacc = Number.parseFloat(yLabel);
+                            if (Number.isFinite(parsedTg)) setTerminalGrowthPct(parsedTg);
+                            if (Number.isFinite(parsedWacc)) setWaccPct(parsedWacc);
+                          }}
+                          exportFilename={`WealthTerminal_${symbol}_DCF_Sensitivity`}
+                          testId="valuation-dcf-heatmap"
+                        />
+                      </div>
                       <div className="overflow-x-auto rounded-md border border-[#E2E7F0] dark:border-[#232A3B]">
                         <table className="w-full text-xs">
                           <thead>
@@ -596,6 +633,28 @@ export function ValuationPage() {
               </div>
             </Panel>
           </div>
+
+          {baseDcf.status === 'VALID' && (
+            <Panel>
+              <SectionHeader
+                title={`Jembatan Valuasi DCF Enterprise Value → Equity Value (${symbol})`}
+                meta={[`EV: ${formatCompactIDR(baseDcf.enterpriseValue)}`, `Equity: ${formatCompactIDR(baseDcf.equityValue)}`]}
+              />
+              <div className="p-3">
+                <FinancialWaterfall
+                  steps={buildDcfValuationBridge({
+                    pvStage1: baseDcf.pvProjectedCashflows ?? 0,
+                    pvTerminal: baseDcf.pvTerminalValue ?? 0,
+                    cashAndEquivalents: cash,
+                    totalDebt: debt,
+                  })}
+                  height={265}
+                  exportFilename={`WealthTerminal_${symbol}_DCF_Bridge`}
+                  testId="valuation-dcf-bridge"
+                />
+              </div>
+            </Panel>
+          )}
 
           {/* Extended Institutional Valuation Suite: Reverse DCF, Owner Earnings, Residual Income, Graham */}
           <Panel testId="extended-valuation-panel">
@@ -829,9 +888,40 @@ export function ValuationPage() {
             </Panel>
           </div>
 
-          {/* Peer Comparison */}
+          {/* Peer Comparison Scatter & Table */}
           <Panel>
-            <SectionHeader title={`Perbandingan Valuasi Sektor (${detail?.asset?.sectorName ?? 'BEI'})`} />
+            <SectionHeader
+              title={`Perbandingan Valuasi Sektor (${detail?.asset?.sectorName ?? 'BEI'})`}
+              meta={['Klik gelembung emiten untuk pindah analisis']}
+            />
+            {peers.some((p) => (p.ratios?.per ?? 0) > 0 && p.ratios?.roePct !== null) && (
+              <div className="p-3 border-b border-[var(--wt-border)]">
+                <FinancialScatterChart
+                  title="Peta Valuasi Relatif Sektor (PER vs ROE %)"
+                  subtitle="Kuadran kanan-bawah (ROE tinggi, PER rendah) menunjukkan potensi value-quality"
+                  xLabel="PER"
+                  yLabel="ROE"
+                  xSuffix="x"
+                  ySuffix="%"
+                  highlightId={symbol}
+                  height={240}
+                  points={peers
+                    .filter((p) => (p.ratios?.per ?? 0) > 0 && p.ratios?.roePct !== null)
+                    .map((p) => ({
+                      id: p.symbol,
+                      label: p.symbol,
+                      group: p.sectorName,
+                      x: Number((p.ratios?.per ?? 0).toFixed(2)),
+                      y: Number((p.ratios?.roePct ?? 0).toFixed(2)),
+                      size: p.marketCap ?? 1e12,
+                      meta: `PBV: ${p.ratios?.pbv?.toFixed(2) ?? '—'}x · Div Yield: ${p.ratios?.dividendYieldPct?.toFixed(2) ?? '—'}%`,
+                    }))}
+                  onPointClick={(pt) => setSymbol(pt.id)}
+                  exportFilename={`WealthTerminal_${symbol}_Peer_Multiples`}
+                  testId="valuation-peer-scatter"
+                />
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>

@@ -1,5 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as echarts from 'echarts';
+import {
+  loadEChartsCore,
+  type ECharts,
+  type EChartsCoreOption,
+  type EChartsRendererType,
+} from '../../lib/echartsLoader.ts';
+import { downsampleOHLC, downloadSvgString } from '../../lib/chartEngine.ts';
 import {
   createChart,
   CandlestickSeries,
@@ -792,10 +798,10 @@ export function TableSkeleton({ rows = 5, cols = 6 }: { rows?: number; cols?: nu
 }
 
 function adaptEChartOptionForMobile(
-  rawOption: echarts.EChartsCoreOption,
+  rawOption: EChartsCoreOption,
   isDark: boolean,
   isMobile: boolean
-): echarts.EChartsCoreOption {
+): EChartsCoreOption {
   const opt = { ...(rawOption as Record<string, unknown>) };
   const rawTooltip =
     opt.tooltip && typeof opt.tooltip === 'object'
@@ -868,29 +874,48 @@ export function EChartBox({
   mobileHeight,
   allowFullscreen = true,
   allowExport = true,
+  allowSvgExport = false,
+  renderer = 'canvas',
+  loading = false,
+  error = null,
+  empty = false,
+  emptyMessage = 'Belum ada data grafik untuk ditampilkan.',
   exportFilename,
   fullscreenTitle = 'Visualisasi Grafik Terminal',
   testId,
   onChartClick,
+  onExportCsv,
+  onRetry,
 }: {
-  option: echarts.EChartsCoreOption;
+  option: EChartsCoreOption;
   height?: number;
   mobileHeight?: number;
   allowFullscreen?: boolean;
   allowExport?: boolean;
+  allowSvgExport?: boolean;
+  renderer?: EChartsRendererType;
+  loading?: boolean;
+  error?: string | null;
+  empty?: boolean;
+  emptyMessage?: string;
   exportFilename?: string;
   fullscreenTitle?: string;
   testId?: string;
   onChartClick?: (params: Record<string, unknown>) => void;
+  onExportCsv?: () => void;
+  onRetry?: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const fullscreenContainerRef = useRef<HTMLDivElement | null>(null);
-  const chartRef = useRef<echarts.ECharts | null>(null);
-  const fullChartRef = useRef<echarts.ECharts | null>(null);
+  const chartRef = useRef<ECharts | null>(null);
+  const fullChartRef = useRef<ECharts | null>(null);
   const onClickRef = useRef(onChartClick);
+  const optionRef = useRef(option);
   const { theme } = useTerminal();
   const isMobile = useIsMobileViewport(768);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [engineReady, setEngineReady] = useState(false);
+  const [engineError, setEngineError] = useState<string | null>(null);
 
   const effectiveHeight = getAdaptiveChartHeight(height, isMobile, mobileHeight);
   const isDark = theme === 'dark';
@@ -900,52 +925,92 @@ export function EChartBox({
   }, [onChartClick]);
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    const chart = echarts.init(containerRef.current, theme === 'dark' ? 'dark' : undefined);
-    chartRef.current = chart;
+    optionRef.current = option;
+  }, [option]);
+
+  useEffect(() => {
+    if (loading || error || empty || !containerRef.current) return;
+    let cancelled = false;
+    let obs: ResizeObserver | null = null;
+    let chart: ECharts | null = null;
 
     const handleClick = (params: unknown) => {
       if (onClickRef.current && params && typeof params === 'object') {
         onClickRef.current(params as Record<string, unknown>);
       }
     };
-    chart.on('click', handleClick);
 
-    const obs = new ResizeObserver(() => {
-      chart.resize();
-    });
-    obs.observe(containerRef.current);
+    loadEChartsCore()
+      .then((ec) => {
+        if (cancelled || !containerRef.current) return;
+        chart = ec.init(containerRef.current, isDark ? 'dark' : undefined, { renderer });
+        chartRef.current = chart;
+        chart.on('click', handleClick);
+        chart.setOption(adaptEChartOptionForMobile(optionRef.current, isDark, isMobile), true);
+
+        obs = new ResizeObserver(() => {
+          chart?.resize();
+        });
+        obs.observe(containerRef.current);
+        setEngineError(null);
+        setEngineReady(true);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setEngineError(err instanceof Error ? err.message : 'Gagal memuat mesin grafik.');
+        }
+      });
 
     return () => {
-      chart.off('click', handleClick);
-      obs.disconnect();
-      chart.dispose();
+      cancelled = true;
+      setEngineReady(false);
+      obs?.disconnect();
+      if (chart) {
+        chart.off('click', handleClick);
+        chart.dispose();
+      }
       chartRef.current = null;
     };
-  }, [theme]);
+  }, [theme, renderer, loading, error, empty, isDark, isMobile]);
 
   useEffect(() => {
-    if (!chartRef.current) return;
+    if (!chartRef.current || !engineReady) return;
     chartRef.current.setOption(adaptEChartOptionForMobile(option, isDark, isMobile), true);
-  }, [option, isDark, isMobile]);
+  }, [option, isDark, isMobile, engineReady]);
 
   useEffect(() => {
     if (!isFullscreen || !fullscreenContainerRef.current) return;
-    const chart = echarts.init(fullscreenContainerRef.current, theme === 'dark' ? 'dark' : undefined);
-    fullChartRef.current = chart;
-    chart.setOption(adaptEChartOptionForMobile(option, isDark, false), true);
+    let cancelled = false;
+    let obs: ResizeObserver | null = null;
+    let chart: ECharts | null = null;
 
-    const obs = new ResizeObserver(() => {
-      chart.resize();
-    });
-    obs.observe(fullscreenContainerRef.current);
+    loadEChartsCore()
+      .then((ec) => {
+        if (cancelled || !fullscreenContainerRef.current) return;
+        chart = ec.init(fullscreenContainerRef.current, isDark ? 'dark' : undefined, { renderer });
+        fullChartRef.current = chart;
+        chart.setOption(adaptEChartOptionForMobile(optionRef.current, isDark, false), true);
+        obs = new ResizeObserver(() => {
+          chart?.resize();
+        });
+        obs.observe(fullscreenContainerRef.current);
+      })
+      .catch(() => {
+        // ignore fullscreen init error
+      });
 
     return () => {
-      obs.disconnect();
-      chart.dispose();
+      cancelled = true;
+      obs?.disconnect();
+      chart?.dispose();
       fullChartRef.current = null;
     };
-  }, [isFullscreen, theme, option, isDark]);
+  }, [isFullscreen, theme, isDark, renderer]);
+
+  useEffect(() => {
+    if (!isFullscreen || !fullChartRef.current) return;
+    fullChartRef.current.setOption(adaptEChartOptionForMobile(option, isDark, false), true);
+  }, [isFullscreen, option, isDark]);
 
   const handleExportPng = () => {
     const instance = isFullscreen ? fullChartRef.current : chartRef.current;
@@ -961,18 +1026,119 @@ export function EChartBox({
     link.click();
   };
 
+  const handleExportSvg = async () => {
+    const targetDom = isFullscreen ? fullscreenContainerRef.current : containerRef.current;
+    if (!targetDom) return;
+    const svgEl = targetDom.querySelector('svg');
+    if (svgEl) {
+      const serializer = new XMLSerializer();
+      downloadSvgString(
+        serializer.serializeToString(svgEl),
+        `${exportFilename ?? 'WealthTerminal_Chart'}_${new Date().toISOString().slice(0, 10)}.svg`
+      );
+      return;
+    }
+    try {
+      const ec = await loadEChartsCore();
+      const tmp = document.createElement('div');
+      tmp.style.width = `${targetDom.clientWidth || 720}px`;
+      tmp.style.height = `${targetDom.clientHeight || effectiveHeight}px`;
+      tmp.style.position = 'fixed';
+      tmp.style.left = '-9999px';
+      document.body.appendChild(tmp);
+      const svgChart = ec.init(tmp, isDark ? 'dark' : undefined, { renderer: 'svg' });
+      svgChart.setOption(adaptEChartOptionForMobile(option, isDark, false), true);
+      const renderedSvg = tmp.querySelector('svg');
+      if (renderedSvg) {
+        downloadSvgString(
+          new XMLSerializer().serializeToString(renderedSvg),
+          `${exportFilename ?? 'WealthTerminal_Chart'}_${new Date().toISOString().slice(0, 10)}.svg`
+        );
+      }
+      svgChart.dispose();
+      document.body.removeChild(tmp);
+    } catch {
+      // ignore fallback svg errors
+    }
+  };
+
+  if (loading) {
+    return (
+      <div
+        data-testid={testId}
+        style={{ height: `${effectiveHeight}px` }}
+        className="w-full rounded border border-[var(--wt-border)]/60 bg-[var(--wt-elevated)]/40 animate-pulse flex items-center justify-center text-[11px] font-mono text-[var(--wt-muted)]"
+      >
+        Memuat visualisasi data...
+      </div>
+    );
+  }
+
+  if (error || engineError) {
+    return (
+      <div
+        data-testid={testId}
+        style={{ height: `${effectiveHeight}px` }}
+        className="w-full rounded border border-[var(--wt-negative)]/30 bg-[var(--wt-negative)]/5 flex flex-col items-center justify-center gap-2 px-4 text-center"
+      >
+        <p className="text-xs text-[var(--wt-negative)] font-medium">{error ?? engineError}</p>
+        {onRetry && (
+          <button type="button" onClick={onRetry} className="wt-btn-secondary !h-7 !px-2.5 text-[11px]">
+            Muat Ulang Grafik
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (empty) {
+    return (
+      <div
+        data-testid={testId}
+        style={{ height: `${effectiveHeight}px` }}
+        className="w-full rounded border border-dashed border-[var(--wt-border)] flex items-center justify-center px-4 text-center text-xs text-[var(--wt-muted)]"
+      >
+        {emptyMessage}
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="relative w-full min-w-0">
-        {height >= 190 && (allowFullscreen || allowExport) && (
+        {height >= 180 && (allowFullscreen || allowExport || allowSvgExport || Boolean(onExportCsv)) && (
           <div className="absolute right-1 top-0.5 z-10 flex items-center gap-1">
+            {onExportCsv && (
+              <button
+                type="button"
+                onClick={onExportCsv}
+                aria-label="Ekspor data grafik CSV"
+                title="Ekspor CSV"
+                className="h-6 px-1.5 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[10px] font-mono text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors whitespace-nowrap shrink-0"
+              >
+                CSV
+              </button>
+            )}
+            {allowSvgExport && (
+              <button
+                type="button"
+                onClick={() => {
+                  void handleExportSvg();
+                }}
+                aria-label="Ekspor grafik SVG"
+                title="Ekspor SVG"
+                className="h-6 px-1.5 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[10px] font-mono text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors whitespace-nowrap shrink-0"
+              >
+                SVG
+              </button>
+            )}
             {allowExport && (
               <button
                 type="button"
                 onClick={handleExportPng}
                 aria-label="Ekspor grafik PNG"
                 title="Ekspor PNG"
-                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors"
+                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors shrink-0"
               >
                 <Download className="w-3 h-3" />
               </button>
@@ -983,7 +1149,7 @@ export function EChartBox({
                 onClick={() => setIsFullscreen(true)}
                 aria-label="Perbesar grafik ke layar penuh"
                 title="Layar Penuh"
-                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors"
+                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors shrink-0"
               >
                 <Maximize2 className="w-3 h-3" />
               </button>
@@ -1009,11 +1175,31 @@ export function EChartBox({
               {fullscreenTitle}
             </span>
             <div className="flex items-center gap-2">
+              {onExportCsv && (
+                <button
+                  type="button"
+                  onClick={onExportCsv}
+                  className="wt-btn-secondary !h-8 !px-2.5 whitespace-nowrap shrink-0"
+                >
+                  <span>Ekspor CSV</span>
+                </button>
+              )}
+              {allowSvgExport && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleExportSvg();
+                  }}
+                  className="wt-btn-secondary !h-8 !px-2.5 whitespace-nowrap shrink-0"
+                >
+                  <span>Ekspor SVG</span>
+                </button>
+              )}
               {allowExport && (
                 <button
                   type="button"
                   onClick={handleExportPng}
-                  className="wt-btn-secondary !h-8 !px-2.5"
+                  className="wt-btn-secondary !h-8 !px-2.5 whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Ekspor PNG</span>
@@ -1023,7 +1209,7 @@ export function EChartBox({
                 type="button"
                 onClick={() => setIsFullscreen(false)}
                 aria-label="Tutup mode layar penuh"
-                className="wt-btn-secondary !h-8 !px-2.5"
+                className="wt-btn-secondary !h-8 !px-2.5 whitespace-nowrap shrink-0"
               >
                 <Minimize2 className="w-3.5 h-3.5" />
                 <span>Tutup</span>
@@ -1107,9 +1293,14 @@ export function LightweightPriceChart({
   const effectiveChartType = allowModeToggle ? localMode : chartType;
   const chartPrefs = uiPrefs.charts;
 
-  const { bars: rangedBars, startIndex } = useMemo(
+  const { bars: rangedBarsRaw, startIndex } = useMemo(
     () => sliceBarsByRange(bars, range),
     [bars, range]
+  );
+
+  const rangedBars = useMemo(
+    () => (rangedBarsRaw.length > 1500 ? downsampleOHLC(rangedBarsRaw, 1200) : rangedBarsRaw),
+    [rangedBarsRaw]
   );
 
   const slicedOverlays = useMemo(() => {
@@ -1389,6 +1580,14 @@ export function LightweightPriceChart({
     }
   };
 
+  const handleExportBarsCsv = () => {
+    exportToCSV(
+      `${exportFilename ?? 'WealthTerminal_OHLCV'}_${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Date', 'Open', 'High', 'Low', 'Close', 'Volume'],
+      rangedBars.map((b) => [b.date, b.open, b.high, b.low, b.close, b.volume ?? 0])
+    );
+  };
+
   const chartBody = (
     <div className="space-y-1.5 min-w-0">
       {showControls && (
@@ -1437,7 +1636,7 @@ export function LightweightPriceChart({
                   type="button"
                   aria-pressed={localMode === 'candlestick'}
                   onClick={() => setLocalMode('candlestick')}
-                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap ${
+                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap shrink-0 ${
                     localMode === 'candlestick'
                       ? 'bg-[var(--wt-blue)] text-white'
                       : 'text-[var(--wt-muted)]'
@@ -1449,7 +1648,7 @@ export function LightweightPriceChart({
                   type="button"
                   aria-pressed={localMode === 'line'}
                   onClick={() => setLocalMode('line')}
-                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap ${
+                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap shrink-0 ${
                     localMode === 'line'
                       ? 'bg-[var(--wt-blue)] text-white'
                       : 'text-[var(--wt-muted)]'
@@ -1465,7 +1664,7 @@ export function LightweightPriceChart({
                 type="button"
                 aria-pressed={showVwap}
                 onClick={() => setShowVwap((v) => !v)}
-                className={`h-6 px-2 rounded border font-mono text-[10px] font-medium transition-colors ${
+                className={`h-6 px-2 rounded border font-mono text-[10px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   showVwap
                     ? 'border-[#EC4899]/60 bg-[#EC4899]/10 text-[#EC4899]'
                     : 'border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
@@ -1477,10 +1676,20 @@ export function LightweightPriceChart({
 
             <button
               type="button"
+              onClick={handleExportBarsCsv}
+              title="Ekspor OHLCV CSV"
+              aria-label="Ekspor data harga CSV"
+              className="h-6 px-1.5 rounded border border-[var(--wt-border)] font-mono text-[10px] text-[var(--wt-muted)] hover:text-[var(--wt-blue)] whitespace-nowrap shrink-0"
+            >
+              CSV
+            </button>
+
+            <button
+              type="button"
               onClick={handleExportChartPng}
               title="Ekspor PNG"
               aria-label="Ekspor grafik ke PNG"
-              className="h-6 w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)]"
+              className="h-6 w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)] shrink-0"
             >
               <Download className="w-3 h-3" />
             </button>
@@ -1490,7 +1699,7 @@ export function LightweightPriceChart({
               onClick={() => chartInstanceRef.current?.timeScale().fitContent()}
               title="Reset Zoom Grafik"
               aria-label="Reset zoom grafik"
-              className="h-6 px-1.5 rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)] inline-flex items-center gap-1"
+              className="h-6 px-1.5 rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden sm:inline">Reset</span>
