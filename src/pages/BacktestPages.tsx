@@ -474,7 +474,7 @@ export function BacktestBuilderPage() {
                   >
                     <div className="flex items-center justify-between font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                       <span className="truncate">{run.name}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF] shrink-0" />
                     </div>
                     <div className="text-[11px] text-[#475569] dark:text-[#8C95AA] mt-0.5 font-mono">
                       {run.strategyType} · {run.universe} · {run.startDate} s/d {run.endDate}
@@ -559,7 +559,7 @@ export function BacktestDetailPage() {
       {/* Disclaimer & Methodology Audit */}
       <div className="px-4 py-2.5 rounded-md border border-[#D97706]/40 dark:border-[#E5A93B]/40 bg-[#D97706]/8 dark:bg-[#E5A93B]/10 space-y-1.5 text-xs text-[#0F172A] dark:text-[#F1F5F9]">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0" />
           <span>
             {data.disclaimer || 'Simulasi historis bukan jaminan kinerja masa depan. Hasil sudah memperhitungkan biaya transaksi BEI.'}
           </span>
@@ -719,15 +719,15 @@ export function BacktestDetailPage() {
                   </div>
                   <div className="p-2.5">
                     <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Median (P50)</div>
-                    <div className="font-semibold mt-0.5 text-[#4F5FEF] dark:text-[#6C7CFF]">{formatIDR(data.monteCarlo.p50FinalValue)}</div>
+                    <div className="font-semibold mt-0.5 text-[#3744D6] dark:text-[#6C7CFF]">{formatIDR(data.monteCarlo.p50FinalValue)}</div>
                   </div>
                   <div className="p-2.5">
                     <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Persentil 90</div>
-                    <div className="font-semibold mt-0.5 text-[#0D946C] dark:text-[#1FD195]">{formatIDR(data.monteCarlo.p90FinalValue)}</div>
+                    <div className="font-semibold mt-0.5 text-[#065F46] dark:text-[#1FD195]">{formatIDR(data.monteCarlo.p90FinalValue)}</div>
                   </div>
                   <div className="p-2.5">
                     <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Prob. Rugi</div>
-                    <div className="font-semibold mt-0.5 text-[#D63C49] dark:text-[#F05A66]">{data.monteCarlo.probLossPct.toFixed(1)}%</div>
+                    <div className="font-semibold mt-0.5 text-[#B91C1C] dark:text-[#F05A66]">{data.monteCarlo.probLossPct.toFixed(1)}%</div>
                   </div>
                 </div>
               </div>
@@ -758,8 +758,8 @@ export function BacktestDetailPage() {
                   key={`${mr.year}-${mr.month}`}
                   className={`px-2 py-1 rounded border border-[#E2E7F0] dark:border-[#232A3B] flex items-center justify-between ${
                     mr.returnPct >= 0
-                      ? 'text-[#0D946C] dark:text-[#1FD195] bg-[#0D946C]/[0.06] dark:bg-[#1FD195]/[0.08]'
-                      : 'text-[#D63C49] dark:text-[#F05A66] bg-[#D63C49]/[0.06] dark:bg-[#F05A66]/[0.08]'
+                      ? 'text-[#065F46] dark:text-[#1FD195] bg-[#0D946C]/[0.06] dark:bg-[#1FD195]/[0.08]'
+                      : 'text-[#B91C1C] dark:text-[#F05A66] bg-[#D63C49]/[0.06] dark:bg-[#F05A66]/[0.08]'
                   }`}
                 >
                   <span className="text-[#475569] dark:text-[#8C95AA]">
@@ -834,8 +834,8 @@ export function BacktestDetailPage() {
                     <td
                       className={`px-2 py-1.5 font-mono font-semibold ${
                         t.side.startsWith('BUY')
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
+                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {t.side}
@@ -855,7 +855,7 @@ export function BacktestDetailPage() {
           <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E7F0]/70 dark:divide-[#232A3B]/70 font-mono text-[11px]">
             {data.logs.map((l, idx) => (
               <div key={idx} className="px-4 py-2">
-                <span className={l.level === 'WARN' ? 'text-[#D97706] dark:text-[#E5A93B]' : 'text-[#0891B2] dark:text-[#22D3EE]'}>
+                <span className={l.level === 'WARN' ? 'text-[#92400E] dark:text-[#E5A93B]' : 'text-[#0891B2] dark:text-[#22D3EE]'}>
                   [{l.level}]
                 </span>{' '}
                 <span className="text-[#0F172A] dark:text-[#F1F5F9]">{l.message}</span>

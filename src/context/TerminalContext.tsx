@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { fetchJson } from '../lib/apiClient.ts';
+import { fetchJson, isTransientProxyError } from '../lib/apiClient.ts';
 import {
   type CostBasisMethod,
   type LedgerTransaction,
@@ -529,19 +529,42 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const marketRecoveryTimerRef = useRef<number | null>(null);
+  const marketRecoveryAttemptsRef = useRef<number>(0);
+
   const refreshMarket = useCallback(async (opts?: { silent?: boolean }) => {
+    if (marketRecoveryTimerRef.current !== null) {
+      window.clearTimeout(marketRecoveryTimerRef.current);
+      marketRecoveryTimerRef.current = null;
+    }
     if (!opts?.silent) setMarketLoading(true);
     try {
+      const marketFetchOpts = { retries: 8, retryDelayMs: 900 };
       const [ov, st] = await Promise.all([
-        fetchJson<MarketOverview>('/api/market/overview'),
-        fetchJson<{ stocks: StockSummary[]; freshness?: { lastSyncedAt?: string | null } }>('/api/market/stocks'),
+        fetchJson<MarketOverview>('/api/market/overview', {}, marketFetchOpts),
+        fetchJson<{ stocks: StockSummary[]; freshness?: { lastSyncedAt?: string | null } }>(
+          '/api/market/stocks',
+          {},
+          marketFetchOpts
+        ),
       ]);
       if (ov && ov.indices) setOverview(ov);
       if (st && st.stocks) setStocks(st.stocks);
       const syncedAt = ov?.freshness?.lastSyncedAt ?? st?.freshness?.lastSyncedAt ?? null;
       if (syncedAt) setLastSyncedAt(syncedAt);
+      marketRecoveryAttemptsRef.current = 0;
     } catch (err) {
-      console.error('Failed loading market data:', err);
+      if (isTransientProxyError(err)) {
+        marketRecoveryAttemptsRef.current += 1;
+        const delayMs = Math.min(15_000, 3000 * marketRecoveryAttemptsRef.current);
+        console.warn('Market API sedang warming up, mencoba ulang otomatis...');
+        marketRecoveryTimerRef.current = window.setTimeout(() => {
+          marketRecoveryTimerRef.current = null;
+          void refreshMarket({ silent: true });
+        }, delayMs);
+      } else {
+        console.error('Failed loading market data:', err);
+      }
     } finally {
       if (!opts?.silent) setMarketLoading(false);
     }
@@ -572,7 +595,13 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         refreshMarket({ silent: true });
       }
     }, 60_000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      if (marketRecoveryTimerRef.current !== null) {
+        window.clearTimeout(marketRecoveryTimerRef.current);
+        marketRecoveryTimerRef.current = null;
+      }
+    };
   }, [refreshMarket]);
 
   const refreshPortfolios = useCallback(
@@ -586,6 +615,11 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
           );
         }
       } catch (err) {
+        if (isTransientProxyError(err)) {
+          console.warn('Portfolio API sedang warming up, menunggu koneksi siap...');
+          if (opts?.throwOnError) throw err;
+          return;
+        }
         console.error('Failed loading portfolios:', err);
         if (opts?.throwOnError) throw err;
         notify('error', err instanceof Error ? err.message : 'Gagal memuat portofolio dari Cloud SQL.');
@@ -600,6 +634,10 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
       setWatchlists(data.watchlists);
       setAlerts(data.alerts);
     } catch (err) {
+      if (isTransientProxyError(err)) {
+        console.warn('Watchlists API sedang warming up...');
+        return;
+      }
       console.error('Failed loading watchlists:', err);
     }
   }, [apiFetch]);
@@ -610,6 +648,10 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
       setTheses(data.theses);
       setNotes(data.notes);
     } catch (err) {
+      if (isTransientProxyError(err)) {
+        console.warn('Journal API sedang warming up...');
+        return;
+      }
       console.error('Failed loading journal:', err);
     }
   }, [apiFetch]);
@@ -626,6 +668,10 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
         seenNotifIdsRef.current.add(n.id);
       }
     } catch (err) {
+      if (isTransientProxyError(err)) {
+        console.warn('Portfolio alerts API sedang warming up...');
+        return;
+      }
       console.error('Failed loading portfolio alerts:', err);
     }
   }, [apiFetch]);

@@ -109,6 +109,7 @@ export function MarketDataPage() {
         actions={
           <div className="flex items-center gap-1.5">
             <select
+              aria-label="Pilih timeframe market data"
               value={activeTimeframe}
               onChange={(e) => setActiveTimeframe(e.target.value as '1D' | '1W' | '1M')}
               className="wt-select !h-8 text-[11px]"
@@ -154,10 +155,11 @@ export function MarketDataPage() {
         <Panel className="xl:col-span-4 p-3.5 space-y-3">
           <SectionHeader title="Impor Dataset OHLCV via CSV" meta={['date,open,high,low,close,volume']} />
           <form onSubmit={handleImportCsv} className="space-y-2 text-xs">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Simbol Emiten</label>
+                <label htmlFor="md-import-sym" className="block text-[10px] text-[var(--wt-muted)] mb-1">Simbol Emiten</label>
                 <input
+                  id="md-import-sym"
                   type="text"
                   value={importSym}
                   onChange={(e) => setImportSym(e.target.value.toUpperCase())}
@@ -170,6 +172,7 @@ export function MarketDataPage() {
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload File .CSV</span>
                   <input
+                    aria-label="Upload file CSV OHLCV"
                     type="file"
                     accept=".csv,text/csv"
                     className="hidden"
@@ -187,6 +190,7 @@ export function MarketDataPage() {
               </div>
             </div>
             <textarea
+              aria-label="Konten CSV OHLCV"
               rows={9}
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
@@ -375,8 +379,9 @@ export function IndicatorsExplorerPage() {
 
               <div className="flex items-center gap-2 text-xs">
                 <div>
-                  <label className="block text-[9.5px] text-[var(--wt-muted)]">Periode</label>
+                  <label htmlFor="ind-period" className="block text-[9.5px] text-[var(--wt-muted)]">Periode</label>
                   <input
+                    id="ind-period"
                     type="number"
                     min={2}
                     max={200}
@@ -387,10 +392,11 @@ export function IndicatorsExplorerPage() {
                 </div>
                 {(selectedCode === 'SUPERTREND' || selectedCode === 'BOLLINGER' || selectedCode === 'STOCHASTIC') && (
                   <div>
-                    <label className="block text-[9.5px] text-[var(--wt-muted)]">
+                    <label htmlFor="ind-mult" className="block text-[9.5px] text-[var(--wt-muted)]">
                       {selectedCode === 'STOCHASTIC' ? '%D Period' : 'Multiplier'}
                     </label>
                     <input
+                      id="ind-mult"
                       type="number"
                       step="0.5"
                       min={1}

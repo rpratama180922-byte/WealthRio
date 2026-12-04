@@ -237,7 +237,7 @@ export function SystemHealthControl() {
               )}
             </div>
           ) : (
-            <div className="p-3 rounded border border-[#EF4444]/40 bg-[#EF4444]/10 text-[#EF4444] text-[11px]">
+            <div className="p-3 rounded border border-[#EF4444]/40 bg-[#EF4444]/10 text-[#B91C1C] dark:text-[#F87171] text-[11px]">
               Server kesehatan tidak merespons. Periksa apakah backend Node berjalan di port 3000.
             </div>
           )}

@@ -33,7 +33,7 @@ export function MethodologyPopover({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={`Penjelasan metodologi ${doc.term}`}
-        className="inline-flex items-center gap-1 text-[11px] text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 rounded px-1 py-0.5"
+        className="inline-flex items-center gap-1 text-[11px] text-[#475569] dark:text-[#8C95AA] hover:text-[#3744D6] dark:hover:text-[#8D9BFF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 rounded px-1 py-0.5"
       >
         <Info className="w-3.5 h-3.5 shrink-0" />
         {label && <span>{label}</span>}
@@ -64,7 +64,7 @@ export function MethodologyPopover({
             </button>
           </div>
           <p className="text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">{doc.plainSummary}</p>
-          <div className="px-2.5 py-1.5 rounded bg-[#F1F4F9] dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] font-mono text-[11px] text-[#4F5FEF] dark:text-[#8D9BFF] break-words">
+          <div className="px-2.5 py-1.5 rounded bg-[#F1F4F9] dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] font-mono text-[11px] text-[#3744D6] dark:text-[#8D9BFF] break-words">
             {doc.formula}
           </div>
           <div className="text-[11px] text-[#475569] dark:text-[#8C95AA] space-y-1">

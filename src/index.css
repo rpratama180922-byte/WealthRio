@@ -8,9 +8,10 @@
     --wt-surface: #FFFFFF;
     --wt-elevated: #F1F5F9;
     --wt-blue: #2563EB;
+    --wt-blue-fill: #2563EB;
     --wt-blue-hover: #1D4ED8;
     --wt-cyan: #0891B2;
-    --wt-positive: #16A34A;
+    --wt-positive: #166534;
     --wt-negative: #DC2626;
     --wt-warning: #D97706;
     --wt-neutral: #64748B;
@@ -50,13 +51,14 @@
     --wt-navy: #111827;
     --wt-surface: #151F30;
     --wt-elevated: #1B273B;
-    --wt-blue: #3B82F6;
-    --wt-blue-hover: #2563EB;
+    --wt-blue: #60A5FA;
+    --wt-blue-fill: #2563EB;
+    --wt-blue-hover: #1D4ED8;
     --wt-cyan: #22D3EE;
-    --wt-positive: #16A34A;
-    --wt-negative: #EF4444;
+    --wt-positive: #22C55E;
+    --wt-negative: #F87171;
     --wt-warning: #F59E0B;
-    --wt-neutral: #64748B;
+    --wt-neutral: #94A3B8;
     --wt-text: #E5E7EB;
     --wt-muted: #94A3B8;
     --wt-border: #273449;
@@ -252,6 +254,13 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  /* Keep total sticky chrome <= 15% on ultra-short screens (e.g. 320x568) */
+  @media (max-height: 620px) {
+    .wt-sticky-header {
+      position: relative !important;
+    }
+  }
+
   .wt-no-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -384,7 +393,7 @@
     height: var(--control-height);
     padding: 0 0.75rem;
     border-radius: 0.375rem;
-    background-color: var(--wt-blue);
+    background-color: var(--wt-blue-fill);
     color: #FFFFFF;
     font-size: calc(0.75rem * var(--font-scale));
     font-weight: 500;
@@ -450,11 +459,19 @@
   .wt-segmented {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     padding: 0.125rem;
     border-radius: 0.375rem;
     background-color: var(--wt-bg);
     border: 1px solid var(--wt-border);
     gap: 0.125rem;
+  }
+
+  .wt-segmented::-webkit-scrollbar {
+    display: none;
   }
 
   .wt-table-head {
@@ -489,6 +506,15 @@
 
   .wt-table-row:hover {
     background-color: color-mix(in srgb, var(--wt-elevated) 75%, transparent);
+  }
+
+  @media (max-width: 639px) {
+    .wt-btn-primary,
+    .wt-btn-secondary,
+    .wt-input,
+    .wt-select {
+      min-height: 2.5rem;
+    }
   }
 }
 

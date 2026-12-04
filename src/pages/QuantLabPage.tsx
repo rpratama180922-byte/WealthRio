@@ -815,7 +815,7 @@ export function QuantLabPage() {
           activePortfolio ? `Portofolio: ${activePortfolio.name}` : 'Mode Benchmark',
         ]}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full w-full lg:w-auto">
             <label htmlFor="quant-lab-symbol" className="sr-only">
               Pilih emiten BEI untuk analisis kuantitatif
             </label>
@@ -823,7 +823,7 @@ export function QuantLabPage() {
               id="quant-lab-symbol"
               value={selectedSymbol}
               onChange={(e) => setSelectedSymbol(e.target.value)}
-              className="wt-select !h-8 text-xs"
+              className="wt-select !h-10 sm:!h-8 text-xs max-w-full min-w-0 flex-1 sm:flex-initial"
             >
               {stocks.map((s) => (
                 <option key={s.symbol} value={s.symbol}>
@@ -831,18 +831,20 @@ export function QuantLabPage() {
                 </option>
               ))}
             </select>
-            <SegmentedControl
-              value={tab}
-              onChange={setTab}
-              ariaLabel="Sub-modul Laboratorium Kuantitatif"
-              options={[
-                { value: 'NARRATIVE', label: 'Narasi & Prescriptive' },
-                { value: 'STATISTICS', label: 'Statistik & Ekonometrika' },
-                { value: 'STOCHASTIC', label: 'Simulasi Stokastik' },
-                { value: 'EXPERIMENTAL', label: 'Model Eksperimental' },
-                { value: 'MONTE_CARLO', label: 'Portofolio Monte Carlo' },
-              ]}
-            />
+            <div className="min-w-0 max-w-full">
+              <SegmentedControl
+                value={tab}
+                onChange={setTab}
+                ariaLabel="Sub-modul Laboratorium Kuantitatif"
+                options={[
+                  { value: 'NARRATIVE', label: 'Narasi & Prescriptive' },
+                  { value: 'STATISTICS', label: 'Statistik & Ekonometrika' },
+                  { value: 'STOCHASTIC', label: 'Simulasi Stokastik' },
+                  { value: 'EXPERIMENTAL', label: 'Model Eksperimental' },
+                  { value: 'MONTE_CARLO', label: 'Portofolio Monte Carlo' },
+                ]}
+              />
+            </div>
           </div>
         }
       />
@@ -1101,7 +1103,7 @@ export function QuantLabPage() {
                         <div className="p-2 rounded-lg bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B]">
                           <div className="flex items-center justify-between font-mono text-[11px]">
                             <span className="font-semibold">{adfLogPrice.seriesName}</span>
-                            <span className={adfLogPrice.isStationary5Pct ? 'text-[#1FD195]' : 'text-[#E5A93B]'}>
+                            <span className={adfLogPrice.isStationary5Pct ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#92400E] dark:text-[#E5A93B]'}>
                               τ = {adfLogPrice.tauStatistic} (crit {adfLogPrice.critical5Pct})
                             </span>
                           </div>
@@ -1114,7 +1116,7 @@ export function QuantLabPage() {
                         <div className="p-2 rounded-lg bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B]">
                           <div className="flex items-center justify-between font-mono text-[11px]">
                             <span className="font-semibold">{adfReturns.seriesName}</span>
-                            <span className={adfReturns.isStationary5Pct ? 'text-[#1FD195]' : 'text-[#F05A66]'}>
+                            <span className={adfReturns.isStationary5Pct ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'}>
                               τ = {adfReturns.tauStatistic} (crit {adfReturns.critical5Pct})
                             </span>
                           </div>
@@ -1144,7 +1146,7 @@ export function QuantLabPage() {
                               <tr key={c.pcIndex} className="border-b last:border-b-0 border-[#E2E7F0]/60 dark:border-[#232A3B]/60">
                                 <td className="py-1 pr-2 font-semibold">PC{c.pcIndex}</td>
                                 <td className="py-1 pr-2 text-right">{c.eigenvalue}</td>
-                                <td className="py-1 pr-2 text-right text-[#4F5FEF] dark:text-[#8D9BFF]">
+                                <td className="py-1 pr-2 text-right text-[#3744D6] dark:text-[#8D9BFF]">
                                   {c.varianceExplainedPct}%
                                 </td>
                                 <td className="py-1 text-right">{c.cumulativeVariancePct}%</td>
@@ -1166,7 +1168,7 @@ export function QuantLabPage() {
         <div className="space-y-4">
           <div className="px-3.5 py-2.5 rounded-xl border border-[#E5A93B]/40 bg-[#E5A93B]/10 text-xs flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F1F5F9]">
-              <FlaskConical className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
+              <FlaskConical className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0" />
               <span>
                 <strong className="font-mono">SIMULATED:</strong> Jalur harga stokastik bersifat sintetis berbasis parameter SDE (bukan prediksi harga BEI aktual).
               </span>
@@ -1486,7 +1488,7 @@ export function QuantLabPage() {
       {tab === 'EXPERIMENTAL' && (
         <div className="space-y-4">
           <div className="px-3.5 py-2.5 rounded-xl border border-[#F05A66]/40 bg-[#F05A66]/10 text-xs flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-[#D63C49] dark:text-[#F05A66] shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-[#B91C1C] dark:text-[#F05A66] shrink-0 mt-0.5" />
             <div className="text-[#0F172A] dark:text-[#F1F5F9]">
               <strong className="font-mono">EXPERIMENTAL_RESEARCH:</strong> Modul ini menjalankan pembaruan Bayesian konjugat, filter rezim Markov-Switching 2-State (Hamilton EM), Entropi Shannon/KL, dan Eksponen Hurst R/S. Hasil ditujukan untuk riset kuantitatif eksploratif dan sensitif terhadap panjang sampel historis.
             </div>
@@ -1535,7 +1537,7 @@ export function QuantLabPage() {
                       </div>
                       <div className="p-2 rounded-lg bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B]">
                         <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Posterior Mean</div>
-                        <div className="font-semibold text-[#1FD195]">{bayesResult.posteriorMeanAnnualPct}%</div>
+                        <div className="font-semibold text-[#065F46] dark:text-[#1FD195]">{bayesResult.posteriorMeanAnnualPct}%</div>
                       </div>
                       <div className="p-2 rounded-lg bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B]">
                         <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">95% Credible Int.</div>
@@ -1576,13 +1578,13 @@ export function QuantLabPage() {
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono tabular-nums">
                       <div className="p-2.5 rounded-lg bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B]">
-                        <div className="text-[10px] font-semibold text-[#1FD195]">Rezim 0: Tenang (Low-Vol)</div>
+                        <div className="text-[10px] font-semibold text-[#065F46] dark:text-[#1FD195]">Rezim 0: Tenang (Low-Vol)</div>
                         <div className="mt-1">
                           μ={markovResult.lowVolState.meanAnnualPct}% · σ={markovResult.lowVolState.volAnnualPct}% · Stat={markovResult.lowVolState.stationaryProbPct}%
                         </div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B]">
-                        <div className="text-[10px] font-semibold text-[#E5A93B]">Rezim 1: Bergejolak (High-Vol)</div>
+                        <div className="text-[10px] font-semibold text-[#92400E] dark:text-[#E5A93B]">Rezim 1: Bergejolak (High-Vol)</div>
                         <div className="mt-1">
                           μ={markovResult.highVolState.meanAnnualPct}% · σ={markovResult.highVolState.volAnnualPct}% · Stat={markovResult.highVolState.stationaryProbPct}%
                         </div>
@@ -1628,7 +1630,7 @@ export function QuantLabPage() {
                   </div>
                   <div className="p-3 rounded-lg bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B]">
                     <div className="text-[10px] uppercase text-[#475569] dark:text-[#8C95AA]">Hurst Exponent (H)</div>
-                    <div className="font-mono text-base font-semibold mt-1 text-[#4F5FEF] dark:text-[#8D9BFF]">
+                    <div className="font-mono text-base font-semibold mt-1 text-[#3744D6] dark:text-[#8D9BFF]">
                       {entropyHurstResult.hurstExponent}
                     </div>
                     <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">
@@ -1659,7 +1661,7 @@ export function QuantLabPage() {
         <div className="space-y-4">
           <div className="px-3.5 py-2.5 rounded-xl border border-[#E5A93B]/40 bg-[#E5A93B]/10 text-xs flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F1F5F9]">
-              <Sparkles className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0" />
               <span>
                 <strong className="font-mono">SIMULATED ({mcMethod === 'CHOLESKY_PARAMETRIC' ? 'Cholesky Kovarians Multivariat' : 'Historical 21D Block Bootstrap'}):</strong> Proyeksi akumulasi kekayaan berbasis kovarians historis emiten ({basketHoldings.map((b) => `${b.symbol} ${b.weightPct}%`).join(', ')}).
               </span>
@@ -1873,9 +1875,9 @@ export function QuantLabPage() {
                         <td className="py-2 pr-2 font-sans font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                           {row.factor}
                         </td>
-                        <td className="py-2 pr-2 text-right text-[#F05A66]">{formatCompactIDR(row.lowOutcome)}</td>
+                        <td className="py-2 pr-2 text-right text-[#B91C1C] dark:text-[#F05A66]">{formatCompactIDR(row.lowOutcome)}</td>
                         <td className="py-2 pr-2 text-right">{formatCompactIDR(row.baseOutcome)}</td>
-                        <td className="py-2 text-right text-[#1FD195]">{formatCompactIDR(row.highOutcome)}</td>
+                        <td className="py-2 text-right text-[#065F46] dark:text-[#1FD195]">{formatCompactIDR(row.highOutcome)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1904,7 +1906,7 @@ export function QuantLabPage() {
                         <td className="py-2 pr-2">{formatCompactIDR(st.medianImpactValue)}</td>
                         <td
                           className={`py-2 text-right font-semibold ${
-                            st.deltaPct >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'
+                            st.deltaPct >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                           }`}
                         >
                           {formatPct(st.deltaPct)}

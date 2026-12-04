@@ -164,6 +164,7 @@ export function NotificationDrawer({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari ticker atau isi pesan..."
+                aria-label="Cari notifikasi berdasarkan ticker atau pesan"
                 className="wt-input w-full pl-8"
               />
             </div>
@@ -187,9 +188,9 @@ export function NotificationDrawer({
                 key={c.value}
                 type="button"
                 onClick={() => setCategoryFilter(c.value)}
-                className={`h-6 px-2 rounded font-mono text-[10px] font-medium whitespace-nowrap shrink-0 border transition-colors ${
+                className={`min-h-[32px] sm:min-h-0 sm:h-6 px-2.5 rounded font-mono text-[10px] font-medium whitespace-nowrap shrink-0 border transition-colors ${
                   categoryFilter === c.value
-                    ? 'bg-[var(--wt-blue)] border-[var(--wt-blue)] text-white'
+                    ? 'bg-[var(--wt-blue-fill)] border-[var(--wt-blue-fill)] text-white'
                     : 'bg-[var(--wt-bg)] border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
                 }`}
               >
@@ -317,7 +318,7 @@ export function NotificationDrawer({
                       type="button"
                       onClick={() => deletePortfolioNotification(n.id)}
                       aria-label="Hapus notifikasi"
-                      className="p-1 rounded text-[var(--wt-muted)] hover:text-[#EF4444]"
+                      className="p-1.5 rounded text-[var(--wt-muted)] hover:text-[#DC2626] dark:hover:text-[#F87171]"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

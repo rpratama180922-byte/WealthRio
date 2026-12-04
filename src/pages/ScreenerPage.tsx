@@ -111,9 +111,9 @@ function evaluateExpression(s: StockSummary, expr: string): boolean {
 function SortIcon({ active, asc }: { active: boolean; asc: boolean }) {
   if (!active) return <ArrowUpDown className="w-3 h-3 opacity-45 shrink-0" aria-hidden="true" />;
   return asc ? (
-    <ArrowUp className="w-3 h-3 text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
+    <ArrowUp className="w-3 h-3 text-[#3744D6] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
   ) : (
-    <ArrowDown className="w-3 h-3 text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
+    <ArrowDown className="w-3 h-3 text-[#3744D6] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
   );
 }
 
@@ -527,7 +527,7 @@ export function ScreenerPage() {
                 <button
                   type="button"
                   onClick={() => setRules((prev) => prev.filter((x) => x.id !== r.id))}
-                  className="text-[#D63C49] dark:text-[#F05A66] hover:underline px-2"
+                  className="text-[#B91C1C] dark:text-[#F05A66] hover:underline px-2"
                 >
                   Hapus
                 </button>
@@ -699,7 +699,7 @@ export function ScreenerPage() {
                       <td className="px-3 sm:px-4 py-2 sm:py-2.5 wt-sticky-col">
                         <Link
                           to={`/stocks/${s.symbol}`}
-                          className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                          className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                         >
                           {s.symbol}
                         </Link>
@@ -710,8 +710,8 @@ export function ScreenerPage() {
                         <div
                           className={`text-[10px] ${
                             s.changePct >= 0
-                              ? 'text-[#0D946C] dark:text-[#1FD195]'
-                              : 'text-[#D63C49] dark:text-[#F05A66]'
+                              ? 'text-[#065F46] dark:text-[#1FD195]'
+                              : 'text-[#B91C1C] dark:text-[#F05A66]'
                           }`}
                         >
                           {formatPct(s.changePct)}
@@ -732,10 +732,10 @@ export function ScreenerPage() {
                           <span
                             className={`font-semibold ${
                               qScore.piotroskiFScore >= 7
-                                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                ? 'text-[#065F46] dark:text-[#1FD195]'
                                 : qScore.piotroskiFScore >= 5
-                                  ? 'text-[#D97706] dark:text-[#E5A93B]'
-                                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                                  ? 'text-[#92400E] dark:text-[#E5A93B]'
+                                  : 'text-[#B91C1C] dark:text-[#F05A66]'
                             }`}
                           >
                             {qScore.piotroskiFScore}/9
@@ -751,10 +751,10 @@ export function ScreenerPage() {
                           <span
                             className={
                               qScore.altmanZone === 'SAFE'
-                                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                ? 'text-[#065F46] dark:text-[#1FD195]'
                                 : qScore.altmanZone === 'GREY'
-                                  ? 'text-[#D97706] dark:text-[#E5A93B]'
-                                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                                  ? 'text-[#92400E] dark:text-[#E5A93B]'
+                                  : 'text-[#B91C1C] dark:text-[#F05A66]'
                             }
                           >
                             {qScore.altmanZScore.toFixed(2)}
@@ -766,7 +766,7 @@ export function ScreenerPage() {
                           ? `${qScore.magicFormulaScore.toFixed(0)}/100`
                           : '—'}
                       </td>
-                      <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums text-[#0D946C] dark:text-[#1FD195] whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
+                      <td className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums text-[#065F46] dark:text-[#1FD195] whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
                         {s.ratios?.dividendYieldPct ? `${s.ratios.dividendYieldPct.toFixed(2)}%` : '—'}
                       </td>
                       <td className="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
@@ -775,7 +775,7 @@ export function ScreenerPage() {
                             type="button"
                             onClick={() => addWatchlistItem(watchlists[0].id, s.symbol)}
                             aria-label={`Tambahkan ${s.symbol} ke watchlist`}
-                            className="p-1.5 rounded border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#6C7CFF] hover:border-[#CBD5E1] dark:hover:border-[#323C54] transition-colors"
+                            className="p-1.5 rounded border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#3744D6] dark:hover:text-[#6C7CFF] hover:border-[#CBD5E1] dark:hover:border-[#323C54] transition-colors"
                           >
                             <BookmarkPlus className="w-3.5 h-3.5" />
                           </button>

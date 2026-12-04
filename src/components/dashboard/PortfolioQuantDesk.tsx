@@ -190,7 +190,7 @@ export function PortfolioQuantDesk({
                   }}
                   className={`h-7 px-2.5 rounded-md border text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 ${
                     ihsgShockPct === preset.ihsg && fxShockPct === preset.fx
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] border-[#4F5FEF] dark:border-[#6C7CFF] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] border-[var(--wt-blue-fill)] text-white'
                       : 'border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9] dark:bg-[#0B0D13] text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -222,7 +222,7 @@ export function PortfolioQuantDesk({
                 </label>
                 <span
                   className={`font-mono tabular-nums font-semibold ${
-                    ihsgShockPct >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                    ihsgShockPct >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {formatPct(ihsgShockPct, 0)}
@@ -252,7 +252,7 @@ export function PortfolioQuantDesk({
                 </label>
                 <span
                   className={`font-mono tabular-nums font-semibold ${
-                    fxShockPct <= 0 ? 'text-[#1FD195]' : 'text-[#E5A93B]'
+                    fxShockPct <= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#92400E] dark:text-[#E5A93B]'
                   }`}
                 >
                   {formatPct(fxShockPct, 0)}
@@ -290,7 +290,7 @@ export function PortfolioQuantDesk({
                 <span
                   data-testid="stress-equity-delta"
                   className={`font-mono tabular-nums font-semibold ${
-                    stress.equityDeltaIdr >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                    stress.equityDeltaIdr >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {formatIDR(stress.equityDeltaIdr, true)} ({formatPct(stress.portfolioDeltaPct)})
@@ -323,7 +323,7 @@ export function PortfolioQuantDesk({
                 {stress.holdingsImpact.map((h) => (
                   <tr key={h.symbol} className="wt-table-row">
                     <td className="px-3 py-2 font-mono font-semibold">
-                      <Link to={`/stocks/${h.symbol}`} className="text-[#6C7CFF] hover:underline">
+                      <Link to={`/stocks/${h.symbol}`} className="text-[#3744D6] dark:text-[#6C7CFF] hover:underline">
                         {h.symbol}
                       </Link>
                     </td>
@@ -334,14 +334,14 @@ export function PortfolioQuantDesk({
                     </td>
                     <td
                       className={`px-3 py-2 text-right font-mono tabular-nums ${
-                        h.estimatedShockPct >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                        h.estimatedShockPct >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(h.estimatedShockPct)}
                     </td>
                     <td
                       className={`px-3 py-2 text-right font-mono tabular-nums font-medium ${
-                        h.projectedDeltaIdr >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                        h.projectedDeltaIdr >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatIDR(h.projectedDeltaIdr, true)}
@@ -413,7 +413,7 @@ export function PortfolioQuantDesk({
               {sortedAttribution.map((row) => (
                 <tr key={row.symbol} className="wt-table-row">
                   <td className="px-4 py-2.5">
-                    <Link to={`/stocks/${row.symbol}`} className="font-mono font-semibold text-[#6C7CFF] hover:underline">
+                    <Link to={`/stocks/${row.symbol}`} className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline">
                       {row.symbol}
                     </Link>
                     <div className="text-[11px] text-[#52657D] dark:text-[#8C95AA] truncate max-w-[170px]">
@@ -431,21 +431,21 @@ export function PortfolioQuantDesk({
                   </td>
                   <td
                     className={`px-3 py-2.5 text-right font-mono tabular-nums ${
-                      row.dailyChangePct >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                      row.dailyChangePct >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(row.dailyChangePct)}
                   </td>
                   <td
                     className={`px-3 py-2.5 text-right font-mono tabular-nums ${
-                      row.unrealizedPnl >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                      row.unrealizedPnl >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatIDR(row.unrealizedPnl, true)} ({formatPct(row.unrealizedPnlPct)})
                   </td>
                   <td
                     className={`px-3 py-2.5 text-right font-mono tabular-nums font-medium ${
-                      row.contributionBps >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                      row.contributionBps >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {row.contributionBps >= 0 ? '+' : ''}

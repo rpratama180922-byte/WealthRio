@@ -30,8 +30,8 @@ function MarkdownSectionRenderer({ content, highlightAdversarial = false }: { co
               key={idx}
               className={`font-heading text-xs sm:text-[13px] font-semibold pt-2.5 pb-1 border-b ${
                 inAdversarial
-                  ? 'text-[#D63C49] dark:text-[#F05A66] border-[#D63C49]/40 dark:border-[#F05A66]/40'
-                  : 'text-[#4F5FEF] dark:text-[#8D9BFF] border-[#E2E7F0] dark:border-[#232A3B]'
+                  ? 'text-[#B91C1C] dark:text-[#F05A66] border-[#D63C49]/40 dark:border-[#F05A66]/40'
+                  : 'text-[#3744D6] dark:text-[#8D9BFF] border-[#E2E7F0] dark:border-[#232A3B]'
               }`}
             >
               {heading}
@@ -48,7 +48,7 @@ function MarkdownSectionRenderer({ content, highlightAdversarial = false }: { co
         if (line.startsWith('- ') || line.startsWith('* ')) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-1.5">
-              <span className={inAdversarial ? 'text-[#D63C49] font-bold' : 'text-[#6C7CFF] font-bold'}>•</span>
+              <span className={inAdversarial ? 'text-[#B91C1C] font-bold' : 'text-[#3744D6] dark:text-[#6C7CFF] font-bold'}>•</span>
               <span className="text-[#334155] dark:text-[#CBD5E1]">{line.slice(2).replace(/\*\*/g, '')}</span>
             </div>
           );
@@ -93,10 +93,10 @@ export function QualityChecklistPanel({
 
   const verdictColor =
     checklist.verdict === 'PASS'
-      ? 'bg-[#0D946C]/12 text-[#0D946C] dark:text-[#1FD195] border-[#0D946C]/35'
+      ? 'bg-[#0D946C]/12 text-[#065F46] dark:text-[#1FD195] border-[#0D946C]/35'
       : checklist.verdict === 'REJECT'
-        ? 'bg-[#D63C49]/12 text-[#D63C49] dark:text-[#F05A66] border-[#D63C49]/35'
-        : 'bg-[#D97706]/12 text-[#D97706] dark:text-[#E5A93B] border-[#D97706]/35';
+        ? 'bg-[#D63C49]/12 text-[#B91C1C] dark:text-[#F05A66] border-[#D63C49]/35'
+        : 'bg-[#D97706]/12 text-[#92400E] dark:text-[#E5A93B] border-[#D97706]/35';
 
   return (
     <Panel testId="quality-checklist-panel">
@@ -130,7 +130,7 @@ export function QualityChecklistPanel({
 
       <div className="p-3 sm:p-4 space-y-3">
         <div className="p-2.5 sm:p-3 rounded-md border border-[#D97706]/40 dark:border-[#E5A93B]/40 bg-[#D97706]/8 dark:bg-[#E5A93B]/10 flex items-start gap-2 text-[11px] sm:text-xs">
-          <ShieldAlert className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0 mt-0.5" />
+          <ShieldAlert className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0 mt-0.5" />
           <div>
             <strong className="text-[#0F172A] dark:text-[#F1F5F9]">Catatan Kontrarian &amp; Kehati-hatian:</strong>{' '}
             <span className="text-[#475569] dark:text-[#CBD5E1]">{checklist.contrarianWarning}</span>
@@ -166,19 +166,19 @@ export function QualityChecklistPanel({
                   </td>
                   <td className="px-3 py-2 text-right font-mono font-semibold whitespace-nowrap">
                     {c.status === 'MEMENUHI' && (
-                      <span className="inline-flex items-center gap-1 text-[#0D946C] dark:text-[#1FD195]">
+                      <span className="inline-flex items-center gap-1 text-[#065F46] dark:text-[#1FD195]">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         PASS
                       </span>
                     )}
                     {c.status === 'PERLU_WASPADA' && (
-                      <span className="inline-flex items-center gap-1 text-[#D97706] dark:text-[#E5A93B]">
+                      <span className="inline-flex items-center gap-1 text-[#92400E] dark:text-[#E5A93B]">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         WASPADA
                       </span>
                     )}
                     {c.status === 'GAGAL' && (
-                      <span className="inline-flex items-center gap-1 text-[#D63C49] dark:text-[#F05A66]">
+                      <span className="inline-flex items-center gap-1 text-[#B91C1C] dark:text-[#F05A66]">
                         <XCircle className="w-3.5 h-3.5" />
                         GAGAL
                       </span>
@@ -301,7 +301,7 @@ export function MultiPerspectivePanel({
 
           <div className="p-2.5 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9] dark:bg-[#0B0D13] space-y-1.5">
             <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#6C7CFF]" />
+              <Layers className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF]" />
               <span>Tahapan Evaluasi Sekuensial</span>
             </div>
             <div className="grid grid-cols-2 gap-1 text-[10px] text-[#475569] dark:text-[#8C95AA]">
@@ -346,7 +346,7 @@ export function MultiPerspectivePanel({
             <div className="text-[11px] sm:text-xs text-[#475569] dark:text-[#8C95AA] space-y-2 leading-relaxed">
               <p>
                 Fitur ini mensimulasikan alur kerja komite riset berurutan dari 6 perspektif terpisah (Fundamental, Kualitas Bisnis, Valuasi, Kasus Pesimis, Makro/Sektor, dan Tata Kelola) sebelum menyusun sintesis akhir dan bagian kritis{' '}
-                <strong className="text-[#D63C49] dark:text-[#F05A66]">"WHAT COULD MAKE THIS ANALYSIS WRONG?"</strong>.
+                <strong className="text-[#B91C1C] dark:text-[#F05A66]">"WHAT COULD MAKE THIS ANALYSIS WRONG?"</strong>.
               </p>
               <p>
                 Seluruh angka harga, PER, PBV, ROE, arus kas bebas, dan struktur pemegang saham diambil langsung dari PostgreSQL server-side agar analisis tidak mengarang data.

@@ -51,8 +51,8 @@ export function QuantLabChrome({
   return (
     <div className="space-y-2.5">
       {/* Top Breadcrumb & Context Strip */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-2 pb-2.5 border-b border-[var(--wt-border)]">
-        <div className="min-w-0 space-y-1">
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-2 pb-2.5 border-b border-[var(--wt-border)]">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono text-[var(--wt-muted)]">
             <Link to="/quant-lab" className="hover:text-[var(--wt-blue)] transition-colors">
               Quantitative Lab
@@ -71,8 +71,8 @@ export function QuantLabChrome({
                   <span
                     className={
                       activeBacktest.metrics.totalReturnPct >= 0
-                        ? 'text-[#16A34A] dark:text-[#22C55E]'
-                        : 'text-[#DC2626] dark:text-[#EF4444]'
+                        ? 'text-[#166534] dark:text-[#22C55E]'
+                        : 'text-[#B91C1C] dark:text-[#F87171]'
                     }
                   >
                     {formatPct(activeBacktest.metrics.totalReturnPct)}
@@ -91,7 +91,7 @@ export function QuantLabChrome({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
           {backtestHistory.length > 0 && (
             <select
               aria-label="Muat riwayat simulasi tersimpan"

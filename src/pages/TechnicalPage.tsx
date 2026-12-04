@@ -335,11 +335,11 @@ export function TechnicalPage() {
         </label>
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input type="checkbox" checked={showSma50} onChange={(e) => setShowSma50(e.target.checked)} />
-          <span className="text-[#D97706] dark:text-[#E5A93B] font-mono">SMA 50</span>
+          <span className="text-[#92400E] dark:text-[#E5A93B] font-mono">SMA 50</span>
         </label>
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input type="checkbox" checked={showSma200} onChange={(e) => setShowSma200(e.target.checked)} />
-          <span className="text-[#7C3AED] dark:text-[#A855F7] font-mono">SMA 200</span>
+          <span className="text-[#6D28D9] dark:text-[#C084FC] font-mono">SMA 200</span>
         </label>
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input type="checkbox" checked={showBb} onChange={(e) => setShowBb(e.target.checked)} />

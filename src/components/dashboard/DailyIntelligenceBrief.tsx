@@ -23,9 +23,9 @@ const FOCUS_PRESETS: Array<{ id: string; label: string; promptText: string }> = 
 ];
 
 function toneTextClass(tone: MarketTone): string {
-  if (tone === 'Optimis Terukur') return 'text-[#1FD195]';
-  if (tone === 'Defensif Selektif') return 'text-[#F05A66]';
-  return 'text-[#E5A93B]';
+  if (tone === 'Optimis Terukur') return 'text-[#065F46] dark:text-[#1FD195]';
+  if (tone === 'Defensif Selektif') return 'text-[#B91C1C] dark:text-[#F05A66]';
+  return 'text-[#92400E] dark:text-[#E5A93B]';
 }
 
 export function DailyIntelligenceBrief() {
@@ -118,7 +118,7 @@ export function DailyIntelligenceBrief() {
         title="Daily Intelligence Brief — Insight Market & Peluang Hari Ini"
         meta={metaItems.length > 0 ? metaItems : ['Rangkuman Berita Ekonomi · Ringan & Aplikatif']}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             <div
               className="wt-segmented"
               role="group"
@@ -133,7 +133,7 @@ export function DailyIntelligenceBrief() {
                   disabled={generating}
                   className={`h-7 px-2.5 rounded text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 ${
                     selectedFocus === preset.id
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -161,14 +161,14 @@ export function DailyIntelligenceBrief() {
           className="mx-4 mt-4 px-3.5 py-2.5 rounded border border-[#E5A93B]/50 bg-[#E5A93B]/10 flex items-center justify-between gap-3 text-xs text-[#17263A] dark:text-[#F1F5F9]"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-[#E5A93B] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0" />
             <span>{errorMsg}</span>
           </div>
           <button
             type="button"
             onClick={() => void generateBrief(true, selectedFocus)}
             disabled={generating}
-            className="text-xs font-medium text-[#6C7CFF] hover:underline whitespace-nowrap shrink-0"
+            className="text-xs font-medium text-[#3744D6] dark:text-[#6C7CFF] hover:underline whitespace-nowrap shrink-0"
           >
             Coba Lagi
           </button>
@@ -176,7 +176,7 @@ export function DailyIntelligenceBrief() {
       )}
 
       {(checking || generating) && !brief ? (
-        <div className="p-4 space-y-3" aria-busy="true" aria-label="Menyusun Daily Intelligence Brief">
+        <div role="status" className="p-4 space-y-3" aria-busy="true" aria-label="Menyusun Daily Intelligence Brief">
           <div className="h-4 w-48 rounded bg-[#E2E7F0] dark:bg-[#1B2030] animate-pulse" />
           <div className="h-5 w-3/4 rounded bg-[#E2E7F0] dark:bg-[#1B2030] animate-pulse" />
           <div className="space-y-1.5">
@@ -240,7 +240,7 @@ export function DailyIntelligenceBrief() {
                 <ul className="space-y-2 text-xs leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                   {brief.macroPoints.map((pt, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
-                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#4F5FEF] dark:text-[#8D9BFF] shrink-0 mt-0.5">
+                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#3744D6] dark:text-[#8D9BFF] shrink-0 mt-0.5">
                         {String(idx + 1).padStart(2, '0')}.
                       </span>
                       <span>{pt}</span>
@@ -256,7 +256,7 @@ export function DailyIntelligenceBrief() {
                 <ul className="space-y-2 text-xs leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                   {brief.actionTakeaways.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
-                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#0D946C] dark:text-[#1FD195] shrink-0 mt-0.5">
+                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#065F46] dark:text-[#1FD195] shrink-0 mt-0.5">
                         {String(idx + 1).padStart(2, '0')}.
                       </span>
                       <span>{item}</span>
@@ -280,7 +280,7 @@ export function DailyIntelligenceBrief() {
                   href={src.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline truncate max-w-[260px]"
+                  className="inline-flex items-center gap-1 text-[#3744D6] dark:text-[#8D9BFF] hover:underline truncate max-w-[260px]"
                   title={src.title}
                 >
                   <span className="truncate">{src.title}</span>

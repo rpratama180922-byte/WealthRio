@@ -12,6 +12,20 @@ function isHtmlPayload(contentType: string, bodyText: string): boolean {
   return trimmed.startsWith('<!doctype') || trimmed.startsWith('<html') || trimmed.startsWith('<');
 }
 
+export function isTransientProxyError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const flagged = (err as Error & { isTransientHtml?: boolean }).isTransientHtml === true;
+  if (flagged) return true;
+  const msg = err.message.toLowerCase();
+  return (
+    err.name === 'TypeError' ||
+    msg.includes('halaman html') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('load failed')
+  );
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -27,8 +41,8 @@ export async function fetchJson<T = unknown>(
   init: RequestInit = {},
   options: FetchJsonOptions = {}
 ): Promise<T> {
-  const retries = options.retries ?? 3;
-  const retryDelayMs = options.retryDelayMs ?? 750;
+  const retries = options.retries ?? 7;
+  const retryDelayMs = options.retryDelayMs ?? 800;
   const doFetch = options.fetchFn ?? fetch;
   const method = (init.method ?? 'GET').toUpperCase();
   const isIdempotent = method === 'GET' || method === 'HEAD';
@@ -62,14 +76,16 @@ export async function fetchJson<T = unknown>(
         (htmlResponse || (isIdempotent && TRANSIENT_STATUSES.has(res.status)));
 
       if (shouldRetry) {
-        await sleep(retryDelayMs * (attempt + 1));
+        await sleep(Math.min(3000, retryDelayMs * (attempt + 1)));
         continue;
       }
 
       if (htmlResponse) {
-        throw new Error(
+        const htmlErr = new Error(
           `Server sementara mengembalikan halaman HTML (HTTP ${res.status}) alih-alih data JSON.`
-        );
+        ) as Error & { isTransientHtml?: boolean };
+        htmlErr.isTransientHtml = true;
+        throw htmlErr;
       }
 
       let parsed: unknown = {};
@@ -78,7 +94,7 @@ export async function fetchJson<T = unknown>(
           parsed = JSON.parse(rawText);
         } catch {
           if (attempt < retries && isIdempotent) {
-            await sleep(retryDelayMs * (attempt + 1));
+            await sleep(Math.min(3000, retryDelayMs * (attempt + 1)));
             continue;
           }
           throw new Error(`Respons API bukan JSON valid (HTTP ${res.status}).`);
@@ -101,7 +117,7 @@ export async function fetchJson<T = unknown>(
         lastError.message.toLowerCase().includes('fetch') ||
         lastError.message.toLowerCase().includes('network');
       if (attempt < retries && isIdempotent && isNetworkError) {
-        await sleep(retryDelayMs * (attempt + 1));
+        await sleep(Math.min(3000, retryDelayMs * (attempt + 1)));
         continue;
       }
       throw lastError;

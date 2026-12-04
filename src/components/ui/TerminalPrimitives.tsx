@@ -61,8 +61,8 @@ export function PageHeader({
   const showSecondary = uiPrefs.interface.showSecondaryInfo;
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-2 pb-2.5 border-b border-[var(--wt-border)]">
-      <div className="min-w-0 space-y-0.5">
+    <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-2 pb-2.5 border-b border-[var(--wt-border)]">
+      <div className="min-w-0 flex-1 space-y-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
           <h1 className="font-heading text-[15px] sm:text-[18px] lg:text-[20px] font-semibold tracking-tight text-[var(--wt-text)] text-balance leading-snug">
             {title}
@@ -85,7 +85,7 @@ export function PageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 max-w-full">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 w-full xl:w-auto max-w-full">
           {actions}
         </div>
       )}
@@ -163,7 +163,7 @@ export function SectionHeader({
           </div>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-1.5 max-w-full">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">{actions}</div>}
     </div>
   );
 }
@@ -201,15 +201,15 @@ export function MetricStrip({
         {items.map((item) => {
           const toneClass =
             item.tone === 'positive'
-              ? 'text-[#16A34A] dark:text-[#22C55E]'
+              ? 'text-[#166534] dark:text-[#22C55E]'
               : item.tone === 'negative'
-                ? 'text-[#DC2626] dark:text-[#EF4444]'
+                ? 'text-[#B91C1C] dark:text-[#F87171]'
                 : item.tone === 'warning'
-                  ? 'text-[#D97706] dark:text-[#F59E0B]'
+                  ? 'text-[#92400E] dark:text-[#F59E0B]'
                   : 'text-[var(--wt-text)]';
           return (
             <div key={item.label} className="wt-panel-pad min-w-0 bg-[var(--wt-surface)]">
-              <div className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)] leading-snug truncate">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--wt-muted)] leading-snug truncate">
                 {item.label}
               </div>
               <div
@@ -245,11 +245,11 @@ export function KpiMetric({
 }) {
   const toneClass =
     tone === 'positive'
-      ? 'text-[#16A34A] dark:text-[#22C55E]'
+      ? 'text-[#166534] dark:text-[#22C55E]'
       : tone === 'negative'
-        ? 'text-[#DC2626] dark:text-[#EF4444]'
+        ? 'text-[#B91C1C] dark:text-[#F87171]'
         : tone === 'warning'
-          ? 'text-[#D97706] dark:text-[#F59E0B]'
+          ? 'text-[#92400E] dark:text-[#F59E0B]'
           : 'text-[var(--wt-text)]';
 
   const emphasisClass =
@@ -289,11 +289,11 @@ export function StatusTextBadge({
 }) {
   const toneClass =
     tone === 'positive'
-      ? 'text-[#16A34A] dark:text-[#22C55E] border-[#16A34A]/35 bg-[#16A34A]/10'
+      ? 'text-[#166534] dark:text-[#22C55E] border-[#16A34A]/35 bg-[#16A34A]/10'
       : tone === 'negative'
-        ? 'text-[#DC2626] dark:text-[#EF4444] border-[#EF4444]/35 bg-[#EF4444]/10'
+        ? 'text-[#B91C1C] dark:text-[#F87171] border-[#EF4444]/35 bg-[#EF4444]/10'
         : tone === 'warning'
-          ? 'text-[#D97706] dark:text-[#F59E0B] border-[#F59E0B]/35 bg-[#F59E0B]/10'
+          ? 'text-[#92400E] dark:text-[#F59E0B] border-[#F59E0B]/35 bg-[#F59E0B]/10'
           : tone === 'info'
             ? 'text-[#2563EB] dark:text-[#60A5FA] border-[#3B82F6]/35 bg-[#3B82F6]/10'
             : 'text-[var(--wt-muted)] border-[var(--wt-border)] bg-[var(--wt-elevated)]';
@@ -423,6 +423,7 @@ export function FinancialTable<T>({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
             className="wt-input w-full pl-8"
           />
         </div>
@@ -433,7 +434,7 @@ export function FinancialTable<T>({
           <button
             type="button"
             onClick={() => setColMenuOpen((v) => !v)}
-            className="wt-btn-secondary !px-2"
+            className="wt-btn-secondary !px-2 !min-h-[34px] sm:!min-h-0"
             aria-expanded={colMenuOpen}
           >
             <SlidersHorizontal className="w-3 h-3" />
@@ -449,7 +450,7 @@ export function FinancialTable<T>({
                 return (
                   <label
                     key={c.key}
-                    className="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-[var(--wt-elevated)] cursor-pointer"
+                    className="flex items-center gap-2 px-1.5 py-1.5 sm:py-1 rounded hover:bg-[var(--wt-elevated)] cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -473,7 +474,7 @@ export function FinancialTable<T>({
             <button
               type="button"
               onClick={handleCsvExport}
-              className="wt-btn-secondary !px-2"
+              className="wt-btn-secondary !px-2 !min-h-[34px] sm:!min-h-0"
               title="Ekspor CSV"
             >
               <Download className="w-3 h-3" />
@@ -715,9 +716,9 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(opt.value)}
-            className={`h-6 px-2 text-[10.5px] sm:px-2.5 sm:text-[11px] rounded font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wt-blue)]/40 ${
+            className={`min-h-[34px] sm:min-h-0 sm:h-6 px-2.5 text-[11px] rounded font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wt-blue)]/40 ${
               active
-                ? 'bg-[var(--wt-blue)] text-white'
+                ? 'bg-[var(--wt-blue-fill)] text-white'
                 : 'text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
             }`}
           >
@@ -785,7 +786,7 @@ export function EmptyState({
 
 export function TableSkeleton({ rows = 5, cols = 6 }: { rows?: number; cols?: number }) {
   return (
-    <div className="p-4 space-y-2.5" aria-busy="true" aria-label="Memuat data">
+    <div role="status" className="p-4 space-y-2.5" aria-busy="true" aria-label="Memuat data">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="grid gap-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {Array.from({ length: cols }).map((__, c) => (
@@ -1065,6 +1066,9 @@ export function EChartBox({
   if (loading) {
     return (
       <div
+        role="status"
+        aria-busy="true"
+        aria-label="Memuat visualisasi data"
         data-testid={testId}
         style={{ height: `${effectiveHeight}px` }}
         className="w-full rounded border border-[var(--wt-border)]/60 bg-[var(--wt-elevated)]/40 animate-pulse flex items-center justify-center text-[11px] font-mono text-[var(--wt-muted)]"
@@ -1114,7 +1118,7 @@ export function EChartBox({
                 onClick={onExportCsv}
                 aria-label="Ekspor data grafik CSV"
                 title="Ekspor CSV"
-                className="h-6 px-1.5 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[10px] font-mono text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[30px] sm:min-h-0 sm:h-6 px-2 sm:px-1.5 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[10px] font-mono text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors whitespace-nowrap shrink-0"
               >
                 CSV
               </button>
@@ -1127,7 +1131,7 @@ export function EChartBox({
                 }}
                 aria-label="Ekspor grafik SVG"
                 title="Ekspor SVG"
-                className="h-6 px-1.5 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[10px] font-mono text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[30px] sm:min-h-0 sm:h-6 px-2 sm:px-1.5 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[10px] font-mono text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors whitespace-nowrap shrink-0"
               >
                 SVG
               </button>
@@ -1138,7 +1142,7 @@ export function EChartBox({
                 onClick={handleExportPng}
                 aria-label="Ekspor grafik PNG"
                 title="Ekspor PNG"
-                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors shrink-0"
+                className="w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors shrink-0"
               >
                 <Download className="w-3 h-3" />
               </button>
@@ -1149,7 +1153,7 @@ export function EChartBox({
                 onClick={() => setIsFullscreen(true)}
                 aria-label="Perbesar grafik ke layar penuh"
                 title="Layar Penuh"
-                className="w-6 h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors shrink-0"
+                className="w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center rounded border border-[var(--wt-border)] bg-[var(--wt-surface)]/90 text-[var(--wt-muted)] hover:text-[var(--wt-blue)] transition-colors shrink-0"
               >
                 <Maximize2 className="w-3 h-3" />
               </button>
@@ -1605,9 +1609,9 @@ export function LightweightPriceChart({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setRange(opt.value)}
-                  className={`h-6 px-1.5 sm:px-2 rounded font-mono tabular-nums transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[32px] sm:min-h-0 sm:h-6 px-2 sm:px-2 rounded font-mono tabular-nums transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[var(--wt-blue)] text-white font-semibold'
+                      ? 'bg-[var(--wt-blue-fill)] text-white font-semibold'
                       : 'text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
                   }`}
                 >
@@ -1617,7 +1621,7 @@ export function LightweightPriceChart({
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 ml-auto">
+          <div className="flex flex-wrap items-center gap-1.5 ml-auto">
             {activeBar && (
               <div className="hidden md:flex items-center gap-2 font-mono tabular-nums text-[10.5px] text-[var(--wt-muted)] mr-1">
                 <span>{activeBar.date}</span>
@@ -1636,9 +1640,9 @@ export function LightweightPriceChart({
                   type="button"
                   aria-pressed={localMode === 'candlestick'}
                   onClick={() => setLocalMode('candlestick')}
-                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[32px] sm:min-h-0 sm:h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap shrink-0 ${
                     localMode === 'candlestick'
-                      ? 'bg-[var(--wt-blue)] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'text-[var(--wt-muted)]'
                   }`}
                 >
@@ -1648,9 +1652,9 @@ export function LightweightPriceChart({
                   type="button"
                   aria-pressed={localMode === 'line'}
                   onClick={() => setLocalMode('line')}
-                  className={`h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[32px] sm:min-h-0 sm:h-6 px-2 rounded font-medium text-[10px] transition-colors whitespace-nowrap shrink-0 ${
                     localMode === 'line'
-                      ? 'bg-[var(--wt-blue)] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'text-[var(--wt-muted)]'
                   }`}
                 >
@@ -1664,7 +1668,7 @@ export function LightweightPriceChart({
                 type="button"
                 aria-pressed={showVwap}
                 onClick={() => setShowVwap((v) => !v)}
-                className={`h-6 px-2 rounded border font-mono text-[10px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[32px] sm:min-h-0 sm:h-6 px-2 rounded border font-mono text-[10px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   showVwap
                     ? 'border-[#EC4899]/60 bg-[#EC4899]/10 text-[#EC4899]'
                     : 'border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
@@ -1679,7 +1683,7 @@ export function LightweightPriceChart({
               onClick={handleExportBarsCsv}
               title="Ekspor OHLCV CSV"
               aria-label="Ekspor data harga CSV"
-              className="h-6 px-1.5 rounded border border-[var(--wt-border)] font-mono text-[10px] text-[var(--wt-muted)] hover:text-[var(--wt-blue)] whitespace-nowrap shrink-0"
+              className="min-h-[32px] sm:min-h-0 sm:h-6 px-2 sm:px-1.5 rounded border border-[var(--wt-border)] font-mono text-[10px] text-[var(--wt-muted)] hover:text-[var(--wt-blue)] whitespace-nowrap shrink-0"
             >
               CSV
             </button>
@@ -1689,7 +1693,7 @@ export function LightweightPriceChart({
               onClick={handleExportChartPng}
               title="Ekspor PNG"
               aria-label="Ekspor grafik ke PNG"
-              className="h-6 w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)] shrink-0"
+              className="w-8 h-8 sm:h-6 sm:w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)] shrink-0"
             >
               <Download className="w-3 h-3" />
             </button>
@@ -1699,7 +1703,7 @@ export function LightweightPriceChart({
               onClick={() => chartInstanceRef.current?.timeScale().fitContent()}
               title="Reset Zoom Grafik"
               aria-label="Reset zoom grafik"
-              className="h-6 px-1.5 rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[32px] sm:min-h-0 sm:h-6 px-2 sm:px-1.5 rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-text)] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden sm:inline">Reset</span>
@@ -1710,7 +1714,7 @@ export function LightweightPriceChart({
               onClick={() => setIsFullscreen((f) => !f)}
               title={isFullscreen ? 'Keluar Layar Penuh' : 'Grafik Layar Penuh'}
               aria-label={isFullscreen ? 'Keluar layar penuh' : 'Buka grafik layar penuh'}
-              className="h-6 w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)]"
+              className="w-8 h-8 sm:h-6 sm:w-6 flex items-center justify-center rounded border border-[var(--wt-border)] text-[var(--wt-muted)] hover:text-[var(--wt-blue)]"
             >
               {isFullscreen ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
             </button>

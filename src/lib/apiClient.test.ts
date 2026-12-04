@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchJson } from './apiClient.ts';
+import { fetchJson, isTransientProxyError } from './apiClient.ts';
 
 test('fetchJson retries transient HTML proxy error responses and resolves valid JSON', async () => {
   let calls = 0;
@@ -95,3 +95,23 @@ test('fetchJson retries HTTP 200 HTML proxy page with cache-busting and recovers
   assert.match(seenUrls[1], /\/api\/health\?_cb=/);
   assert.deepEqual(data, { status: 'ok' });
 });
+
+test('isTransientProxyError distinguishes transient HTML/network warm-up errors from API validation errors', async () => {
+  const htmlFetch = (async () =>
+    new Response('<!doctype html><html><body>Starting...</body></html>', {
+      status: 200,
+      headers: { 'content-type': 'text/html' },
+    })) as typeof fetch;
+
+  await assert.rejects(
+    () => fetchJson('/api/market/overview', {}, { retries: 0, fetchFn: htmlFetch }),
+    (err: unknown) => {
+      assert.equal(isTransientProxyError(err), true);
+      return true;
+    }
+  );
+
+  assert.equal(isTransientProxyError(new TypeError('Failed to fetch')), true);
+  assert.equal(isTransientProxyError(new Error('Simbol tidak valid')), false);
+});
+

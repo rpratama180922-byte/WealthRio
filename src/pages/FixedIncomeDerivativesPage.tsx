@@ -339,7 +339,7 @@ export function FixedIncomeDerivativesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <Panel className="lg:col-span-4 p-3.5 space-y-3 text-xs">
               <div className="flex items-center gap-2 font-heading font-semibold text-sm text-[#0F172A] dark:text-[#F1F5F9]">
-                <Landmark className="w-4 h-4 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                <Landmark className="w-4 h-4 text-[#3744D6] dark:text-[#8D9BFF]" />
                 <span>Kalkulator Harga &amp; Durasi Obligasi</span>
               </div>
 
@@ -554,7 +554,7 @@ export function FixedIncomeDerivativesPage() {
                         <td className="py-1.5 pr-2">{cf.year}y</td>
                         <td className="py-1.5 pr-2 text-right">{formatCompactIDR(cf.cashflow)}</td>
                         <td className="py-1.5 pr-2 text-right">{formatCompactIDR(cf.pv)}</td>
-                        <td className="py-1.5 text-right text-[#4F5FEF] dark:text-[#8D9BFF]">{cf.weightPct}%</td>
+                        <td className="py-1.5 text-right text-[#3744D6] dark:text-[#8D9BFF]">{cf.weightPct}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -627,7 +627,7 @@ export function FixedIncomeDerivativesPage() {
             <Panel className="lg:col-span-4 p-3.5 space-y-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-heading font-semibold text-sm flex items-center gap-1.5">
-                  <Scale className="w-4 h-4 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                  <Scale className="w-4 h-4 text-[#3744D6] dark:text-[#8D9BFF]" />
                   Parameter Opsi
                 </span>
                 <SegmentedControl
@@ -790,12 +790,12 @@ export function FixedIncomeDerivativesPage() {
                     onChange={(e) => setIvMarketPrice(Number(e.target.value) || 1)}
                     className="wt-input flex-1 !h-8 font-mono text-xs"
                   />
-                  <span className="font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                  <span className="font-mono font-semibold text-[#3744D6] dark:text-[#8D9BFF]">
                     {ivSolveResult.impliedVolPct !== null ? `IV: ${ivSolveResult.impliedVolPct}%` : 'Arbitrage'}
                   </span>
                 </div>
                 {ivSolveResult.reason && (
-                  <p className="text-[10.5px] text-[#D63C49] dark:text-[#F05A66]">{ivSolveResult.reason}</p>
+                  <p className="text-[10.5px] text-[#B91C1C] dark:text-[#F05A66]">{ivSolveResult.reason}</p>
                 )}
               </div>
             </Panel>
@@ -906,7 +906,7 @@ export function FixedIncomeDerivativesPage() {
                         <tr key={idx} className="border-b last:border-b-0 border-[#E2E7F0]/60 dark:border-[#232A3B]/60">
                           <td className="py-1.5 pr-2 font-sans font-medium">{leg.label}</td>
                           <td className="py-1.5 pr-2">{leg.instrument}</td>
-                          <td className={`py-1.5 pr-2 ${leg.side > 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'}`}>
+                          <td className={`py-1.5 pr-2 ${leg.side > 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'}`}>
                             {leg.side > 0 ? 'LONG (+1)' : 'SHORT (-1)'}
                           </td>
                           <td className="py-1.5 text-right">{leg.strike.toLocaleString('id-ID')}</td>
@@ -920,7 +920,7 @@ export function FixedIncomeDerivativesPage() {
 
             <Panel className="lg:col-span-4 p-3.5 space-y-3 text-xs">
               <div className="flex items-center gap-2 font-heading font-semibold text-sm text-[#0F172A] dark:text-[#F1F5F9]">
-                <Layers className="w-4 h-4 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                <Layers className="w-4 h-4 text-[#3744D6] dark:text-[#8D9BFF]" />
                 <span>Harga Wajar Futures (Cost-of-Carry)</span>
               </div>
               <p className="text-[11px] text-[#475569] dark:text-[#8C95AA] font-mono">
@@ -1000,7 +1000,7 @@ export function FixedIncomeDerivativesPage() {
               <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] space-y-1.5 font-mono tabular-nums">
                 <div className="flex justify-between">
                   <span className="text-[#475569] dark:text-[#8C95AA]">Harga Wajar Futures</span>
-                  <strong className="text-[#4F5FEF] dark:text-[#8D9BFF]">{futuresResult.fairFuturesPrice.toLocaleString('id-ID')}</strong>
+                  <strong className="text-[#3744D6] dark:text-[#8D9BFF]">{futuresResult.fairFuturesPrice.toLocaleString('id-ID')}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#475569] dark:text-[#8C95AA]">Basis (F − S)</span>

@@ -337,7 +337,7 @@ export function InteractiveFactorMatrix({
                   <div className="text-right shrink-0">
                     <div
                       className={`font-mono tabular-nums text-xs font-semibold flex items-center justify-end gap-0.5 ${
-                        isPos ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                        isPos ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {isPos ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
@@ -390,7 +390,7 @@ export function InteractiveFactorMatrix({
               </div>
               <div
                 className={`font-mono tabular-nums text-[11px] font-medium ${
-                  inspectedStock.changePct >= 0 ? 'text-[#1FD195]' : 'text-[#F05A66]'
+                  inspectedStock.changePct >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                 }`}
               >
                 {formatPct(inspectedStock.changePct)}
@@ -437,7 +437,7 @@ export function InteractiveFactorMatrix({
 
             <div>
               <div className="text-[#52657D] dark:text-[#8C95AA]">Dividend Yield</div>
-              <div className="font-mono tabular-nums font-semibold text-[#1FD195] mt-0.5">
+              <div className="font-mono tabular-nums font-semibold text-[#065F46] dark:text-[#1FD195] mt-0.5">
                 {inspectedStock.ratios?.dividendYieldPct !== null &&
                 inspectedStock.ratios?.dividendYieldPct !== undefined
                   ? `${inspectedStock.ratios.dividendYieldPct.toFixed(2)}%`

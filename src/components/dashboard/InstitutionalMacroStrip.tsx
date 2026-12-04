@@ -84,7 +84,7 @@ export function InstitutionalMacroStrip() {
                 </div>
                 <div
                   className={`font-mono tabular-nums text-[11px] font-medium flex items-center gap-0.5 ${
-                    isPos ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'
+                    isPos ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {isPos ? (

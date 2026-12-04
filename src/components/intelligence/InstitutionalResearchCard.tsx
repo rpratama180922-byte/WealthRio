@@ -23,7 +23,7 @@ export function InstitutionalResearchCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1 min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-            <FileText className="w-3.5 h-3.5 text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0" />
+            <FileText className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF] shrink-0" />
             <span>{title}</span>
             <span aria-hidden="true" className="text-[#94A3B8]">·</span>
             <span className="font-normal text-[#475569] dark:text-[#8C95AA]">Interpretasi Eksekutif</span>

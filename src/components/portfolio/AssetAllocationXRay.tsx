@@ -334,7 +334,7 @@ export function AssetAllocationXRay({
               <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">
                 Proyeksi Dividen Tahunan
               </div>
-              <div className="font-mono tabular-nums text-base font-bold text-[#0D946C] dark:text-[#1FD195] mt-0.5">
+              <div className="font-mono tabular-nums text-base font-bold text-[#065F46] dark:text-[#1FD195] mt-0.5">
                 {formatIDR(analysis.estimatedAnnualDividendIdr)}
               </div>
               <div className="text-[11px] font-mono tabular-nums text-[#475569] dark:text-[#8C95AA] mt-0.5">
@@ -402,7 +402,7 @@ export function AssetAllocationXRay({
                       onClick={() => toggleSectorFilter(sec.key, sec.label)}
                       className={`w-full flex items-center justify-between gap-2 px-2 py-1 rounded text-left transition-colors ${
                         isSel
-                          ? 'bg-[#6C7CFF]/12 text-[#4F5FEF] dark:text-[#6C7CFF] font-semibold'
+                          ? 'bg-[#6C7CFF]/12 text-[#3744D6] dark:text-[#6C7CFF] font-semibold'
                           : 'hover:bg-[#F1F4F9] dark:hover:bg-[#1B2030]'
                       }`}
                     >
@@ -455,7 +455,7 @@ export function AssetAllocationXRay({
                       onClick={() => toggleCapFilter(tier.key, tier.label)}
                       className={`w-full flex items-center justify-between gap-2 px-2 py-1 rounded text-left transition-colors disabled:opacity-50 ${
                         isSel
-                          ? 'bg-[#6C7CFF]/12 text-[#4F5FEF] dark:text-[#6C7CFF] font-semibold'
+                          ? 'bg-[#6C7CFF]/12 text-[#3744D6] dark:text-[#6C7CFF] font-semibold'
                           : 'hover:bg-[#F1F4F9] dark:hover:bg-[#1B2030]'
                       }`}
                     >
@@ -508,7 +508,7 @@ export function AssetAllocationXRay({
                       onClick={() => toggleYieldFilter(tier.key, tier.label)}
                       className={`w-full flex items-center justify-between gap-2 px-2 py-1 rounded text-left transition-colors disabled:opacity-50 ${
                         isSel
-                          ? 'bg-[#6C7CFF]/12 text-[#4F5FEF] dark:text-[#6C7CFF] font-semibold'
+                          ? 'bg-[#6C7CFF]/12 text-[#3744D6] dark:text-[#6C7CFF] font-semibold'
                           : 'hover:bg-[#F1F4F9] dark:hover:bg-[#1B2030]'
                       }`}
                     >
@@ -544,7 +544,7 @@ export function AssetAllocationXRay({
                 {activeFilter && (
                   <>
                     <span className="text-[#475569] dark:text-[#8C95AA]" aria-hidden="true">·</span>
-                    <span className="font-medium text-[#4F5FEF] dark:text-[#6C7CFF]">
+                    <span className="font-medium text-[#3744D6] dark:text-[#6C7CFF]">
                       Filter: {activeFilter.label}
                     </span>
                   </>
@@ -554,7 +554,7 @@ export function AssetAllocationXRay({
                 <button
                   type="button"
                   onClick={() => setActiveFilter(null)}
-                  className="text-xs font-medium text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline whitespace-nowrap shrink-0"
+                  className="text-xs font-medium text-[#3744D6] dark:text-[#6C7CFF] hover:underline whitespace-nowrap shrink-0"
                 >
                   Tampilkan Semua Emiten
                 </button>
@@ -595,7 +595,7 @@ export function AssetAllocationXRay({
                           className="wt-table-row"
                         >
                           <td className="px-4 py-2">
-                            <Link to={`/stocks/${h.symbol}`} className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline">
+                            <Link to={`/stocks/${h.symbol}`} className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline">
                               {h.symbol}
                             </Link>
                             <div className="text-[11px] text-[#475569] dark:text-[#8C95AA] truncate max-w-[150px]">
@@ -615,14 +615,14 @@ export function AssetAllocationXRay({
                           </td>
                           <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
                             {h.dividendYieldPct !== null ? (
-                              <span className={h.dividendYieldPct >= 5 ? 'text-[#0D946C] dark:text-[#1FD195] font-semibold' : ''}>
+                              <span className={h.dividendYieldPct >= 5 ? 'text-[#065F46] dark:text-[#1FD195] font-semibold' : ''}>
                                 {h.dividendYieldPct.toFixed(2)}%
                               </span>
                             ) : (
                               '—'
                             )}
                           </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-[#0D946C] dark:text-[#1FD195]">
+                          <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap text-[#065F46] dark:text-[#1FD195]">
                             {h.estimatedAnnualDividendIdr > 0 ? formatIDR(h.estimatedAnnualDividendIdr) : '—'}
                           </td>
                           <td className="px-3 py-2 text-right font-mono tabular-nums font-medium whitespace-nowrap">

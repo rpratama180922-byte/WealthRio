@@ -73,11 +73,13 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
   seedPromise = (async () => {
     try {
       const [existingAssets, existingPrices, existingIndexPrices] = await Promise.all([
-        db.select({ id: assets.id }).from(assets).limit(1),
+        db.select({ id: assets.id, symbol: assets.symbol }).from(assets),
         db.select({ id: marketPrices.id }).from(marketPrices).limit(1),
         db.select({ id: indexPrices.id }).from(indexPrices).limit(1),
       ]);
-      if (existingAssets.length > 0 && existingPrices.length > 0 && existingIndexPrices.length > 0) {
+      const existingSymbolSet = new Set(existingAssets.map((a) => a.symbol));
+      const allCompaniesPresent = IDX_COMPANIES.every((co) => existingSymbolSet.has(co.symbol));
+      if (allCompaniesPresent && existingPrices.length > 0 && existingIndexPrices.length > 0) {
         return;
       }
       const hasMasterCatalog = existingAssets.length > 0;
@@ -253,6 +255,8 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
 
       // 7. Assets, Profiles, Statements, Ratios, Dividends, Baseline Prices
       for (const co of IDX_COMPANIES) {
+        const isNewAsset = !existingSymbolSet.has(co.symbol);
+        const shouldSeedPrices = existingPrices.length === 0 || isNewAsset;
         const sectorId = sectorMap.get(co.sectorCode) ?? null;
         const industryId = industryMap.get(co.industryCode) ?? null;
         const yahooSymbol = `${co.symbol}.JK`;
@@ -309,7 +313,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
           })
           .onConflictDoNothing();
 
-        if (!hasMasterCatalog) {
+        if (!hasMasterCatalog || isNewAsset) {
           await db
             .insert(companyProfiles)
             .values({
@@ -339,7 +343,7 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
         }
 
         // Statements & Ratios across FY2022-FY2025
-        if (!hasMasterCatalog) {
+        if (!hasMasterCatalog || isNewAsset) {
         const multiScale = [0.78, 0.86, 0.94, 1.0];
         for (let pi = 0; pi < periodIds.length; pi++) {
           const p = periodIds[pi];
@@ -523,47 +527,49 @@ export async function ensureMarketMasterSeeded(): Promise<void> {
         } // end !hasMasterCatalog
 
         // Baseline historical prices
-        const series = buildBaselineSeries(
-          co.symbol,
-          co.basePrice,
-          co.annualDrift,
-          co.dailyVol,
-          co.avgVolume,
-          tradingDates
-        );
+        if (shouldSeedPrices) {
+          const series = buildBaselineSeries(
+            co.symbol,
+            co.basePrice,
+            co.annualDrift,
+            co.dailyVol,
+            co.avgVolume,
+            tradingDates
+          );
 
-        const priceRows = series.map((b) => ({
-          assetId: assetRow.id,
-          priceDate: b.priceDate,
-          open: b.open.toFixed(4),
-          high: b.high.toFixed(4),
-          low: b.low.toFixed(4),
-          close: b.close.toFixed(4),
-          adjClose: b.adjClose.toFixed(4),
-          volume: String(b.volume),
-          tradingValue: b.tradingValue.toFixed(2),
-          sourceProvider: 'IDX_REFERENCE_BASELINE',
-        }));
-
-        await db.insert(marketPrices).values(priceRows).onConflictDoNothing();
-
-        const closes = series.map((s) => s.close);
-        const latest = series[series.length - 1];
-        const high52w = Math.max(...closes.slice(-252));
-        const low52w = Math.min(...closes.slice(-252));
-        await db
-          .insert(marketStatistics)
-          .values({
+          const priceRows = series.map((b) => ({
             assetId: assetRow.id,
-            statDate: latest.priceDate,
-            marketCap: (latest.close * co.sharesOutstanding).toFixed(2),
-            avgVolume30d: String(Math.round(series.slice(-30).reduce((s, x) => s + x.volume, 0) / 30)),
-            high52w: high52w.toFixed(4),
-            low52w: low52w.toFixed(4),
-            beta1y: (0.7 + co.dailyVol * 22).toFixed(4),
+            priceDate: b.priceDate,
+            open: b.open.toFixed(4),
+            high: b.high.toFixed(4),
+            low: b.low.toFixed(4),
+            close: b.close.toFixed(4),
+            adjClose: b.adjClose.toFixed(4),
+            volume: String(b.volume),
+            tradingValue: b.tradingValue.toFixed(2),
             sourceProvider: 'IDX_REFERENCE_BASELINE',
-          })
-          .onConflictDoNothing();
+          }));
+
+          await db.insert(marketPrices).values(priceRows).onConflictDoNothing();
+
+          const closes = series.map((s) => s.close);
+          const latest = series[series.length - 1];
+          const high52w = Math.max(...closes.slice(-252));
+          const low52w = Math.min(...closes.slice(-252));
+          await db
+            .insert(marketStatistics)
+            .values({
+              assetId: assetRow.id,
+              statDate: latest.priceDate,
+              marketCap: (latest.close * co.sharesOutstanding).toFixed(2),
+              avgVolume30d: String(Math.round(series.slice(-30).reduce((s, x) => s + x.volume, 0) / 30)),
+              high52w: high52w.toFixed(4),
+              low52w: low52w.toFixed(4),
+              beta1y: (0.7 + co.dailyVol * 22).toFixed(4),
+              sourceProvider: 'IDX_REFERENCE_BASELINE',
+            })
+            .onConflictDoNothing();
+        }
       }
     } finally {
       seedPromise = null;
@@ -1076,7 +1082,7 @@ export class DataSynchronizationService {
         ? allAssets.filter((a) => requestedSymbols.includes(a.symbol))
         : allAssets;
 
-      const BATCH_SIZE = 2;
+      const BATCH_SIZE = 4;
       for (let b = 0; b < targets.length; b += BATCH_SIZE) {
         const batch = targets.slice(b, b + BATCH_SIZE);
         const batchResults = await Promise.all(
@@ -1086,7 +1092,7 @@ export class DataSynchronizationService {
           }))
         );
         if (b + BATCH_SIZE < targets.length) {
-          await new Promise((r) => setTimeout(r, 120));
+          await new Promise((r) => setTimeout(r, 60));
         }
 
         for (const { asset, res } of batchResults) {

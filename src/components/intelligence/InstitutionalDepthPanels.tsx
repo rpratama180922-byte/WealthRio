@@ -83,8 +83,8 @@ export function PerformanceAttributionPanel({
           <div
             className={`font-mono tabular-nums text-sm font-semibold mt-1 ${
               (result.portfolioEquityReturnPct ?? 0) >= 0
-                ? 'text-[#0D946C] dark:text-[#1FD195]'
-                : 'text-[#D63C49] dark:text-[#F05A66]'
+                ? 'text-[#065F46] dark:text-[#1FD195]'
+                : 'text-[#B91C1C] dark:text-[#F05A66]'
             }`}
           >
             {result.portfolioEquityReturnPct !== null ? formatPct(result.portfolioEquityReturnPct) : '—'}
@@ -99,8 +99,8 @@ export function PerformanceAttributionPanel({
           <div
             className={`font-mono tabular-nums text-sm font-semibold mt-1 ${
               (result.allocationEffectPct ?? 0) >= 0
-                ? 'text-[#0D946C] dark:text-[#1FD195]'
-                : 'text-[#D63C49] dark:text-[#F05A66]'
+                ? 'text-[#065F46] dark:text-[#1FD195]'
+                : 'text-[#B91C1C] dark:text-[#F05A66]'
             }`}
           >
             {result.allocationEffectPct !== null ? formatPct(result.allocationEffectPct) : '—'}
@@ -115,8 +115,8 @@ export function PerformanceAttributionPanel({
           <div
             className={`font-mono tabular-nums text-sm font-semibold mt-1 ${
               (result.selectionEffectPct ?? 0) >= 0
-                ? 'text-[#0D946C] dark:text-[#1FD195]'
-                : 'text-[#D63C49] dark:text-[#F05A66]'
+                ? 'text-[#065F46] dark:text-[#1FD195]'
+                : 'text-[#B91C1C] dark:text-[#F05A66]'
             }`}
           >
             {result.selectionEffectPct !== null ? formatPct(result.selectionEffectPct) : '—'}
@@ -128,7 +128,7 @@ export function PerformanceAttributionPanel({
 
         <div className="p-3 bg-white dark:bg-[#141824]">
           <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Kontribusi Dividen & Bunga</div>
-          <div className="font-mono tabular-nums text-sm font-semibold mt-1 text-[#0D946C] dark:text-[#1FD195]">
+          <div className="font-mono tabular-nums text-sm font-semibold mt-1 text-[#065F46] dark:text-[#1FD195]">
             {result.incomeContributionPct !== null ? formatPct(result.incomeContributionPct) : '—'}
           </div>
           <div className="text-[10px] text-[#475569] dark:text-[#8C95AA] mt-0.5">Ledger kumulatif</div>
@@ -136,7 +136,7 @@ export function PerformanceAttributionPanel({
 
         <div className="p-3 bg-white dark:bg-[#141824]">
           <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Friksi Fee & Pajak</div>
-          <div className="font-mono tabular-nums text-sm font-semibold mt-1 text-[#D63C49] dark:text-[#F05A66]">
+          <div className="font-mono tabular-nums text-sm font-semibold mt-1 text-[#B91C1C] dark:text-[#F05A66]">
             {result.feeAndTaxDragPct !== null ? formatPct(result.feeAndTaxDragPct) : '—'}
           </div>
           <div className="text-[10px] text-[#475569] dark:text-[#8C95AA] mt-0.5">Drag atas modal bersih</div>
@@ -177,8 +177,8 @@ export function PerformanceAttributionPanel({
                   <td
                     className={`px-3 py-2 text-right font-mono tabular-nums ${
                       row.portfolioReturnPct >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(row.portfolioReturnPct)}
@@ -186,8 +186,8 @@ export function PerformanceAttributionPanel({
                   <td
                     className={`px-3 py-2 text-right font-mono tabular-nums ${
                       row.benchmarkReturnPct >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(row.benchmarkReturnPct)}
@@ -195,8 +195,8 @@ export function PerformanceAttributionPanel({
                   <td
                     className={`px-3 py-2 text-right font-mono tabular-nums ${
                       row.allocationEffectPct >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(row.allocationEffectPct)}
@@ -204,8 +204,8 @@ export function PerformanceAttributionPanel({
                   <td
                     className={`px-3 py-2 text-right font-mono tabular-nums ${
                       row.selectionEffectPct >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(row.selectionEffectPct)}
@@ -213,8 +213,8 @@ export function PerformanceAttributionPanel({
                   <td
                     className={`px-4 py-2 text-right font-mono tabular-nums font-semibold ${
                       row.totalActiveContributionPct >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(row.totalActiveContributionPct)}
@@ -411,8 +411,8 @@ export function InstitutionalStressSuitePanel({
                     <span
                       className={`font-mono font-semibold ${
                         sc.originType === 'HISTORICAL_REFERENCE'
-                          ? 'text-[#4F5FEF] dark:text-[#8D9BFF]'
-                          : 'text-[#D97706] dark:text-[#E5A93B]'
+                          ? 'text-[#3744D6] dark:text-[#8D9BFF]'
+                          : 'text-[#92400E] dark:text-[#E5A93B]'
                       }`}
                     >
                       {sc.originLabel}
@@ -420,12 +420,12 @@ export function InstitutionalStressSuitePanel({
                     · {sc.description}
                   </div>
                   {sc.directBondExposureNote && (
-                    <div className="text-[10px] font-mono text-[#D97706] dark:text-[#E5A93B] mt-0.5">
+                    <div className="text-[10px] font-mono text-[#92400E] dark:text-[#E5A93B] mt-0.5">
                       Catatan Cakupan: {sc.directBondExposureNote}
                     </div>
                   )}
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap text-[#D63C49] dark:text-[#F05A66]">
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap text-[#B91C1C] dark:text-[#F05A66]">
                   {formatPct(sc.equityImpactPct)}
                 </td>
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap text-[#475569] dark:text-[#8C95AA]">
@@ -434,8 +434,8 @@ export function InstitutionalStressSuitePanel({
                 <td
                   className={`px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap font-semibold ${
                     sc.totalPortfolioShockPct >= 0
-                      ? 'text-[#0D946C] dark:text-[#1FD195]'
-                      : 'text-[#D63C49] dark:text-[#F05A66]'
+                      ? 'text-[#065F46] dark:text-[#1FD195]'
+                      : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {formatPct(sc.totalPortfolioShockPct)}
@@ -443,8 +443,8 @@ export function InstitutionalStressSuitePanel({
                 <td
                   className={`px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap font-semibold ${
                     sc.totalImpactIdr >= 0
-                      ? 'text-[#0D946C] dark:text-[#1FD195]'
-                      : 'text-[#D63C49] dark:text-[#F05A66]'
+                      ? 'text-[#065F46] dark:text-[#1FD195]'
+                      : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {formatIDR(sc.totalImpactIdr, true)}
@@ -595,7 +595,7 @@ export function LiquidityResiliencePanel({
 
         <div className="p-3 bg-white dark:bg-[#141824]">
           <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Runway Total Likuid</div>
-          <div className="font-mono tabular-nums text-sm font-semibold mt-1 text-[#0D946C] dark:text-[#1FD195]">
+          <div className="font-mono tabular-nums text-sm font-semibold mt-1 text-[#065F46] dark:text-[#1FD195]">
             {res.totalLiquidRunwayMonths !== null ? `${res.totalLiquidRunwayMonths.toFixed(1)} Bulan` : '—'}
           </div>
           <div className="text-[10px] text-[#475569] dark:text-[#8C95AA] mt-0.5">Setelah kewajiban pendek</div>
@@ -606,10 +606,10 @@ export function LiquidityResiliencePanel({
           <div
             className={`font-mono tabular-nums text-sm font-semibold mt-1 ${
               (res.adverseRunwayMonths ?? 0) >= 6
-                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                ? 'text-[#065F46] dark:text-[#1FD195]'
                 : (res.adverseRunwayMonths ?? 0) >= 3
-                  ? 'text-[#D97706] dark:text-[#E5A93B]'
-                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                  ? 'text-[#92400E] dark:text-[#E5A93B]'
+                  : 'text-[#B91C1C] dark:text-[#F05A66]'
             }`}
           >
             {res.adverseRunwayMonths !== null ? `${res.adverseRunwayMonths.toFixed(1)} Bulan` : '—'}
@@ -805,7 +805,7 @@ export function FinancialIndependencePanel({ portfolio }: { portfolio: Portfolio
             </div>
             <div className="flex justify-between">
               <span className="text-[#475569] dark:text-[#8C95AA]">Target Dana FI (Nilai Hari Ini)</span>
-              <span className="font-mono tabular-nums font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+              <span className="font-mono tabular-nums font-semibold text-[#3744D6] dark:text-[#8D9BFF]">
                 {formatCompactIDR(fi.requiredFiWealthToday)}
               </span>
             </div>
@@ -815,7 +815,7 @@ export function FinancialIndependencePanel({ portfolio }: { portfolio: Portfolio
             </div>
             <div className="flex justify-between">
               <span className="text-[#475569] dark:text-[#8C95AA]">Estimasi Waktu Menuju FI (Riil)</span>
-              <span className="font-mono tabular-nums font-semibold text-[#0D946C] dark:text-[#1FD195]">
+              <span className="font-mono tabular-nums font-semibold text-[#065F46] dark:text-[#1FD195]">
                 {fi.yearsToFiReal !== null ? `Tahun ke-${fi.yearsToFiReal}` : `> ${horizonYears} Tahun`}
               </span>
             </div>
@@ -898,7 +898,7 @@ export function TaxAwareWealthPanel({
           <div className="font-mono tabular-nums text-sm font-semibold mt-1">
             {tax.preTaxReturnPct !== null ? formatPct(tax.preTaxReturnPct) : '—'}{' '}
             <span className="text-[#475569] font-normal">→</span>{' '}
-            <span className={(tax.afterTaxReturnPct ?? 0) >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'}>
+            <span className={(tax.afterTaxReturnPct ?? 0) >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'}>
               {tax.afterTaxReturnPct !== null ? formatPct(tax.afterTaxReturnPct) : '—'}
             </span>
           </div>
@@ -933,7 +933,7 @@ export function TaxAwareWealthPanel({
           </div>
           <div className="flex justify-between py-1">
             <span className="text-[#475569] dark:text-[#8C95AA]">Total Akumulasi Biaya Broker & Pajak</span>
-            <span className="font-mono tabular-nums text-[#D63C49] dark:text-[#F05A66]">
+            <span className="font-mono tabular-nums text-[#B91C1C] dark:text-[#F05A66]">
               {formatIDR(tax.totalFeesRecordedIdr + tax.totalTaxesRecordedIdr)}
             </span>
           </div>
@@ -1262,8 +1262,8 @@ export function InvestmentPolicyStatementPanel({
             <span
               className={`font-mono text-[11px] font-semibold ${
                 report.overallCompliant
-                  ? 'text-[#0D946C] dark:text-[#1FD195]'
-                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                  ? 'text-[#065F46] dark:text-[#1FD195]'
+                  : 'text-[#B91C1C] dark:text-[#F05A66]'
               }`}
             >
               {report.passedCount} Patuh · {report.breachedCount} Melanggar
@@ -1283,9 +1283,9 @@ export function InvestmentPolicyStatementPanel({
                 <span
                   className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                     item.status === 'PATUH'
-                      ? 'text-[#0D946C] dark:text-[#1FD195]'
+                      ? 'text-[#065F46] dark:text-[#1FD195]'
                       : item.status === 'MELANGGAR'
-                        ? 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#B91C1C] dark:text-[#F05A66]'
                         : 'text-[#475569] dark:text-[#8C95AA]'
                   }`}
                 >

@@ -55,9 +55,9 @@ import { buildDcfValuationBridge } from '../lib/chartEngine.ts';
 function SortArrow({ active, dir }: { active: boolean; dir: 'asc' | 'desc' }) {
   if (!active) return <ArrowUpDown className="w-3 h-3 opacity-45 shrink-0" aria-hidden="true" />;
   return dir === 'asc' ? (
-    <ArrowUp className="w-3 h-3 text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
+    <ArrowUp className="w-3 h-3 text-[#3744D6] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
   ) : (
-    <ArrowDown className="w-3 h-3 text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
+    <ArrowDown className="w-3 h-3 text-[#3744D6] dark:text-[#6C7CFF] shrink-0" aria-hidden="true" />
   );
 }
 
@@ -173,14 +173,14 @@ export function MarketsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className={`font-mono font-semibold ${active ? 'text-[#4F5FEF] dark:text-[#6C7CFF]' : ''}`}>
+                  <span className={`font-mono font-semibold ${active ? 'text-[#3744D6] dark:text-[#6C7CFF]' : ''}`}>
                     {idx.symbol}
                   </span>
                   <span
                     className={`font-mono tabular-nums font-semibold ${
                       idx.changePct >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(idx.changePct)}
@@ -369,7 +369,7 @@ export function MarketsPage() {
                     className="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-[#F1F4F9] dark:hover:bg-[#1B2030] transition-colors"
                   >
                     <div className="min-w-0 pr-2">
-                      <div className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">{r.symbol}</div>
+                      <div className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF]">{r.symbol}</div>
                       <div className="text-[11px] text-[#475569] dark:text-[#8C95AA] truncate max-w-[160px]">
                         {r.name}
                       </div>
@@ -379,8 +379,8 @@ export function MarketsPage() {
                       <div
                         className={`font-mono tabular-nums text-[11px] flex items-center justify-end ${
                           r.changePct >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         {r.changePct >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
@@ -615,7 +615,7 @@ export function StocksListPage() {
                     <td className="px-3 sm:px-4 py-2 sm:py-2.5 wt-sticky-col">
                       <Link
                         to={`/stocks/${s.symbol}`}
-                        className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                        className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                       >
                         {s.symbol}
                       </Link>
@@ -629,8 +629,8 @@ export function StocksListPage() {
                     <td
                       className={`px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
                         s.changePct >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
+                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(s.changePct)}
@@ -648,7 +648,7 @@ export function StocksListPage() {
                     <td className={`px-3 py-2 sm:py-2.5 ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
                       <RangeTrackBar compact low={s.low52w} high={s.high52w} current={s.close} />
                     </td>
-                    <td className={`px-4 py-2 sm:py-2.5 text-right font-mono tabular-nums text-[#0D946C] dark:text-[#1FD195] whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
+                    <td className={`px-4 py-2 sm:py-2.5 text-right font-mono tabular-nums text-[#065F46] dark:text-[#1FD195] whitespace-nowrap ${showAllCols ? '' : 'hidden lg:table-cell'}`}>
                       {s.ratios?.dividendYieldPct ? `${s.ratios.dividendYieldPct.toFixed(2)}%` : '—'}
                     </td>
                   </tr>
@@ -1109,7 +1109,7 @@ export function StockDetailPage() {
               onClick={() => setActiveTab(k)}
               className={`px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors duration-150 ${
                 active
-                  ? 'border-[#4F5FEF] dark:border-[#6C7CFF] text-[#4F5FEF] dark:text-[#6C7CFF]'
+                  ? 'border-[#4F5FEF] dark:border-[#6C7CFF] text-[#3744D6] dark:text-[#6C7CFF]'
                   : 'border-transparent text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
               }`}
             >
@@ -1128,7 +1128,7 @@ export function StockDetailPage() {
               actions={
                 <Link
                   to={`/technical?symbol=${detail.asset.symbol}`}
-                  className="text-xs font-medium text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                  className="text-xs font-medium text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                 >
                   Buka Terminal Teknikal →
                 </Link>
@@ -1159,7 +1159,7 @@ export function StockDetailPage() {
                 </div>
                 <div
                   className={`font-mono tabular-nums text-sm font-bold mt-0.5 ${
-                    changePct >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'
+                    changePct >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {formatPct(changePct)}
@@ -1394,7 +1394,7 @@ export function StockDetailPage() {
               actions={
                 <Link
                   to={`/valuation?symbol=${detail.asset.symbol}`}
-                  className="text-xs font-medium text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                  className="text-xs font-medium text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                 >
                   Buka Lab Valuasi Penuh →
                 </Link>
@@ -1405,7 +1405,7 @@ export function StockDetailPage() {
                 <>
                   <div className="flex justify-between px-4 py-2.5">
                     <span className="text-[#475569] dark:text-[#8C95AA]">Nilai Intrinsik per Saham</span>
-                    <span className="font-mono tabular-nums font-bold text-sm text-[#4F5FEF] dark:text-[#6C7CFF]">
+                    <span className="font-mono tabular-nums font-bold text-sm text-[#3744D6] dark:text-[#6C7CFF]">
                       {formatIDR(dcf.intrinsicValuePerShare)}
                     </span>
                   </div>
@@ -1418,8 +1418,8 @@ export function StockDetailPage() {
                     <span
                       className={`font-mono tabular-nums font-semibold ${
                         (dcf.marginOfSafetyPct ?? 0) >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
+                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(dcf.marginOfSafetyPct)}
@@ -1427,7 +1427,7 @@ export function StockDetailPage() {
                   </div>
                 </>
               ) : (
-                <div className="p-4 text-[#D97706] dark:text-[#E5A93B]">{dcf.reason}</div>
+                <div className="p-4 text-[#92400E] dark:text-[#E5A93B]">{dcf.reason}</div>
               )}
             </div>
           </Panel>
@@ -1443,7 +1443,7 @@ export function StockDetailPage() {
                   </div>
                   <div className="flex justify-between px-4 py-2.5">
                     <span className="text-[#475569] dark:text-[#8C95AA]">Nilai Wajar DDM</span>
-                    <span className="font-mono tabular-nums font-bold text-sm text-[#4F5FEF] dark:text-[#6C7CFF]">
+                    <span className="font-mono tabular-nums font-bold text-sm text-[#3744D6] dark:text-[#6C7CFF]">
                       {formatIDR(ddm.fairValue)}
                     </span>
                   </div>
@@ -1452,8 +1452,8 @@ export function StockDetailPage() {
                     <span
                       className={`font-mono tabular-nums font-semibold ${
                         (ddm.upsidePct ?? 0) >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
+                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(ddm.upsidePct)}
@@ -1533,7 +1533,7 @@ export function StockDetailPage() {
               ) : (
                 detail.corporateActions.map((ca) => (
                   <div key={ca.id} className="px-4 py-3">
-                    <div className="flex justify-between font-mono text-[11px] text-[#4F5FEF] dark:text-[#6C7CFF]">
+                    <div className="flex justify-between font-mono text-[11px] text-[#3744D6] dark:text-[#6C7CFF]">
                       <span>{ca.actionType}</span>
                       <span>{ca.effectiveDate}</span>
                     </div>
@@ -1551,7 +1551,7 @@ export function StockDetailPage() {
           <SectionHeader
             title={`Tesis & Catatan Riset untuk ${detail.asset.symbol}`}
             actions={
-              <Link to="/journal" className="text-xs font-medium text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline">
+              <Link to="/journal" className="text-xs font-medium text-[#3744D6] dark:text-[#6C7CFF] hover:underline">
                 Kelola di Jurnal Investasi →
               </Link>
             }

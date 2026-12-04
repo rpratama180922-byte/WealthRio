@@ -155,7 +155,7 @@ export function InstitutionalReportPrintPanel({
             <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[#E2E7F0] dark:border-[#232A3B]">
               <div>
                 <div className="flex items-center gap-1.5 font-heading font-semibold text-sm text-[#0F172A] dark:text-[#F1F5F9]">
-                  <FileText className="w-4 h-4 text-[#6C7CFF]" />
+                  <FileText className="w-4 h-4 text-[#3744D6] dark:text-[#6C7CFF]" />
                   <span>Memo Riset Emiten: {stock.symbol} — {stock.name}</span>
                 </div>
                 <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">
@@ -251,8 +251,8 @@ export function InstitutionalReportPrintPanel({
                       <td
                         className={`px-3 py-1.5 text-right font-mono tabular-nums ${
                           (h.unrealizedPnl ?? 0) >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         {formatPct(h.unrealizedPnlPct)}

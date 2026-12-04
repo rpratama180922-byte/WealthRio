@@ -124,7 +124,7 @@ export function WatchlistsPage() {
                       <td className="px-3 sm:px-4 py-2.5 wt-sticky-col">
                         <Link
                           to={`/stocks/${item.symbol}`}
-                          className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                          className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                         >
                           {item.symbol}
                         </Link>
@@ -134,15 +134,15 @@ export function WatchlistsPage() {
                       <td
                         className={`px-3 py-2.5 text-right font-mono tabular-nums ${
                           (st?.changePct ?? 0) >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         {formatPct(st?.changePct)}
                       </td>
                       <td
                         className={`px-3 py-2.5 text-right font-mono tabular-nums ${
-                          nearBuy ? 'text-[#0D946C] dark:text-[#1FD195] font-semibold' : ''
+                          nearBuy ? 'text-[#065F46] dark:text-[#1FD195] font-semibold' : ''
                         }`}
                       >
                         {formatIDR(item.targetBuyPrice)}
@@ -153,7 +153,7 @@ export function WatchlistsPage() {
                           type="button"
                           onClick={() => activeWl && removeWatchlistItem(activeWl.id, item.id)}
                           aria-label={`Hapus ${item.symbol} dari watchlist`}
-                          className="p-1 text-[#475569] dark:text-[#8C95AA] hover:text-[#D63C49] dark:hover:text-[#F05A66] transition-colors"
+                          className="p-1 text-[#475569] dark:text-[#8C95AA] hover:text-[#B91C1C] dark:hover:text-[#F05A66] transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -228,7 +228,7 @@ export function WatchlistsPage() {
                     <div
                       className={`text-[11px] mt-0.5 ${
                         triggered
-                          ? 'text-[#0D946C] dark:text-[#1FD195] font-semibold'
+                          ? 'text-[#065F46] dark:text-[#1FD195] font-semibold'
                           : 'text-[#475569] dark:text-[#8C95AA]'
                       }`}
                     >
@@ -239,7 +239,7 @@ export function WatchlistsPage() {
                     type="button"
                     onClick={() => deleteAlert(al.id)}
                     aria-label={`Hapus alert ${al.symbol}`}
-                    className="p-1 text-[#475569] dark:text-[#8C95AA] hover:text-[#D63C49] dark:hover:text-[#F05A66] transition-colors"
+                    className="p-1 text-[#475569] dark:text-[#8C95AA] hover:text-[#B91C1C] dark:hover:text-[#F05A66] transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -378,11 +378,11 @@ export function JournalPage() {
                 className="wt-input w-full font-mono"
               />
             </div>
-            <input required value={tTitle} onChange={(e) => setTTitle(e.target.value)} placeholder="Judul Tesis..." className="wt-input w-full" />
-            <textarea required rows={2} value={tEntry} onChange={(e) => setTEntry(e.target.value)} placeholder="Alasan fundamental / katalis entry..." className="wt-input !h-auto w-full py-2" />
+            <input required aria-label="Judul tesis investasi" value={tTitle} onChange={(e) => setTTitle(e.target.value)} placeholder="Judul Tesis..." className="wt-input w-full" />
+            <textarea required aria-label="Alasan fundamental entry" rows={2} value={tEntry} onChange={(e) => setTEntry(e.target.value)} placeholder="Alasan fundamental / katalis entry..." className="wt-input !h-auto w-full py-2" />
             <div className="flex flex-wrap gap-2">
-              <input value={tRisk} onChange={(e) => setTRisk(e.target.value)} placeholder="Faktor risiko utama..." className="wt-input w-full sm:w-auto sm:flex-1 sm:min-w-[160px]" />
-              <input value={tHorizon} onChange={(e) => setTHorizon(e.target.value)} placeholder="Horizon" className="wt-input w-28" />
+              <input aria-label="Faktor risiko utama" value={tRisk} onChange={(e) => setTRisk(e.target.value)} placeholder="Faktor risiko utama..." className="wt-input w-full sm:w-auto sm:flex-1 sm:min-w-[160px]" />
+              <input aria-label="Horizon investasi" value={tHorizon} onChange={(e) => setTHorizon(e.target.value)} placeholder="Horizon" className="wt-input w-28" />
               <button type="submit" className="wt-btn-primary">Simpan Tesis</button>
             </div>
           </form>
@@ -412,7 +412,7 @@ export function JournalPage() {
                 <div key={t.id} className="px-3 sm:px-4 py-3 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">{t.symbol ?? 'UMUM'}</span>
+                      <span className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF]">{t.symbol ?? 'UMUM'}</span>
                       <span className="px-1.5 py-0.5 rounded border border-[#E2E7F0] dark:border-[#323C54] font-mono text-[10px] text-[#475569] dark:text-[#8C95AA]">
                         v{latestSnap.version}
                       </span>
@@ -433,7 +433,7 @@ export function JournalPage() {
                             setRevRationale(latestSnap.entryRationale);
                           }
                         }}
-                        className="text-[11px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline"
+                        className="text-[11px] font-medium text-[#3744D6] dark:text-[#8D9BFF] hover:underline"
                       >
                         {revisingId === t.id ? 'Batal' : 'Catat Revisi'}
                       </button>
@@ -441,7 +441,7 @@ export function JournalPage() {
                   </div>
                   <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{t.title}</div>
                   <p className="text-[#475569] dark:text-[#8C95AA] leading-relaxed">{latestSnap.entryRationale}</p>
-                  <div className="text-[11px] text-[#D63C49] dark:text-[#F05A66]">Risiko: {latestSnap.riskFactors}</div>
+                  <div className="text-[11px] text-[#B91C1C] dark:text-[#F05A66]">Risiko: {latestSnap.riskFactors}</div>
 
                   {(drift.hasDrift || drift.invalidationAlert || drift.upsideToTargetPct !== null) && (
                     <div className="p-2 rounded border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9] dark:bg-[#0B0D13] text-[10px] sm:text-[11px] space-y-0.5">
@@ -452,7 +452,7 @@ export function JournalPage() {
                         <span>{drift.summary}</span>
                       </div>
                       {drift.invalidationAlert && (
-                        <div className="text-[#D97706] dark:text-[#E5A93B] font-medium">
+                        <div className="text-[#92400E] dark:text-[#E5A93B] font-medium">
                           Peringatan Drift/Invalidasi: {drift.invalidationAlert}
                         </div>
                       )}
@@ -533,8 +533,8 @@ export function JournalPage() {
                 <option value="CATALYST">CATALYST</option>
               </select>
             </div>
-            <input required value={nTitle} onChange={(e) => setNTitle(e.target.value)} placeholder="Judul Catatan..." className="wt-input w-full" />
-            <textarea required rows={3} value={nContent} onChange={(e) => setNContent(e.target.value)} placeholder="Isi catatan riset atau evaluasi transaksi..." className="wt-input !h-auto w-full py-2" />
+            <input required aria-label="Judul catatan riset" value={nTitle} onChange={(e) => setNTitle(e.target.value)} placeholder="Judul Catatan..." className="wt-input w-full" />
+            <textarea required aria-label="Isi catatan riset" rows={3} value={nContent} onChange={(e) => setNContent(e.target.value)} placeholder="Isi catatan riset atau evaluasi transaksi..." className="wt-input !h-auto w-full py-2" />
             <button type="submit" className="wt-btn-primary">Simpan Catatan</button>
           </form>
 
@@ -542,7 +542,7 @@ export function JournalPage() {
             {filteredNotes.map((n) => (
               <div key={n.id} className="px-4 py-3">
                 <div className="flex items-center justify-between text-[11px] text-[#475569] dark:text-[#8C95AA]">
-                  <span className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">{n.symbol ?? 'PORTOFOLIO'} · {n.category}</span>
+                  <span className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF]">{n.symbol ?? 'PORTOFOLIO'} · {n.category}</span>
                   <span className="font-mono tabular-nums">{n.createdAt.slice(0, 10)}</span>
                 </div>
                 <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-1">{n.title}</div>
@@ -666,7 +666,7 @@ export function ReportsPage() {
         <Panel className="p-4 flex flex-col justify-between space-y-3 text-xs">
           <div>
             <div className="flex items-center gap-2 font-heading font-semibold text-sm text-[#0F172A] dark:text-[#F1F5F9]">
-              <FileText className="w-4 h-4 text-[#D63C49] dark:text-[#F05A66]" />
+              <FileText className="w-4 h-4 text-[#B91C1C] dark:text-[#F05A66]" />
               <span>Laporan Ringkasan Eksekutif (PDF)</span>
             </div>
             <p className="mt-2 text-[#475569] dark:text-[#8C95AA] leading-relaxed">
@@ -682,7 +682,7 @@ export function ReportsPage() {
         <Panel className="p-4 flex flex-col justify-between space-y-3 text-xs">
           <div>
             <div className="flex items-center gap-2 font-heading font-semibold text-sm text-[#0F172A] dark:text-[#F1F5F9]">
-              <FileSpreadsheet className="w-4 h-4 text-[#0D946C] dark:text-[#1FD195]" />
+              <FileSpreadsheet className="w-4 h-4 text-[#065F46] dark:text-[#1FD195]" />
               <span>Workbook Portofolio Lengkap (.xlsx)</span>
             </div>
             <p className="mt-2 text-[#475569] dark:text-[#8C95AA] leading-relaxed">
@@ -692,7 +692,7 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={handleExcel}
-            className="h-9 px-3.5 rounded-md bg-[#0D946C] hover:bg-[#0B7D5B] dark:bg-[#1FD195] dark:hover:bg-[#128967] text-white font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="h-9 px-3.5 rounded-md bg-[#047857] hover:bg-[#065F46] text-white font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Unduh Excel (.xlsx)</span>
@@ -863,7 +863,7 @@ export function DataCenterPage() {
                         <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">{p.code}</div>
                       </td>
                       <td className="px-4 py-2.5 font-mono">
-                        <span className="inline-flex items-center gap-1 text-[#0D946C] dark:text-[#1FD195]">
+                        <span className="inline-flex items-center gap-1 text-[#065F46] dark:text-[#1FD195]">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {p.healthStatus}
                         </span>
@@ -895,8 +895,8 @@ export function DataCenterPage() {
                       <td
                         className={`px-3 py-2.5 font-mono font-semibold ${
                           j.status === 'SUCCESS'
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D97706] dark:text-[#E5A93B]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#92400E] dark:text-[#E5A93B]'
                         }`}
                       >
                         {j.status}
@@ -917,7 +917,7 @@ export function DataCenterPage() {
           <div className="divide-y divide-[#E2E7F0] dark:divide-[#232A3B] text-xs">
             {ops.issues.map((iss) => (
               <div key={iss.id} className="flex items-start gap-2.5 px-4 py-3">
-                <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0 mt-0.5" />
                 <div>
                   <span className="font-mono font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                     {iss.symbol ?? 'MARKET'} · {iss.issueType}
@@ -942,7 +942,7 @@ export function DataCenterPage() {
           const audit = auditStockUniverseDataQuality(stocks);
           if (audit.discrepancies.length === 0) {
             return (
-              <div className="p-4 text-xs text-[#0D946C] dark:text-[#1FD195] flex items-center gap-2">
+              <div className="p-4 text-xs text-[#065F46] dark:text-[#1FD195] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Seluruh {audit.totalAudited} emiten lolos uji konsistensi harga penutupan, 52W range, market cap, dan kelengkapan rasio.</span>
               </div>
@@ -953,12 +953,12 @@ export function DataCenterPage() {
               {audit.discrepancies.map((d, i) => (
                 <div key={`${d.symbol}-${d.field}-${i}`} className="px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
                   <div>
-                    <span className="font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">{d.symbol}</span>{' '}
+                    <span className="font-mono font-semibold text-[#3744D6] dark:text-[#8D9BFF]">{d.symbol}</span>{' '}
                     <span className="text-[#475569] dark:text-[#8C95AA]">({d.field}) — {d.message}</span>
                   </div>
                   <span
                     className={`font-mono text-[10px] font-semibold ${
-                      d.severity === 'WARNING' ? 'text-[#D97706] dark:text-[#E5A93B]' : 'text-[#475569] dark:text-[#8C95AA]'
+                      d.severity === 'WARNING' ? 'text-[#92400E] dark:text-[#E5A93B]' : 'text-[#475569] dark:text-[#8C95AA]'
                     }`}
                   >
                     {d.severity}
@@ -1161,11 +1161,12 @@ export function SettingsPage() {
               ].map((item) => (
                 <label
                   key={item.key}
-                  className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                  className="flex items-center justify-between gap-2 px-2.5 py-2 min-h-[40px] sm:min-h-0 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
                 >
                   <span className="text-[var(--wt-text)]">{item.label}</span>
                   <input
                     type="checkbox"
+                    className="w-4 h-4 accent-[#2563EB] shrink-0"
                     checked={item.val}
                     onChange={(e) =>
                       updateUiPreferences((prev) => ({
@@ -1226,11 +1227,12 @@ export function SettingsPage() {
               ].map((item) => (
                 <label
                   key={item.key}
-                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                  className="flex items-center justify-between gap-2 px-2.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
                 >
                   <span className="text-[var(--wt-text)]">{item.label}</span>
                   <input
                     type="checkbox"
+                    className="w-4 h-4 accent-[#2563EB] shrink-0"
                     checked={uiPreferences.dashboard[item.key]}
                     onChange={(e) =>
                       updateUiPreferences((prev) => ({
@@ -1247,7 +1249,7 @@ export function SettingsPage() {
               <div className="text-[11px] font-semibold text-[var(--wt-muted)] mb-1.5 uppercase tracking-wide">
                 Preferensi Grafik Harga &amp; Teknikal
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {[
                   { key: 'showVolume' as const, label: 'Histogram Volume' },
                   { key: 'showGrid' as const, label: 'Garis Grid' },
@@ -1258,11 +1260,12 @@ export function SettingsPage() {
                 ].map((c) => (
                   <label
                     key={c.key}
-                    className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                    className="flex items-center justify-between gap-1.5 px-2.5 sm:px-2 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
                   >
                     <span className="text-[11px] text-[var(--wt-text)] truncate">{c.label}</span>
                     <input
                       type="checkbox"
+                      className="w-4 h-4 accent-[#2563EB] shrink-0"
                       checked={uiPreferences.charts[c.key]}
                       onChange={(e) =>
                         updateUiPreferences((prev) => ({
@@ -1283,10 +1286,11 @@ export function SettingsPage() {
           <SectionHeader title="3. Preferensi Notifikasi, Suara & Jam Tenang" />
           <div className="wt-panel-pad space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
+              <label className="flex items-center justify-between gap-2 px-2.5 py-2 min-h-[40px] sm:min-h-0 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
                 <span>Aktifkan Notifikasi</span>
                 <input
                   type="checkbox"
+                  className="w-4 h-4 accent-[#2563EB] shrink-0"
                   checked={uiPreferences.notifications.enabled}
                   onChange={(e) =>
                     updateUiPreferences((prev) => ({
@@ -1296,10 +1300,11 @@ export function SettingsPage() {
                   }
                 />
               </label>
-              <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
+              <label className="flex items-center justify-between gap-2 px-2.5 py-2 min-h-[40px] sm:min-h-0 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
                 <span>Suara Alert</span>
                 <input
                   type="checkbox"
+                  className="w-4 h-4 accent-[#2563EB] shrink-0"
                   checked={uiPreferences.notifications.sound}
                   onChange={(e) =>
                     updateUiPreferences((prev) => ({
@@ -1309,10 +1314,11 @@ export function SettingsPage() {
                   }
                 />
               </label>
-              <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
+              <label className="flex items-center justify-between gap-2 px-2.5 py-2 min-h-[40px] sm:min-h-0 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer">
                 <span>Desktop Browser ({notifPerm})</span>
                 <input
                   type="checkbox"
+                  className="w-4 h-4 accent-[#2563EB] shrink-0"
                   checked={uiPreferences.notifications.desktop}
                   onChange={(e) => handleDesktopPermissionToggle(e.target.checked)}
                 />
@@ -1331,11 +1337,12 @@ export function SettingsPage() {
               ].map((cat) => (
                 <label
                   key={cat.key}
-                  className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
+                  className="flex items-center justify-between gap-1.5 px-2.5 sm:px-2 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded border border-[var(--wt-border)] bg-[var(--wt-elevated)] cursor-pointer"
                 >
                   <span className="text-[11px]">{cat.label}</span>
                   <input
                     type="checkbox"
+                    className="w-4 h-4 accent-[#2563EB] shrink-0"
                     checked={uiPreferences.notifications[cat.key]}
                     onChange={(e) =>
                       updateUiPreferences((prev) => ({
@@ -1349,9 +1356,10 @@ export function SettingsPage() {
             </div>
 
             <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-surface)] flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex items-center gap-2 cursor-pointer">
+              <label className="inline-flex items-center gap-2 min-h-[36px] sm:min-h-0 cursor-pointer">
                 <input
                   type="checkbox"
+                  className="w-4 h-4 accent-[#2563EB] shrink-0"
                   checked={uiPreferences.notifications.quietHoursEnabled}
                   onChange={(e) =>
                     updateUiPreferences((prev) => ({

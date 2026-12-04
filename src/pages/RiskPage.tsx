@@ -482,16 +482,16 @@ export function RiskPage() {
               >
                 <div className="flex items-center gap-2.5">
                   {tc.ok ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#0D946C] dark:text-[#1FD195] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#065F46] dark:text-[#1FD195] shrink-0" />
                   ) : (
-                    <ShieldAlert className="w-4 h-4 text-[#D63C49] dark:text-[#F05A66] shrink-0" />
+                    <ShieldAlert className="w-4 h-4 text-[#B91C1C] dark:text-[#F05A66] shrink-0" />
                   )}
                   <div>
                     <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">{tc.label}</div>
                     <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">{tc.limit}</div>
                   </div>
                 </div>
-                <div className={`font-mono tabular-nums font-semibold ${tc.ok ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'}`}>
+                <div className={`font-mono tabular-nums font-semibold ${tc.ok ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'}`}>
                   {tc.actual}
                 </div>
               </div>
@@ -522,10 +522,10 @@ export function RiskPage() {
                   return (
                     <tr key={sc.name} className="wt-table-row">
                       <td className="px-4 py-2.5">{sc.name}</td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#D63C49] dark:text-[#F05A66]">
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#B91C1C] dark:text-[#F05A66]">
                         {formatPct(sc.shockPct)}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#D63C49] dark:text-[#F05A66]">
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#B91C1C] dark:text-[#F05A66]">
                         {formatIDR(idrImpact, true)}
                       </td>
                     </tr>
@@ -611,13 +611,13 @@ export function RiskPage() {
             <tbody>
               {eulerVar.eulerBreakdown.map((row) => (
                 <tr key={row.symbol} className="wt-table-row">
-                  <td className="px-4 py-2 font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">{row.symbol}</td>
+                  <td className="px-4 py-2 font-mono font-semibold text-[#3744D6] dark:text-[#8D9BFF]">{row.symbol}</td>
                   <td className="px-3 py-2 text-right font-mono tabular-nums">{row.weightPct.toFixed(1)}%</td>
                   <td className="px-3 py-2 text-right font-mono tabular-nums">{row.annualVolPct.toFixed(2)}%</td>
-                  <td className="px-3 py-2 text-right font-mono tabular-nums text-[#D63C49] dark:text-[#F05A66]">
+                  <td className="px-3 py-2 text-right font-mono tabular-nums text-[#B91C1C] dark:text-[#F05A66]">
                     {row.marginalVar95Pct.toFixed(2)}%
                   </td>
-                  <td className="px-3 py-2 text-right font-mono tabular-nums text-[#D63C49] dark:text-[#F05A66]">
+                  <td className="px-3 py-2 text-right font-mono tabular-nums text-[#B91C1C] dark:text-[#F05A66]">
                     {row.componentVar95Pct.toFixed(2)}%
                   </td>
                   <td className="px-4 py-2 text-right font-mono tabular-nums font-semibold">
@@ -705,7 +705,7 @@ export function RiskPage() {
             <div className="grid grid-cols-3 gap-2">
               <div className="p-2 rounded border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/50">
                 <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Annualized Alpha (α)</div>
-                <div className={`font-mono font-bold ${(factorRegression.alphaAnnualizedPct ?? 0) >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'}`}>
+                <div className={`font-mono font-bold ${(factorRegression.alphaAnnualizedPct ?? 0) >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'}`}>
                   {factorRegression.alphaAnnualizedPct !== null ? `${factorRegression.alphaAnnualizedPct > 0 ? '+' : ''}${factorRegression.alphaAnnualizedPct.toFixed(2)}%` : '—'}
                 </div>
               </div>
@@ -733,7 +733,7 @@ export function RiskPage() {
                     <tr key={f.name} className="wt-table-row">
                       <td className="px-3 py-1.5 font-medium">{f.name}</td>
                       <td className="px-2 py-1.5 text-right font-mono tabular-nums font-semibold">{f.beta.toFixed(3)}</td>
-                      <td className={`px-2 py-1.5 text-right font-mono tabular-nums ${f.significant ? 'text-[#4F5FEF] dark:text-[#8D9BFF] font-semibold' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
+                      <td className={`px-2 py-1.5 text-right font-mono tabular-nums ${f.significant ? 'text-[#3744D6] dark:text-[#8D9BFF] font-semibold' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
                         {f.tStat.toFixed(2)}
                       </td>
                       <td className="px-3 py-1.5 text-right font-mono tabular-nums">{f.pApprox.toFixed(4)}</td>
@@ -782,7 +782,7 @@ export function RiskPage() {
                 <span>
                   Pasangan Dipilih: <strong>{selectedPair.rowSymbol}</strong> ↔ <strong>{selectedPair.colSymbol}</strong>
                 </span>
-                <span className="font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                <span className="font-semibold text-[#3744D6] dark:text-[#8D9BFF]">
                   {matrixMode === 'CORR'
                     ? `ρ = ${selectedPair.value.toFixed(2)}`
                     : `Cov = ${selectedPair.value.toFixed(4)}`}

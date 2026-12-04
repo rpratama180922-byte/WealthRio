@@ -148,7 +148,7 @@ export function DividendsPage() {
                       <td className="px-4 py-2.5">
                         <Link
                           to={`/stocks/${d.symbol}`}
-                          className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                          className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                         >
                           {d.symbol}
                         </Link>
@@ -164,7 +164,7 @@ export function DividendsPage() {
                       <td className="px-3 py-2.5 font-mono tabular-nums">{d.paymentDate ?? '—'}</td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums font-medium">{formatIDR(d.dps)}</td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                        <div className="text-[#0D946C] dark:text-[#1FD195]">{d.yieldPct ? `${d.yieldPct.toFixed(2)}%` : '—'}</div>
+                        <div className="text-[#065F46] dark:text-[#1FD195]">{d.yieldPct ? `${d.yieldPct.toFixed(2)}%` : '—'}</div>
                         {yoc !== null && <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">YoC: {yoc.toFixed(2)}%</div>}
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono tabular-nums">
@@ -195,7 +195,7 @@ export function DividendsPage() {
               {actionsList.map((ca) => (
                 <tr key={ca.id} className="wt-table-row">
                   <td className="px-4 py-2.5 font-mono tabular-nums">{ca.effectiveDate}</td>
-                  <td className="px-3 py-2.5 font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">
+                  <td className="px-3 py-2.5 font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF]">
                     <Link to={`/stocks/${ca.symbol}`} className="hover:underline">{ca.symbol}</Link>
                   </td>
                   <td className="px-3 py-2.5 font-mono">{ca.actionType}</td>
@@ -384,8 +384,8 @@ export function SectorsPage() {
                     <td
                       className={`px-3 py-2.5 text-right font-mono tabular-nums ${
                         s.avg1MPct >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
+                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(s.avg1MPct)}
@@ -393,22 +393,22 @@ export function SectorsPage() {
                     <td
                       className={`px-3 py-2.5 text-right font-mono tabular-nums ${
                         s.avg1YPct >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
+                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(s.avg1YPct)}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums">{s.avgPer ? `${s.avgPer.toFixed(1)}x` : '—'}</td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums">{s.avgRoePct ? `${s.avgRoePct.toFixed(1)}%` : '—'}</td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#0D946C] dark:text-[#1FD195]">
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#065F46] dark:text-[#1FD195]">
                       {s.avgDividendYieldPct ? `${s.avgDividendYieldPct.toFixed(2)}%` : '—'}
                     </td>
                     <td className="px-3 py-2.5 font-mono" onClick={(e) => e.stopPropagation()}>
                       {s.topPerformer ? (
                         <Link
                           to={`/stocks/${s.topPerformer.symbol}`}
-                          className="text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                          className="text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                         >
                           {s.topPerformer.symbol} ({formatPct(s.topPerformer.ret1M)})
                         </Link>

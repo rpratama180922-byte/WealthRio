@@ -87,8 +87,8 @@ export function TradeJournalPage() {
               title="Buku Besar Transaksi Kuantitatif"
               meta={['Klik baris untuk membuka inspeksi grafik Entry/Exit']}
               actions={
-                <div className="flex items-center gap-1.5">
-                  <select value={symbolFilter} onChange={(e) => setSymbolFilter(e.target.value)} className="wt-select !h-7 font-mono text-[11px]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <select aria-label="Filter ticker transaksi" value={symbolFilter} onChange={(e) => setSymbolFilter(e.target.value)} className="wt-select !h-7 font-mono text-[11px]">
                     <option value="ALL">Semua Ticker</option>
                     {uniqueSymbols.map((s) => (
                       <option key={s} value={s}>
@@ -96,7 +96,7 @@ export function TradeJournalPage() {
                       </option>
                     ))}
                   </select>
-                  <select value={outcomeFilter} onChange={(e) => setOutcomeFilter(e.target.value as typeof outcomeFilter)} className="wt-select !h-7 text-[11px]">
+                  <select aria-label="Filter hasil transaksi" value={outcomeFilter} onChange={(e) => setOutcomeFilter(e.target.value as typeof outcomeFilter)} className="wt-select !h-7 text-[11px]">
                     <option value="ALL">Win &amp; Loss</option>
                     <option value="WIN">Profit Only</option>
                     <option value="LOSS">Loss Only</option>
@@ -121,8 +121,8 @@ export function TradeJournalPage() {
                 { key: 'xd', label: 'Exit Date', render: (r) => <span className="font-mono">{r.exitDate}</span>, sortValue: (r) => r.exitDate },
                 { key: 'xp', label: 'Exit Px', align: 'right', render: (r) => <span className="font-mono">{formatIDR(r.exitPrice)}</span>, sortValue: (r) => r.exitPrice },
                 { key: 'sh', label: 'Shares', align: 'right', render: (r) => <span className="font-mono">{r.shares.toLocaleString('id-ID')}</span>, sortValue: (r) => r.shares },
-                { key: 'net', label: 'Net P/L', align: 'right', render: (r) => <strong className={`font-mono ${r.netPnl >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}>{formatIDR(r.netPnl)}</strong>, sortValue: (r) => r.netPnl },
-                { key: 'ret', label: 'Return %', align: 'right', render: (r) => <span className={`font-mono ${r.returnPct >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}>{formatPct(r.returnPct)}</span>, sortValue: (r) => r.returnPct },
+                { key: 'net', label: 'Net P/L', align: 'right', render: (r) => <strong className={`font-mono ${r.netPnl >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}>{formatIDR(r.netPnl)}</strong>, sortValue: (r) => r.netPnl },
+                { key: 'ret', label: 'Return %', align: 'right', render: (r) => <span className={`font-mono ${r.returnPct >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}>{formatPct(r.returnPct)}</span>, sortValue: (r) => r.returnPct },
                 { key: 'rmul', label: 'R-Mult', align: 'right', render: (r) => <span className="font-mono">{r.rMultiple.toFixed(2)}R</span>, sortValue: (r) => r.rMultiple },
                 { key: 'hold', label: 'Days', align: 'right', render: (r) => <span className="font-mono">{r.holdingDays}h</span>, sortValue: (r) => r.holdingDays },
                 { key: 'reason', label: 'Reason', render: (r) => <StatusTextBadge label={r.exitReason} tone={r.netPnl >= 0 ? 'positive' : 'negative'} /> },
@@ -165,13 +165,13 @@ export function TradeJournalPage() {
                 <div className="font-mono text-[11px] text-[var(--wt-muted)]">
                   Entry {modalTrade.entryDate} @ {formatIDR(modalTrade.entryPrice)} → Exit {modalTrade.exitDate} @{' '}
                   {formatIDR(modalTrade.exitPrice)} · Net P/L{' '}
-                  <strong className={modalTrade.netPnl >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}>
+                  <strong className={modalTrade.netPnl >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}>
                     {formatIDR(modalTrade.netPnl)} ({formatPct(modalTrade.returnPct)})
                   </strong>{' '}
                   · MAE {formatPct(modalTrade.maePct ?? 0)} / MFE {formatPct(modalTrade.mfePct ?? 0)}
                 </div>
               </div>
-              <button type="button" onClick={() => setModalTrade(null)} className="p-1 rounded hover:bg-[var(--wt-elevated)]">
+              <button type="button" onClick={() => setModalTrade(null)} aria-label="Tutup modal inspeksi" className="p-1.5 rounded hover:bg-[var(--wt-elevated)]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -373,7 +373,7 @@ export function RiskAnalysisPage() {
               <div className="space-y-2 font-mono">
                 <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-bg)] flex justify-between">
                   <span className="text-[var(--wt-muted)]">Total Komisi + PPh Jual</span>
-                  <strong className="text-[#EF4444]">-{formatIDR(m.totalFeesPaid)}</strong>
+                  <strong className="text-[#B91C1C] dark:text-[#F87171]">-{formatIDR(m.totalFeesPaid)}</strong>
                 </div>
                 <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-bg)] flex justify-between">
                   <span className="text-[var(--wt-muted)]">Beban Biaya % Modal</span>
@@ -381,7 +381,7 @@ export function RiskAnalysisPage() {
                 </div>
                 <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-bg)] flex justify-between">
                   <span className="text-[var(--wt-muted)]">Dividen Bersih Diterima</span>
-                  <strong className="text-[#16A34A]">+{formatIDR(m.totalDividendsNet)}</strong>
+                  <strong className="text-[#166534]">+{formatIDR(m.totalDividendsNet)}</strong>
                 </div>
                 <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-bg)] flex justify-between">
                   <span className="text-[var(--wt-muted)]">Posisi Terbuka Akhir</span>

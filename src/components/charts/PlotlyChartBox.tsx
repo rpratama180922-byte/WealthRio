@@ -114,6 +114,8 @@ export function PlotlyChartBox({
         }
       : undefined;
 
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 640;
+
     return {
       autosize: true,
       paper_bgcolor: 'rgba(0,0,0,0)',
@@ -122,13 +124,13 @@ export function PlotlyChartBox({
       font: {
         color: tokens.text,
         family: '"Plus Jakarta Sans", sans-serif',
-        size: 11,
+        size: isNarrow ? 10 : 11,
       },
       legend: {
         orientation: 'h',
         y: 1.12,
         x: 0,
-        font: { color: tokens.muted, size: 10 },
+        font: { color: tokens.muted, size: isNarrow ? 9.5 : 10 },
         bgcolor: 'rgba(0,0,0,0)',
       },
       hoverlabel: {
@@ -136,7 +138,7 @@ export function PlotlyChartBox({
         bordercolor: tokens.border,
         font: { color: tokens.text, family: '"JetBrains Mono", monospace', size: 11 },
       },
-      margin: { t: 28, r: 16, b: 42, l: 50 },
+      margin: isNarrow ? { t: 24, r: 10, b: 36, l: 38 } : { t: 28, r: 16, b: 42, l: 50 },
       xaxis: { ...baseAxis, ...(rawLayout.xaxis as Record<string, unknown> | undefined) },
       yaxis: { ...baseAxis, ...(rawLayout.yaxis as Record<string, unknown> | undefined) },
       ...layout,
@@ -184,7 +186,14 @@ export function PlotlyChartBox({
           });
         }
         obs = new ResizeObserver(() => {
-          Plotly.Plots.resize(el);
+          if (cancelled || !el.isConnected || el.offsetParent === null || el.clientWidth <= 0 || el.clientHeight <= 0) {
+            return;
+          }
+          try {
+            Plotly.Plots.resize(el);
+          } catch {
+            // ignore transient resize errors during unmount/tab transitions
+          }
         });
         obs.observe(el);
         setRenderError(null);

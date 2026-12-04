@@ -52,11 +52,11 @@ const PROVENANCE_LABEL: Record<ProvenanceStatus, string> = {
 };
 
 const PROVENANCE_TONE: Record<ProvenanceStatus, string> = {
-  LIVE: 'text-[#0D946C] dark:text-[#1FD195]',
-  MODEL_BASED: 'text-[#4F5FEF] dark:text-[#8D9BFF]',
+  LIVE: 'text-[#065F46] dark:text-[#1FD195]',
+  MODEL_BASED: 'text-[#3744D6] dark:text-[#8D9BFF]',
   SIMULATED: 'text-[#0891B2] dark:text-[#22D3EE]',
-  REFERENCE_BENCHMARK: 'text-[#D97706] dark:text-[#E5A93B]',
-  EXPERIMENTAL_RESEARCH: 'text-[#D63C49] dark:text-[#F05A66]',
+  REFERENCE_BENCHMARK: 'text-[#92400E] dark:text-[#E5A93B]',
+  EXPERIMENTAL_RESEARCH: 'text-[#B91C1C] dark:text-[#F05A66]',
 };
 
 export function LearningHubPage() {
@@ -289,7 +289,7 @@ export function LearningHubPage() {
               </h2>
             </div>
             <div className="text-right font-mono tabular-nums">
-              <div className="text-xl font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">{completionPct}%</div>
+              <div className="text-xl font-bold text-[#3744D6] dark:text-[#8D9BFF]">{completionPct}%</div>
               <div className="text-[10.5px] text-[#475569] dark:text-[#8C95AA]">Ketuntasan</div>
             </div>
           </div>
@@ -310,7 +310,7 @@ export function LearningHubPage() {
             </div>
             <div className="p-2.5 rounded-lg border border-[#E2E7F0]/80 dark:border-[#232A3B]/90 bg-[#F5F7FA]/60 dark:bg-[#0B0D13]/50">
               <div className="text-[10px] text-[#475569] dark:text-[#8C95AA] font-sans">Kuis Lulus</div>
-              <div className="font-semibold text-sm text-[#0D946C] dark:text-[#1FD195] mt-0.5">
+              <div className="font-semibold text-sm text-[#065F46] dark:text-[#1FD195] mt-0.5">
                 {progress.quizPassedIds.length} / {LEARNING_MODULES.length}
               </div>
             </div>
@@ -335,7 +335,7 @@ export function LearningHubPage() {
             <h3 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               Akses Cepat Lab Praktik
             </h3>
-            <Compass className="w-4 h-4 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+            <Compass className="w-4 h-4 text-[#3744D6] dark:text-[#8D9BFF]" />
           </div>
           <div className="grid grid-cols-2 gap-1.5 text-[11px]">
             {[
@@ -352,7 +352,7 @@ export function LearningHubPage() {
                 className="px-2.5 py-2 rounded-lg border border-[#E2E7F0]/80 dark:border-[#232A3B] hover:border-[#4F5FEF]/50 dark:hover:border-[#6C7CFF]/50 hover:bg-[#4F5FEF]/5 dark:hover:bg-[#6C7CFF]/10 flex items-center justify-between gap-1 text-[#0F172A] dark:text-[#F1F5F9] transition-colors"
               >
                 <span className="truncate font-medium">{item.label}</span>
-                <ArrowRight className="w-3 h-3 shrink-0 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                <ArrowRight className="w-3 h-3 shrink-0 text-[#3744D6] dark:text-[#8D9BFF]" />
               </Link>
             ))}
           </div>
@@ -364,11 +364,11 @@ export function LearningHubPage() {
             <h3 className="font-heading text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               Transparansi Data &amp; Batasan Model
             </h3>
-            <ShieldAlert className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B]" />
+            <ShieldAlert className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B]" />
           </div>
           <div className="space-y-1.5 text-[11px] text-[#475569] dark:text-[#8C95AA] leading-snug">
             <div>
-              <strong className="text-[#0D946C] dark:text-[#1FD195]">LIVE:</strong>{' '}
+              <strong className="text-[#065F46] dark:text-[#1FD195]">LIVE:</strong>{' '}
               Harga BEI, laporan tahunan &amp; uji ekonometrika riil.
             </div>
             <div>
@@ -376,7 +376,7 @@ export function LearningHubPage() {
               Jalur SDE, Opsi BSM/CRR &amp; Kurva SBN Benchmark.
             </div>
             <div>
-              <strong className="text-[#D97706] dark:text-[#E5A93B]">Audit Backtest:</strong>{' '}
+              <strong className="text-[#92400E] dark:text-[#E5A93B]">Audit Backtest:</strong>{' '}
               Strategi rasio fundamental memakai snapshot terbaru DB (waspadai look-ahead).
             </div>
           </div>
@@ -394,7 +394,7 @@ export function LearningHubPage() {
                 onClick={() => setSelectedTrack('ALL')}
                 className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   selectedTrack === 'ALL'
-                    ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                    ? 'bg-[var(--wt-blue-fill)] text-white'
                     : 'border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                 }`}
               >
@@ -407,7 +407,7 @@ export function LearningHubPage() {
                   onClick={() => setSelectedTrack(tr.id)}
                   className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                     selectedTrack === tr.id
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -451,7 +451,7 @@ export function LearningHubPage() {
                         Modul {mod.code} · {PROVENANCE_LABEL[mod.provenance]}
                       </span>
                       {isDone && (
-                        <span className="inline-flex items-center gap-1 text-[#0D946C] dark:text-[#1FD195] font-medium shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[#065F46] dark:text-[#1FD195] font-medium shrink-0">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Selesai</span>
                         </span>
@@ -485,7 +485,7 @@ export function LearningHubPage() {
                         onClick={() => handleToggleModuleComplete(activeModule.id)}
                         className="wt-btn-secondary"
                       >
-                        <CheckCircle2 className={`w-3.5 h-3.5 ${isModuleCompleted ? 'text-[#0D946C] dark:text-[#1FD195]' : ''}`} />
+                        <CheckCircle2 className={`w-3.5 h-3.5 ${isModuleCompleted ? 'text-[#065F46] dark:text-[#1FD195]' : ''}`} />
                         <span>{isModuleCompleted ? 'Sudah Selesai' : 'Tandai Selesai'}</span>
                       </button>
                       <button
@@ -532,7 +532,7 @@ export function LearningHubPage() {
                   {/* C. Mathematical Methodology */}
                   <div className="p-3.5 rounded-xl border border-[#E2E7F0]/80 dark:border-[#232A3B] bg-[#F5F7FA]/75 dark:bg-[#0B0D13]/65 space-y-2">
                     <div className="flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                      <Calculator className="w-3.5 h-3.5 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                      <Calculator className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#8D9BFF]" />
                       <span>C. Metodologi Matematis &amp; Variabel</span>
                     </div>
                     <div className="p-2.5 rounded-lg bg-white/80 dark:bg-[#141824]/90 border border-[#E2E7F0]/70 dark:border-[#232A3B] font-mono text-[11px] text-[#0F172A] dark:text-[#F1F5F9] overflow-x-auto">
@@ -548,7 +548,7 @@ export function LearningHubPage() {
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <div className="md:col-span-5 p-3.5 rounded-xl border border-[#E2E7F0]/80 dark:border-[#232A3B] space-y-2">
                       <div className="flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                        <FileCode2 className="w-3.5 h-3.5 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                        <FileCode2 className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#8D9BFF]" />
                         <span>D. Implementasi Teknis Kode</span>
                       </div>
                       <div className="space-y-1.5 text-[11px] text-[#475569] dark:text-[#8C95AA]">
@@ -574,7 +574,7 @@ export function LearningHubPage() {
 
                     <div className="md:col-span-7 p-3.5 rounded-xl border border-[#E2E7F0]/80 dark:border-[#232A3B] space-y-2">
                       <div className="flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                        <Layers className="w-3.5 h-3.5 text-[#0D946C] dark:text-[#1FD195]" />
+                        <Layers className="w-3.5 h-3.5 text-[#065F46] dark:text-[#1FD195]" />
                         <span>E. {activeModule.idxExampleTitle}</span>
                       </div>
                       <ol className="space-y-1.5 text-[11.5px] text-[#475569] dark:text-[#8C95AA] list-decimal pl-4 leading-relaxed">
@@ -596,7 +596,7 @@ export function LearningHubPage() {
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-[#D97706]/35 dark:border-[#E5A93B]/35 bg-[#D97706]/5 dark:bg-[#E5A93B]/5 space-y-1">
-                      <div className="font-semibold text-[#D97706] dark:text-[#E5A93B]">
+                      <div className="font-semibold text-[#92400E] dark:text-[#E5A93B]">
                         G. Batasan Model &amp; Risiko Bias
                       </div>
                       <p className="text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
@@ -615,7 +615,7 @@ export function LearningHubPage() {
                         H. Uji Pemahaman Modul {activeModule.code}
                       </span>
                       {progress.quizPassedIds.includes(activeModule.id) && (
-                        <span className="text-[11px] font-medium text-[#0D946C] dark:text-[#1FD195]">
+                        <span className="text-[11px] font-medium text-[#065F46] dark:text-[#1FD195]">
                           Sudah Lulus
                         </span>
                       )}
@@ -663,8 +663,8 @@ export function LearningHubPage() {
                           <strong
                             className={
                               quizChoice === activeModule.quiz.correctIndex
-                                ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                : 'text-[#D63C49] dark:text-[#F05A66]'
+                                ? 'text-[#065F46] dark:text-[#1FD195]'
+                                : 'text-[#B91C1C] dark:text-[#F05A66]'
                             }
                           >
                             {quizChoice === activeModule.quiz.correctIndex ? 'Benar — ' : 'Belum Tepat — '}
@@ -723,7 +723,7 @@ export function LearningHubPage() {
                   </div>
                   <Link
                     to={t.route}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3744D6] dark:text-[#8D9BFF] hover:underline"
                   >
                     <span>{t.verifiedModule}</span>
                     <ArrowRight className="w-3 h-3" />
@@ -930,7 +930,7 @@ export function LearningHubPage() {
                     onClick={() => setGlossaryCategory(k)}
                     className={`h-6 px-2 rounded-md text-[10.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                       glossaryCategory === k
-                        ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                        ? 'bg-[var(--wt-blue-fill)] text-white'
                         : 'border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA]'
                     }`}
                   >
@@ -948,7 +948,7 @@ export function LearningHubPage() {
                       </span>
                       <Link
                         to={g.route}
-                        className="text-[10.5px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline shrink-0"
+                        className="text-[10.5px] font-medium text-[#3744D6] dark:text-[#8D9BFF] hover:underline shrink-0"
                       >
                         Buka →
                       </Link>

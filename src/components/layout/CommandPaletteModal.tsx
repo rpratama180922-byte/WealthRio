@@ -33,6 +33,12 @@ interface CommandItem {
 const ROUTE_ITEMS: Array<{ to: string; label: string; subtitle: string; keywords: string }> = [
   { to: '/dashboard', label: 'Dasbor Utama', subtitle: 'Ringkasan ekuitas, widget & intelijen', keywords: 'dashboard home ringkasan' },
   { to: '/portfolio', label: 'Portofolio', subtitle: 'Manajemen portofolio, kas RDN & rebalancing', keywords: 'portfolio kelola' },
+  {
+    to: '/portfolio-simulation',
+    label: 'Simulasi Portofolio Multi-Industri',
+    subtitle: 'Blueprint 11 sektor & 19 industri BEI, stress test & terapkan',
+    keywords: 'simulasi dummy multi industri sektor portofolio',
+  },
   { to: '/holdings', label: 'Kepemilikan Saham', subtitle: 'Daftar posisi lot, avg cost & unrealized P/L', keywords: 'holdings posisi saham' },
   { to: '/transactions', label: 'Buku Besar Transaksi', subtitle: 'Riwayat beli, jual, dividen & mutasi kas', keywords: 'transactions ledger beli jual' },
   { to: '/markets', label: 'Pasar BEI', subtitle: 'IHSG, LQ45, heatmap & breadth pasar', keywords: 'market ihsg pasar bei' },
@@ -399,9 +405,9 @@ export function CommandPaletteModal({
                       <span
                         className={`font-mono text-[11px] tabular-nums font-medium ${
                           item.rightTone === 'positive'
-                            ? 'text-[#16A34A] dark:text-[#22C55E]'
+                            ? 'text-[#166534] dark:text-[#22C55E]'
                             : item.rightTone === 'negative'
-                              ? 'text-[#DC2626] dark:text-[#EF4444]'
+                              ? 'text-[#B91C1C] dark:text-[#F87171]'
                               : 'text-[var(--wt-muted)]'
                         }`}
                       >

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Plus, Trash2, ArrowRight, RefreshCw, AlertCircle, Bell, Download } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, RefreshCw, AlertCircle, Bell, Download, Sparkles } from 'lucide-react';
 import { useTerminal } from '../context/TerminalContext.tsx';
 import { fetchJson } from '../lib/apiClient.ts';
 import { exportToCSV } from '../lib/exporters.ts';
@@ -242,14 +242,20 @@ export function PortfolioListPage() {
         subtitle="Setiap user memiliki ruang portofolio, RDN, dan riwayat transaksi terpisah agar analisis aset makin akurat."
         meta={[`Pemilik: ${workspaceUser.name}`, `ID: ${workspaceUser.id}`]}
         actions={
-          <button
-            type="button"
-            onClick={() => setShowNewPort((v) => !v)}
-            className="wt-btn-primary"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Buat Portofolio Baru</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/portfolio-simulation" className="wt-btn-secondary whitespace-nowrap shrink-0">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Simulasi Multi-Industri</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowNewPort((v) => !v)}
+              className="wt-btn-primary whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Buat Portofolio Baru</span>
+            </button>
+          </div>
         }
       />
 
@@ -278,7 +284,7 @@ export function PortfolioListPage() {
             {portError && (
               <div
                 role="alert"
-                className="flex items-center gap-2 p-2.5 rounded-md border border-[#D63C49]/40 dark:border-[#F05A66]/40 bg-[#D63C49]/8 dark:bg-[#F05A66]/10 text-[#D63C49] dark:text-[#F05A66]"
+                className="flex items-center gap-2 p-2.5 rounded-md border border-[#D63C49]/40 dark:border-[#F05A66]/40 bg-[#D63C49]/8 dark:bg-[#F05A66]/10 text-[#B91C1C] dark:text-[#F05A66]"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{portError}</span>
@@ -413,7 +419,7 @@ export function PortfolioListPage() {
                         <button
                           type="button"
                           onClick={() => handleDeletePortfolio(p.id)}
-                          className="h-7 px-2 rounded bg-[#D63C49] dark:bg-[#F05A66] text-white text-[11px] font-medium"
+                          className="h-7 px-2 rounded bg-[#DC2626] text-white text-[11px] font-medium"
                         >
                           Hapus
                         </button>
@@ -430,7 +436,7 @@ export function PortfolioListPage() {
                         type="button"
                         onClick={() => setConfirmDeleteId(p.id)}
                         aria-label={`Hapus portofolio ${p.name}`}
-                        className="p-1.5 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#D63C49] dark:hover:text-[#F05A66] transition-colors"
+                        className="p-1.5 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#B91C1C] dark:hover:text-[#F05A66] transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -450,8 +456,8 @@ export function PortfolioListPage() {
                   <div
                     className={`font-mono tabular-nums font-semibold text-sm mt-0.5 ${
                       p.summary.unrealizedPnl >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatIDR(p.summary.unrealizedPnl, true)}
@@ -462,8 +468,8 @@ export function PortfolioListPage() {
                   <div
                     className={`font-mono tabular-nums font-semibold text-sm mt-0.5 ${
                       (p.summary.totalReturnPct ?? 0) >= 0
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
-                        : 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
+                        : 'text-[#B91C1C] dark:text-[#F05A66]'
                     }`}
                   >
                     {formatPct(p.summary.totalReturnPct)}
@@ -477,7 +483,7 @@ export function PortfolioListPage() {
                   <button
                     type="button"
                     onClick={() => setAccPortId(p.id)}
-                    className="text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline font-medium"
+                    className="text-[#3744D6] dark:text-[#6C7CFF] hover:underline font-medium"
                   >
                     + Tambah Sekuritas
                   </button>
@@ -828,7 +834,7 @@ export function PortfolioDetailPage() {
               </div>
               <div className="p-3 bg-white dark:bg-[#141824]">
                 <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Est. Fee Broker & Pajak Jual</div>
-                <div className="font-mono tabular-nums text-sm font-semibold mt-0.5 text-[#D63C49] dark:text-[#F05A66]">
+                <div className="font-mono tabular-nums text-sm font-semibold mt-0.5 text-[#B91C1C] dark:text-[#F05A66]">
                   {formatIDR(rebalanceIntel.totalEstimatedFrictionIdr)}
                 </div>
                 <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
@@ -840,8 +846,8 @@ export function PortfolioDetailPage() {
                 <div
                   className={`font-mono tabular-nums text-sm font-semibold mt-0.5 ${
                     rebalanceIntel.isCashSufficient
-                      ? 'text-[#0D946C] dark:text-[#1FD195]'
-                      : 'text-[#D63C49] dark:text-[#F05A66]'
+                      ? 'text-[#065F46] dark:text-[#1FD195]'
+                      : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {formatIDR(rebalanceIntel.postRebalanceCashBalance)}
@@ -870,7 +876,7 @@ export function PortfolioDetailPage() {
                 <tbody>
                   {rebalanceIntel.rows.map((r) => (
                     <tr key={r.symbol} className="wt-table-row">
-                      <td className="px-3 sm:px-4 py-2.5 font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] wt-sticky-col">
+                      <td className="px-3 sm:px-4 py-2.5 font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] wt-sticky-col">
                         <Link to={`/stocks/${r.symbol}`} className="hover:underline">{r.symbol}</Link>
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">{formatIDR(r.currentValue)}</td>
@@ -894,8 +900,8 @@ export function PortfolioDetailPage() {
                           r.withinThreshold
                             ? 'text-[#475569] dark:text-[#8C95AA]'
                             : r.driftPct > 0
-                              ? 'text-[#D97706] dark:text-[#E5A93B]'
-                              : 'text-[#4F5FEF] dark:text-[#8D9BFF]'
+                              ? 'text-[#92400E] dark:text-[#E5A93B]'
+                              : 'text-[#3744D6] dark:text-[#8D9BFF]'
                         }`}
                       >
                         {formatPct(r.driftPct, 1)}
@@ -903,8 +909,8 @@ export function PortfolioDetailPage() {
                       <td
                         className={`px-3 py-2.5 text-right font-mono tabular-nums ${
                           r.deltaValue >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         {formatIDR(r.deltaValue, true)}
@@ -913,9 +919,9 @@ export function PortfolioDetailPage() {
                         <span
                           className={
                             r.intelligentAction === 'BUY'
-                              ? 'text-[#0D946C] dark:text-[#1FD195]'
+                              ? 'text-[#065F46] dark:text-[#1FD195]'
                               : r.intelligentAction === 'SELL'
-                                ? 'text-[#D63C49] dark:text-[#F05A66]'
+                                ? 'text-[#B91C1C] dark:text-[#F05A66]'
                                 : 'text-[#475569] dark:text-[#8C95AA]'
                           }
                         >
@@ -1110,7 +1116,7 @@ export function HoldingsPage() {
                       <td className="px-2.5 sm:px-3 py-2 wt-sticky-col">
                         <Link
                           to={`/stocks/${h.symbol}`}
-                          className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                          className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                         >
                           {h.symbol}
                         </Link>
@@ -1136,8 +1142,8 @@ export function HoldingsPage() {
                       <td
                         className={`px-1.5 sm:px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap ${
                           (h.unrealizedPnl ?? 0) >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         <div>{formatIDR(h.unrealizedPnl, true)}</div>
@@ -1168,10 +1174,10 @@ export function HoldingsPage() {
                           aria-label={`Atur alert untuk ${h.symbol}`}
                           className={`inline-flex items-center gap-1 h-7 px-2 rounded-md border text-[10.5px] font-medium whitespace-nowrap transition-colors ${
                             triggeredCount > 0
-                              ? 'border-[#D63C49]/40 dark:border-[#F05A66]/45 text-[#D63C49] dark:text-[#F05A66] bg-[#D63C49]/8 dark:bg-[#F05A66]/10'
+                              ? 'border-[#D63C49]/40 dark:border-[#F05A66]/45 text-[#B91C1C] dark:text-[#F05A66] bg-[#D63C49]/8 dark:bg-[#F05A66]/10'
                               : symRules.length > 0
-                                ? 'border-[#4F5FEF]/40 dark:border-[#6C7CFF]/40 text-[#4F5FEF] dark:text-[#6C7CFF] bg-[#4F5FEF]/8 dark:bg-[#6C7CFF]/10'
-                                : 'border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#6C7CFF] hover:border-[#CBD5E1] dark:hover:border-[#323C54]'
+                                ? 'border-[#4F5FEF]/40 dark:border-[#6C7CFF]/40 text-[#3744D6] dark:text-[#6C7CFF] bg-[#4F5FEF]/8 dark:bg-[#6C7CFF]/10'
+                                : 'border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#3744D6] dark:hover:text-[#6C7CFF] hover:border-[#CBD5E1] dark:hover:border-[#323C54]'
                           }`}
                         >
                           <Bell className="w-3 h-3 shrink-0" />
@@ -1347,10 +1353,10 @@ export function TransactionsPage() {
                       <span
                         className={
                           t.txType === 'BUY' || t.txType === 'DIVIDEND' || t.txType === 'DEPOSIT'
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
                             : t.txType === 'SELL' || t.txType === 'WITHDRAWAL'
-                              ? 'text-[#D63C49] dark:text-[#F05A66]'
-                              : 'text-[#4F5FEF] dark:text-[#6C7CFF]'
+                              ? 'text-[#B91C1C] dark:text-[#F05A66]'
+                              : 'text-[#3744D6] dark:text-[#6C7CFF]'
                         }
                       >
                         {t.txType}
@@ -1360,7 +1366,7 @@ export function TransactionsPage() {
                       {t.symbol ? (
                         <Link
                           to={`/stocks/${t.symbol}`}
-                          className="text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                          className="text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                         >
                           {t.symbol}
                         </Link>
@@ -1382,7 +1388,7 @@ export function TransactionsPage() {
                         type="button"
                         onClick={() => handleDelete(t.id)}
                         aria-label={`Hapus transaksi ${t.txType} ${t.symbol ?? ''} tanggal ${t.txDate.slice(0, 10)}`}
-                        className="p-1 text-[#475569] dark:text-[#8C95AA] hover:text-[#D63C49] dark:hover:text-[#F05A66] transition-colors"
+                        className="p-1 text-[#475569] dark:text-[#8C95AA] hover:text-[#B91C1C] dark:hover:text-[#F05A66] transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

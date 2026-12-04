@@ -80,6 +80,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/dashboard', label: 'Dasbor', icon: LayoutDashboard },
       { to: '/portfolio', label: 'Portofolio', icon: Briefcase },
+      { to: '/portfolio-simulation', label: 'Simulasi Multi-Industri', icon: PieChart },
       { to: '/holdings', label: 'Kepemilikan', icon: Layers },
       { to: '/transactions', label: 'Transaksi', icon: ArrowLeftRight },
     ],
@@ -336,7 +337,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-2.5 min-w-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/50"
             aria-label="WealthTerminal Beranda"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#4F5FEF] dark:bg-[#6C7CFF] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center shrink-0">
               <span className="font-heading font-semibold text-xs tracking-tight text-white">WT</span>
             </div>
             {!collapsed && (
@@ -398,8 +399,8 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 <span
                   className={`font-mono tabular-nums font-semibold ${
                     ihsg.changePct >= 0
-                      ? 'text-[#0D946C] dark:text-[#1FD195]'
-                      : 'text-[#D63C49] dark:text-[#F05A66]'
+                      ? 'text-[#065F46] dark:text-[#1FD195]'
+                      : 'text-[#B91C1C] dark:text-[#F05A66]'
                   }`}
                 >
                   {formatPct(ihsg.changePct)}
@@ -410,7 +411,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                   disabled={syncingLive}
                   aria-label="Sinkronkan data live BEI"
                   title="Sinkronkan harga live IHSG & saham BEI"
-                  className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF] disabled:opacity-50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40"
+                  className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#3744D6] dark:hover:text-[#8D9BFF] disabled:opacity-50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40"
                 >
                   <RefreshCw className={`w-3 h-3 ${syncingLive ? 'animate-spin' : ''}`} />
                 </button>
@@ -432,7 +433,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
               {!collapsed && (
-                <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#6B7489]">
+                <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#475569] dark:text-[#94A3B8]">
                   {group.label}
                 </div>
               )}
@@ -447,7 +448,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                         className={({ isActive }) =>
                           `flex items-center gap-2.5 px-2.5 min-h-[38px] lg:min-h-0 lg:h-8 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 ${
                             isActive
-                              ? 'bg-[#4F5FEF]/10 text-[#4F5FEF] dark:bg-[#6C7CFF]/15 dark:text-[#9AA6FF] border border-[#4F5FEF]/25 dark:border-[#6C7CFF]/30'
+                              ? 'bg-[#4F5FEF]/10 text-[#3744D6] dark:bg-[#6C7CFF]/15 dark:text-[#9AA6FF] border border-[#4F5FEF]/25 dark:border-[#6C7CFF]/30'
                               : 'text-[#475569] dark:text-[#8C95AA] hover:bg-[#F1F4F9] dark:hover:bg-[#1B2030] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-transparent'
                           }`
                         }
@@ -466,7 +467,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
         {/* Bottom Workspace User Card */}
         {!collapsed && (
           <div className="px-3.5 py-2.5 border-t border-[#E2E7F0] dark:border-[#232A3B] flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-full bg-[#4F5FEF]/15 dark:bg-[#6C7CFF]/20 text-[#4F5FEF] dark:text-[#9AA6FF] font-heading font-semibold text-xs flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-full bg-[#4F5FEF]/15 dark:bg-[#6C7CFF]/20 text-[#3744D6] dark:text-[#9AA6FF] font-heading font-semibold text-xs flex items-center justify-center shrink-0">
               {userInitial}
             </div>
             <div className="min-w-0 text-[11px] text-[#475569] dark:text-[#8C95AA]">
@@ -486,17 +487,17 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
         {/* Compact Top Bar */}
         <header
           className={`print:hidden ${
-            uiPreferences.interface.stickyHeader ? 'sticky top-0 z-30' : 'relative z-20'
+            uiPreferences.interface.stickyHeader ? 'sticky top-0 z-30 wt-sticky-header' : 'relative z-20'
           } wt-safe-top wt-glass-rail border-b border-[var(--wt-border)]`}
         >
-          <div className="h-11 sm:h-12 px-2 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-2.5">
+          <div className="h-12 px-2 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-2.5">
             {/* Left Zone: Mobile toggle + Global Stock Search + Cmd+K */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 max-w-lg" ref={searchWrapRef}>
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Buka menu navigasi"
-                className="lg:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md border border-[var(--wt-border)] bg-[var(--wt-elevated)] text-[var(--wt-muted)] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wt-blue)]/40"
+                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md border border-[var(--wt-border)] bg-[var(--wt-elevated)] text-[var(--wt-muted)] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wt-blue)]/40"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -525,7 +526,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                     }
                   }}
                   placeholder="Cari saham (BBCA...)"
-                  className="wt-input w-full !h-8 pl-8 pr-2 sm:pr-3 placeholder:text-[var(--wt-muted)]"
+                  className="wt-input w-full !h-10 sm:!h-8 pl-8 pr-2 sm:pr-3 placeholder:text-[var(--wt-muted)]"
                 />
 
                 {searchOpen && searchResults.length > 0 && (
@@ -557,8 +558,8 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                           <div
                             className={`font-mono tabular-nums text-[11px] ${
                               s.changePct >= 0
-                                ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                : 'text-[#DC2626] dark:text-[#EF4444]'
+                                ? 'text-[#166534] dark:text-[#22C55E]'
+                                : 'text-[#B91C1C] dark:text-[#F87171]'
                             }`}
                           >
                             {formatPct(s.changePct)}
@@ -585,7 +586,9 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
 
             {/* Right Zone: System Health + Notification Bell + Portfolio Switcher + Theme + Workspace User */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              <SystemHealthControl />
+              <div className="hidden sm:block">
+                <SystemHealthControl />
+              </div>
 
               <button
                 type="button"
@@ -593,13 +596,13 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setNotifOpen(true)}
                 aria-label={`Pusat Notifikasi (${unreadNotificationCount} belum dibaca)`}
                 title="Pusat Notifikasi & Smart Alerts"
-                className="relative wt-btn-secondary !h-8 !w-8 !px-0"
+                className="relative wt-btn-secondary !h-11 !w-11 sm:!h-8 sm:!w-8 sm:!min-h-0 !px-0"
               >
                 <Bell className="w-3.5 h-3.5" />
                 {unreadNotificationCount > 0 && (
                   <span
                     data-testid="notification-unread-badge"
-                    className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white font-mono text-[9.5px] font-bold flex items-center justify-center"
+                    className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white font-mono text-[9.5px] font-bold flex items-center justify-center"
                   >
                     {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
                   </span>
@@ -628,7 +631,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'Ubah ke mode terang' : 'Ubah ke mode gelap'}
-                className="wt-btn-secondary !h-8 !w-8 !px-0"
+                className="wt-btn-secondary !h-11 !w-11 sm:!h-8 sm:!w-8 sm:!min-h-0 !px-0"
               >
                 {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               </button>
@@ -640,9 +643,9 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setUserMenuOpen((v) => !v)}
                   aria-expanded={userMenuOpen}
                   aria-label={`Profil user aktif: ${workspaceUser.name}`}
-                  className="wt-btn-secondary !h-8 !px-2 sm:!px-2.5 max-w-[104px] sm:max-w-[180px]"
+                  className="wt-btn-secondary !h-11 sm:!h-8 sm:!min-h-0 !px-2 sm:!px-2.5 max-w-[84px] sm:max-w-[180px]"
                 >
-                  <User className="w-3.5 h-3.5 text-[#4F5FEF] dark:text-[#8D9BFF] shrink-0" />
+                  <User className="w-3.5 h-3.5 text-[var(--wt-blue)] shrink-0" />
                   <span className="truncate text-[11px] sm:text-xs font-medium">{workspaceUser.name}</span>
                   <ChevronDown className="w-3 h-3 shrink-0 opacity-70" />
                 </button>
@@ -661,7 +664,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                           Ganti user otomatis mengganti portofolio aktif
                         </div>
                         {activePortfolio && (
-                          <div className="mt-1 font-mono text-[10px] text-[#4F5FEF] dark:text-[#8D9BFF] truncate">
+                          <div className="mt-1 font-mono text-[10px] text-[#3744D6] dark:text-[#8D9BFF] truncate">
                             Aktif: {activePortfolio.name} · {formatCompactIDR(activePortfolio.summary.totalValue)}
                           </div>
                         )}
@@ -735,7 +738,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                                   <span
                                     className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
                                       isActive
-                                        ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                                        ? 'bg-[var(--wt-blue-fill)] text-white'
                                         : 'bg-[#E2E7F0] dark:bg-[#232A3B] text-[#475569] dark:text-[#8C95AA]'
                                     }`}
                                   >
@@ -771,7 +774,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                                       setEditingUserId(u.id);
                                       setEditingUserName(u.name);
                                     }}
-                                    className="p-1.5 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF]"
+                                    className="p-1.5 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#3744D6] dark:hover:text-[#8D9BFF]"
                                   >
                                     <Pencil className="w-3 h-3" />
                                   </button>
@@ -781,7 +784,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                                       title="Hapus Profil User"
                                       aria-label={`Hapus ${u.name}`}
                                       onClick={() => deleteWorkspaceUser(u.id)}
-                                      className="p-1.5 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#D63C49] dark:hover:text-[#F05A66]"
+                                      className="p-1.5 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#B91C1C] dark:hover:text-[#F05A66]"
                                     >
                                       <Trash2 className="w-3 h-3" />
                                     </button>
@@ -947,7 +950,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <Link
                 to="/markets"
-                className="inline-flex items-center gap-1.5 hover:text-[#4F5FEF] dark:hover:text-[#8D9BFF] transition-colors"
+                className="inline-flex items-center gap-1.5 hover:text-[#3744D6] dark:hover:text-[#8D9BFF] transition-colors"
               >
                 <span className="font-semibold text-[#475569] dark:text-[#8C95AA]">IHSG</span>
                 <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -961,8 +964,8 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 <span
                   className={
                     (marketStrip.ihsgChangePct ?? 0) >= 0
-                      ? 'text-[#0D946C] dark:text-[#1FD195] font-semibold'
-                      : 'text-[#D63C49] dark:text-[#F05A66] font-semibold'
+                      ? 'text-[#065F46] dark:text-[#1FD195] font-semibold'
+                      : 'text-[#B91C1C] dark:text-[#F05A66] font-semibold'
                   }
                 >
                   {formatPct(marketStrip.ihsgChangePct)}
@@ -979,9 +982,9 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
               <span className="text-[#CBD5E1] dark:text-[#323C54]" aria-hidden="true">·</span>
               <span className="text-[#475569] dark:text-[#8C95AA]">
                 A/D{' '}
-                <strong className="text-[#0D946C] dark:text-[#1FD195] font-medium">{marketStrip.advancers}</strong>
+                <strong className="text-[#065F46] dark:text-[#1FD195] font-medium">{marketStrip.advancers}</strong>
                 /
-                <strong className="text-[#D63C49] dark:text-[#F05A66] font-medium">{marketStrip.decliners}</strong>
+                <strong className="text-[#B91C1C] dark:text-[#F05A66] font-medium">{marketStrip.decliners}</strong>
               </span>
             </div>
 
@@ -1006,7 +1009,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 disabled={syncingLive}
                 aria-label="Segarkan data pasar BEI"
                 title="Sinkronkan harga live BEI"
-                className="inline-flex items-center gap-1 text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-[#3744D6] dark:text-[#8D9BFF] hover:underline disabled:opacity-50"
               >
                 <RefreshCw className={`w-3 h-3 ${syncingLive ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline">{syncingLive ? 'Sync...' : 'Sync'}</span>
@@ -1026,9 +1029,9 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
       <nav
         aria-label="Navigasi Cepat Seluler"
         data-testid="mobile-bottom-nav"
-        className="print:hidden lg:hidden fixed bottom-0 left-0 right-0 z-40 wt-glass-rail border-t border-[var(--wt-glass-border)] wt-safe-bottom"
+        className="print:hidden lg:hidden fixed bottom-0 left-0 right-0 z-30 wt-glass-rail border-t border-[var(--wt-glass-border)] wt-safe-bottom"
       >
-        <div className="grid grid-cols-5 h-14 items-center">
+        <div className="grid grid-cols-5 h-[52px] sm:h-14 items-center">
           {[
             { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
             { to: '/markets', label: 'Pasar', icon: Globe },
@@ -1043,7 +1046,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center h-full px-1 text-[10px] font-medium tracking-tight transition-colors ${
                     isActive
-                      ? 'text-[#4F5FEF] dark:text-[#8D9BFF]'
+                      ? 'text-[#3744D6] dark:text-[#8D9BFF]'
                       : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`
                 }
@@ -1065,7 +1068,7 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
             aria-label="Buka menu lainnya"
             className={`flex flex-col items-center justify-center h-full px-1 text-[10px] font-medium tracking-tight transition-colors ${
               isSecondaryMobileRoute || mobileOpen
-                ? 'text-[#4F5FEF] dark:text-[#8D9BFF]'
+                ? 'text-[#3744D6] dark:text-[#8D9BFF]'
                 : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
             }`}
           >
@@ -1086,9 +1089,9 @@ export function TerminalShell({ children }: { children: React.ReactNode }) {
               key={t.id}
               className="pointer-events-auto flex items-start gap-2.5 p-3 rounded-xl wt-glass-strong shadow-xl text-xs"
             >
-              {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#1FD195] shrink-0 mt-0.5" />}
-              {t.type === 'error' && <AlertCircle className="w-4 h-4 text-[#F05A66] shrink-0 mt-0.5" />}
-              {t.type === 'info' && <Info className="w-4 h-4 text-[#6C7CFF] shrink-0 mt-0.5" />}
+              {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#065F46] dark:text-[#1FD195] shrink-0 mt-0.5" />}
+              {t.type === 'error' && <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#F05A66] shrink-0 mt-0.5" />}
+              {t.type === 'info' && <Info className="w-4 h-4 text-[#3744D6] dark:text-[#6C7CFF] shrink-0 mt-0.5" />}
               <div className="flex-1 text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">{t.text}</div>
               <button
                 type="button"

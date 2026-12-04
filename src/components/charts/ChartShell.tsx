@@ -147,9 +147,9 @@ export function ChartShell({
                   type="button"
                   aria-pressed={Boolean(tf.active)}
                   onClick={tf.onClick}
-                  className={`h-6 px-2 rounded font-mono text-[10px] transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[32px] sm:min-h-0 sm:h-6 px-2 rounded font-mono text-[10px] transition-colors whitespace-nowrap shrink-0 ${
                     tf.active
-                      ? 'bg-[var(--wt-blue)] text-white font-semibold'
+                      ? 'bg-[var(--wt-blue-fill)] text-white font-semibold'
                       : 'text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
                   }`}
                 >
@@ -167,9 +167,9 @@ export function ChartShell({
                   type="button"
                   aria-pressed={Boolean(ct.active)}
                   onClick={ct.onClick}
-                  className={`h-6 px-2 rounded text-[10px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[32px] sm:min-h-0 sm:h-6 px-2 rounded text-[10px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                     ct.active
-                      ? 'bg-[var(--wt-blue)] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
                   }`}
                 >
@@ -316,6 +316,9 @@ export function ChartShell({
     if (loading) {
       return (
         <div
+          role="status"
+          aria-busy="true"
+          aria-label="Memuat visualisasi data"
           style={{ height: `${h}px` }}
           className="w-full rounded bg-[var(--wt-elevated)]/40 animate-pulse flex items-center justify-center text-[11px] font-mono text-[var(--wt-muted)]"
         >

@@ -48,10 +48,10 @@ const LOOKBACK_OPTIONS: Array<{ value: VolatilityLookback; label: string }> = [
 ];
 
 function profileToneClass(tone: VolatilityProfileAssessment['tone']): string {
-  if (tone === 'positive') return 'text-[#1FD195]';
+  if (tone === 'positive') return 'text-[#065F46] dark:text-[#1FD195]';
   if (tone === 'warning') return 'text-[#D99B26]';
-  if (tone === 'negative') return 'text-[#F05A66]';
-  return 'text-[#6C7CFF]';
+  if (tone === 'negative') return 'text-[#B91C1C] dark:text-[#F05A66]';
+  return 'text-[#3744D6] dark:text-[#6C7CFF]';
 }
 
 function formatChartDate(dateStr: string): string {
@@ -102,13 +102,13 @@ function VolatilityTooltip({
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#6C7CFF] font-medium">30-Day Rolling</span>
+          <span className="text-[#3744D6] dark:text-[#6C7CFF] font-medium">30-Day Rolling</span>
           <span className="font-mono tabular-nums font-semibold">
             {typeof v30 === 'number' ? `${v30.toFixed(2)}%` : '—'}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[#E5A93B] font-medium">90-Day Rolling</span>
+          <span className="text-[#92400E] dark:text-[#E5A93B] font-medium">90-Day Rolling</span>
           <span className="font-mono tabular-nums font-semibold">
             {typeof v90 === 'number' ? `${v90.toFixed(2)}%` : '—'}
           </span>
@@ -118,7 +118,7 @@ function VolatilityTooltip({
             <span className="text-[#52657D] dark:text-[#8C95AA]">Selisih (30H - 90H)</span>
             <span
               className={`font-mono tabular-nums font-semibold ${
-                spread > 0 ? 'text-[#F05A66]' : 'text-[#1FD195]'
+                spread > 0 ? 'text-[#B91C1C] dark:text-[#F05A66]' : 'text-[#065F46] dark:text-[#1FD195]'
               }`}
             >
               {spread > 0 ? `+${spread.toFixed(2)}%` : `${spread.toFixed(2)}%`}
@@ -127,7 +127,7 @@ function VolatilityTooltip({
         )}
         {typeof ihsg30 === 'number' && (
           <div className="flex items-center justify-between gap-4">
-            <span className="text-[#1FD195] font-medium">IHSG 30-Day</span>
+            <span className="text-[#065F46] dark:text-[#1FD195] font-medium">IHSG 30-Day</span>
             <span className="font-mono tabular-nums">{ihsg30.toFixed(2)}%</span>
           </div>
         )}
@@ -261,7 +261,7 @@ export function VolatilityAnalysisCard({
               aria-pressed={showIhsgOverlay}
               className={`h-8 px-2.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 showIhsgOverlay
-                  ? 'border-[#1FD195]/60 bg-[#1FD195]/10 text-[#0D946C] dark:text-[#1FD195]'
+                  ? 'border-[#1FD195]/60 bg-[#1FD195]/10 text-[#065F46] dark:text-[#1FD195]'
                   : 'border-[#E2E7F0] dark:border-[#232A3B] bg-white dark:bg-[#141824] text-[#475569] dark:text-[#8C95AA]'
               }`}
             >
@@ -274,7 +274,7 @@ export function VolatilityAnalysisCard({
               aria-pressed={showThresholdLine}
               className={`h-8 px-2.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 showThresholdLine
-                  ? 'border-[#F05A66]/60 bg-[#F05A66]/10 text-[#D63C49] dark:text-[#F05A66]'
+                  ? 'border-[#F05A66]/60 bg-[#F05A66]/10 text-[#B91C1C] dark:text-[#F05A66]'
                   : 'border-[#E2E7F0] dark:border-[#232A3B] bg-white dark:bg-[#141824] text-[#475569] dark:text-[#8C95AA]'
               }`}
             >
@@ -285,7 +285,7 @@ export function VolatilityAnalysisCard({
       />
 
       {loading && chartSeries.length === 0 ? (
-        <div className="p-4 space-y-3" aria-busy="true" aria-label="Memuat analisis volatilitas historis">
+        <div role="status" className="p-4 space-y-3" aria-busy="true" aria-label="Memuat analisis volatilitas historis">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[0, 1, 2, 3].map((idx) => (
               <div key={idx} className="h-14 rounded bg-[#E2E7F0] dark:bg-[#1B2030] animate-pulse" />
@@ -307,13 +307,13 @@ export function VolatilityAnalysisCard({
                 30-Day Volatility (Saat Ini)
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-mono tabular-nums text-lg font-bold text-[#4F5FEF] dark:text-[#6C7CFF]">
+                <span className="font-mono tabular-nums text-lg font-bold text-[#3744D6] dark:text-[#6C7CFF]">
                   {activeAnalysis.latestVol30d !== null ? `${activeAnalysis.latestVol30d.toFixed(2)}%` : '—'}
                 </span>
                 {activeAnalysis.spread30vs90 !== null && (
                   <span
                     className={`font-mono tabular-nums text-[11px] ${
-                      activeAnalysis.spread30vs90 > 0 ? 'text-[#D63C49] dark:text-[#F05A66]' : 'text-[#0D946C] dark:text-[#1FD195]'
+                      activeAnalysis.spread30vs90 > 0 ? 'text-[#B91C1C] dark:text-[#F05A66]' : 'text-[#065F46] dark:text-[#1FD195]'
                     }`}
                   >
                     {activeAnalysis.spread30vs90 > 0
@@ -330,7 +330,7 @@ export function VolatilityAnalysisCard({
                 90-Day Volatility (Baseline)
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-mono tabular-nums text-lg font-bold text-[#D97706] dark:text-[#E5A93B]">
+                <span className="font-mono tabular-nums text-lg font-bold text-[#92400E] dark:text-[#E5A93B]">
                   {activeAnalysis.latestVol90d !== null ? `${activeAnalysis.latestVol90d.toFixed(2)}%` : '—'}
                 </span>
                 <span className="text-[11px] text-[#475569] dark:text-[#8C95AA] font-mono tabular-nums">
@@ -515,7 +515,7 @@ export function VolatilityAnalysisCard({
                               <span
                                 className={`font-mono font-semibold ${
                                   isSelected
-                                    ? 'text-[#4F5FEF] dark:text-[#6C7CFF]'
+                                    ? 'text-[#3744D6] dark:text-[#6C7CFF]'
                                     : 'text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#6C7CFF]'
                                 }`}
                               >

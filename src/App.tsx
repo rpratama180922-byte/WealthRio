@@ -10,6 +10,9 @@ const PortfolioListPage = lazy(() => import('./pages/PortfolioPages.tsx').then((
 const PortfolioDetailPage = lazy(() => import('./pages/PortfolioPages.tsx').then((m) => ({ default: m.PortfolioDetailPage })));
 const HoldingsPage = lazy(() => import('./pages/PortfolioPages.tsx').then((m) => ({ default: m.HoldingsPage })));
 const TransactionsPage = lazy(() => import('./pages/PortfolioPages.tsx').then((m) => ({ default: m.TransactionsPage })));
+const PortfolioSimulatorPage = lazy(() =>
+  import('./pages/PortfolioSimulatorPage.tsx').then((m) => ({ default: m.PortfolioSimulatorPage }))
+);
 const MarketsPage = lazy(() => import('./pages/MarketPages.tsx').then((m) => ({ default: m.MarketsPage })));
 const StocksListPage = lazy(() => import('./pages/MarketPages.tsx').then((m) => ({ default: m.StocksListPage })));
 const StockDetailPage = lazy(() => import('./pages/MarketPages.tsx').then((m) => ({ default: m.StockDetailPage })));
@@ -93,7 +96,7 @@ class TerminalErrorBoundary extends React.Component<{ children: React.ReactNode 
     if (this.state.hasError) {
       return (
         <div className="p-4 sm:p-6 bg-white dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] rounded-xl space-y-3 text-xs">
-          <h2 className="font-heading text-sm font-semibold text-[#D63C49] dark:text-[#F05A66]">
+          <h2 className="font-heading text-sm font-semibold text-[#B91C1C] dark:text-[#F05A66]">
             Gagal Memuat Modul Terminal
           </h2>
           <p className="text-[#475569] dark:text-[#8C95AA]">{this.state.message}</p>
@@ -141,6 +144,7 @@ export default function App() {
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/portfolio" element={<PortfolioListPage />} />
                   <Route path="/portfolio/:id" element={<PortfolioDetailPage />} />
+                  <Route path="/portfolio-simulation" element={<PortfolioSimulatorPage />} />
                   <Route path="/holdings" element={<HoldingsPage />} />
                   <Route path="/transactions" element={<TransactionsPage />} />
                   <Route path="/markets" element={<MarketsPage />} />

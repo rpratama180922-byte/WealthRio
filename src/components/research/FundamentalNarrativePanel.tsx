@@ -161,10 +161,10 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
 
   const verdictTone =
     report.verdict === 'STRONG_BUY' || report.verdict === 'BUY'
-      ? 'text-[#0D946C] dark:text-[#1FD195]'
+      ? 'text-[#065F46] dark:text-[#1FD195]'
       : report.verdict === 'SELL' || report.verdict === 'TRIM_SELL'
-        ? 'text-[#D63C49] dark:text-[#F05A66]'
-        : 'text-[#D97706] dark:text-[#E5A93B]';
+        ? 'text-[#B91C1C] dark:text-[#F05A66]'
+        : 'text-[#92400E] dark:text-[#E5A93B]';
 
   const imp = selectedOption.impact;
   const weightDelta = formatDelta(imp.assetWeightBeforePct, imp.assetWeightAfterPct, '%', 1);
@@ -210,7 +210,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
               onClick={handleCopyMarkdown}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E7F0] dark:border-[#232A3B] text-[11.5px] font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#F5F7FA] dark:hover:bg-[#1C2233] transition-colors cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#0D946C] dark:text-[#1FD195]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[#065F46] dark:text-[#1FD195]" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? 'Tersalin' : 'Salin Markdown'}
             </button>
 
@@ -231,11 +231,11 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
           {report.pillars.map((p) => {
             const pTone =
               p.tone === 'positive'
-                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                ? 'text-[#065F46] dark:text-[#1FD195]'
                 : p.tone === 'negative'
-                  ? 'text-[#D63C49] dark:text-[#F05A66]'
+                  ? 'text-[#B91C1C] dark:text-[#F05A66]'
                   : p.tone === 'warning'
-                    ? 'text-[#D97706] dark:text-[#E5A93B]'
+                    ? 'text-[#92400E] dark:text-[#E5A93B]'
                     : 'text-[#0F172A] dark:text-[#F1F5F9]';
             return (
               <div key={p.id} className="p-3.5 bg-white dark:bg-[#141824] space-y-1">
@@ -265,10 +265,10 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
           ].map(({ data, icon: Icon }) => {
             const cTone =
               data.tone === 'positive'
-                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                ? 'text-[#065F46] dark:text-[#1FD195]'
                 : data.tone === 'negative'
-                  ? 'text-[#D63C49] dark:text-[#F05A66]'
-                  : 'text-[#D97706] dark:text-[#E5A93B]';
+                  ? 'text-[#B91C1C] dark:text-[#F05A66]'
+                  : 'text-[#92400E] dark:text-[#E5A93B]';
             return (
               <div key={data.title} className="p-4 bg-white dark:bg-[#141824] space-y-2">
                 <div className="flex items-center gap-2">
@@ -283,7 +283,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                 <ul className="space-y-1 text-[11.5px] text-[#475569] dark:text-[#94A3B8]">
                   {data.bullets.map((b, idx) => (
                     <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                      <span className="text-[#4F5FEF] dark:text-[#6C7CFF] font-bold mt-0.5">•</span>
+                      <span className="text-[#3744D6] dark:text-[#6C7CFF] font-bold mt-0.5">•</span>
                       <span>{b}</span>
                     </li>
                   ))}
@@ -337,7 +337,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
             <div>
               <div className="px-4 py-3 border-b border-[#E2E7F0] dark:border-[#232A3B]">
                 <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.07em] text-[#475569] dark:text-[#8C95AA]">
-                  <span className="font-mono tabular-nums text-[#4F5FEF] dark:text-[#6C7CFF]">
+                  <span className="font-mono tabular-nums text-[#3744D6] dark:text-[#6C7CFF]">
                     {stage.stepNumber}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -365,11 +365,11 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                 {stage.evidenceMetrics.map((m) => {
                   const mTone =
                     m.tone === 'positive'
-                      ? 'text-[#0D946C] dark:text-[#1FD195]'
+                      ? 'text-[#065F46] dark:text-[#1FD195]'
                       : m.tone === 'negative'
-                        ? 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#B91C1C] dark:text-[#F05A66]'
                         : m.tone === 'warning'
-                          ? 'text-[#D97706] dark:text-[#E5A93B]'
+                          ? 'text-[#92400E] dark:text-[#E5A93B]'
                           : 'text-[#0F172A] dark:text-[#F1F5F9]';
                   return (
                     <div key={m.label} className="px-3 py-2 bg-white dark:bg-[#141824] min-w-0">
@@ -384,7 +384,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                 })}
               </div>
               <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-[#0F131E] text-[11.5px] text-[#1E293B] dark:text-[#E2E8F0] leading-relaxed">
-                <span className="font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">Intisari: </span>
+                <span className="font-semibold text-[#3744D6] dark:text-[#6C7CFF]">Intisari: </span>
                 {stage.persuasiveTakeaway}
               </div>
             </div>
@@ -409,9 +409,9 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
               const isSelected = opt.id === selectedOption.id;
               const suitTone =
                 opt.suitability === 'RECOMMENDED'
-                  ? 'text-[#0D946C] dark:text-[#1FD195]'
+                  ? 'text-[#065F46] dark:text-[#1FD195]'
                   : opt.suitability === 'CAUTIONARY'
-                    ? 'text-[#D97706] dark:text-[#E5A93B]'
+                    ? 'text-[#92400E] dark:text-[#E5A93B]'
                     : 'text-[#475569] dark:text-[#8C95AA]';
               const dUp = formatDelta(opt.impact.portfolioUpsideBeforePct, opt.impact.portfolioUpsideAfterPct, '%', 1);
               const dDiv = formatDelta(opt.impact.portfolioDivYieldBeforePct, opt.impact.portfolioDivYieldAfterPct, '%', 2);
@@ -440,7 +440,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                       {opt.title}
                     </span>
                     {isSelected && (
-                      <span className="text-[10px] font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0">
+                      <span className="text-[10px] font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] shrink-0">
                         AKTIF
                       </span>
                     )}
@@ -462,9 +462,9 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                       <strong
                         className={
                           dUp.tone === 'positive'
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
                             : dUp.tone === 'negative'
-                              ? 'text-[#D63C49] dark:text-[#F05A66]'
+                              ? 'text-[#B91C1C] dark:text-[#F05A66]'
                               : 'text-[#0F172A] dark:text-[#F1F5F9]'
                         }
                       >
@@ -476,9 +476,9 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                       <strong
                         className={
                           dDiv.tone === 'positive'
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
                             : dDiv.tone === 'negative'
-                              ? 'text-[#D97706] dark:text-[#E5A93B]'
+                              ? 'text-[#92400E] dark:text-[#E5A93B]'
                               : 'text-[#0F172A] dark:text-[#F1F5F9]'
                         }
                       >
@@ -495,7 +495,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
           <div className="lg:col-span-7 p-4 space-y-4 bg-white dark:bg-[#141824]">
             <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#E2E7F0] dark:border-[#232A3B]">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#4F5FEF] dark:text-[#6C7CFF]">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#3744D6] dark:text-[#6C7CFF]">
                   Simulasi Dampak Portofolio · Profil Konsentrasi: {imp.concentrationRiskLabel}
                 </div>
                 <h3 className="font-heading text-[14.5px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
@@ -529,7 +529,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                     </td>
                     <td className="py-2 pr-2 text-right text-[#475569] dark:text-[#8C95AA]">{imp.assetWeightBeforePct}%</td>
                     <td className="py-2 pr-2 text-right font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{imp.assetWeightAfterPct}%</td>
-                    <td className="py-2 text-right font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">{weightDelta.text}</td>
+                    <td className="py-2 text-right font-semibold text-[#3744D6] dark:text-[#6C7CFF]">{weightDelta.text}</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-2 font-sans font-medium text-[#0F172A] dark:text-[#F1F5F9]">
@@ -561,7 +561,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                     </td>
                     <td className="py-2 pr-2 text-right text-[#475569] dark:text-[#8C95AA]">{imp.portfolioDivYieldBeforePct}%</td>
                     <td className="py-2 pr-2 text-right font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{imp.portfolioDivYieldAfterPct}%</td>
-                    <td className={`py-2 text-right font-semibold ${divDelta.tone === 'positive' ? 'text-[#0D946C] dark:text-[#1FD195]' : divDelta.tone === 'negative' ? 'text-[#D63C49] dark:text-[#F05A66]' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
+                    <td className={`py-2 text-right font-semibold ${divDelta.tone === 'positive' ? 'text-[#065F46] dark:text-[#1FD195]' : divDelta.tone === 'negative' ? 'text-[#B91C1C] dark:text-[#F05A66]' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
                       {divDelta.text}
                     </td>
                   </tr>
@@ -571,7 +571,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                     </td>
                     <td className="py-2 pr-2 text-right text-[#475569] dark:text-[#8C95AA]">{imp.portfolioWeightedRoeBeforePct}%</td>
                     <td className="py-2 pr-2 text-right font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{imp.portfolioWeightedRoeAfterPct}%</td>
-                    <td className={`py-2 text-right font-semibold ${roeDelta.tone === 'positive' ? 'text-[#0D946C] dark:text-[#1FD195]' : roeDelta.tone === 'negative' ? 'text-[#D63C49] dark:text-[#F05A66]' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
+                    <td className={`py-2 text-right font-semibold ${roeDelta.tone === 'positive' ? 'text-[#065F46] dark:text-[#1FD195]' : roeDelta.tone === 'negative' ? 'text-[#B91C1C] dark:text-[#F05A66]' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
                       {roeDelta.text}
                     </td>
                   </tr>
@@ -581,7 +581,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                     </td>
                     <td className="py-2 pr-2 text-right text-[#475569] dark:text-[#8C95AA]">{imp.portfolioUpsideBeforePct}%</td>
                     <td className="py-2 pr-2 text-right font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{imp.portfolioUpsideAfterPct}%</td>
-                    <td className={`py-2 text-right font-semibold ${upsideDelta.tone === 'positive' ? 'text-[#0D946C] dark:text-[#1FD195]' : upsideDelta.tone === 'negative' ? 'text-[#D63C49] dark:text-[#F05A66]' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
+                    <td className={`py-2 text-right font-semibold ${upsideDelta.tone === 'positive' ? 'text-[#065F46] dark:text-[#1FD195]' : upsideDelta.tone === 'negative' ? 'text-[#B91C1C] dark:text-[#F05A66]' : 'text-[#475569] dark:text-[#8C95AA]'}`}>
                       {upsideDelta.text}
                     </td>
                   </tr>
@@ -602,7 +602,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#E2E7F0] dark:bg-[#232A3B] border border-[#E2E7F0] dark:border-[#232A3B] rounded-lg overflow-hidden">
               <div className="p-3 bg-[#F8FAFC] dark:bg-[#0F131E] space-y-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#0D946C] dark:text-[#1FD195]">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#065F46] dark:text-[#1FD195]">
                   <TrendingUp className="w-3.5 h-3.5" />
                   Rencana Eksekusi Praktis
                 </div>
@@ -611,7 +611,7 @@ export function FundamentalNarrativePanel({ report }: FundamentalNarrativePanelP
                 </p>
               </div>
               <div className="p-3 bg-[#F8FAFC] dark:bg-[#0F131E] space-y-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#E5A93B]">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#92400E] dark:text-[#E5A93B]">
                   <TrendingDown className="w-3.5 h-3.5" />
                   Trade-Off &amp; Risiko Pilihan Ini
                 </div>

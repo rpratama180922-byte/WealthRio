@@ -618,7 +618,7 @@ export function DashboardPage() {
               {activePortfolio?.name ?? `Portofolio ${workspaceUser.name}`}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#4F5FEF] dark:text-[#8D9BFF] font-medium">
+            <span className="text-[#3744D6] dark:text-[#8D9BFF] font-medium">
               Milik: {workspaceUser.name}
             </span>
             <span aria-hidden="true">·</span>
@@ -645,8 +645,8 @@ export function DashboardPage() {
             <span
               className={`font-mono tabular-nums text-xs sm:text-[13px] font-semibold inline-flex items-center gap-1 ${
                 (summary?.unrealizedPnl ?? 0) >= 0
-                  ? 'text-[#0D946C] dark:text-[#1FD195]'
-                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                  ? 'text-[#065F46] dark:text-[#1FD195]'
+                  : 'text-[#B91C1C] dark:text-[#F05A66]'
               }`}
             >
               {(summary?.unrealizedPnl ?? 0) >= 0 ? (
@@ -705,7 +705,7 @@ export function DashboardPage() {
       {overview?.freshness.isStale && (
         <div className="px-4 py-2.5 rounded-xl border border-[#E5A93B]/50 bg-[#E5A93B]/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F1F5F9]">
-            <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0" />
             <span>
               Data harga penutupan BEI terakhir tercatat pada{' '}
               <strong className="font-mono tabular-nums">{overview.freshness.latestDate}</strong> ({overview.freshness.daysOld} hari lalu).
@@ -714,7 +714,7 @@ export function DashboardPage() {
           <Link
             to="/data-center"
             onClick={() => refreshMarket()}
-            className="text-xs font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline whitespace-nowrap"
+            className="text-xs font-medium text-[#3744D6] dark:text-[#8D9BFF] hover:underline whitespace-nowrap"
           >
             Buka Pusat Sinkronisasi Data →
           </Link>
@@ -945,7 +945,7 @@ export function DashboardPage() {
               onClick={() => setWorkspaceTab(tabKey)}
               className={`h-6 px-2.5 text-[10.5px] sm:h-7 sm:px-3 sm:text-xs rounded-md font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 ${
                 workspaceTab === tabKey
-                  ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                  ? 'bg-[var(--wt-blue-fill)] text-white'
                   : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
               }`}
             >
@@ -970,7 +970,7 @@ export function DashboardPage() {
                     onClick={() => setPeriod(p)}
                     className={`h-6 px-1.5 text-[10px] sm:h-7 sm:px-2.5 sm:text-[11px] rounded-md font-mono tabular-nums transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 ${
                       period === p
-                        ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white font-semibold'
+                        ? 'bg-[var(--wt-blue-fill)] text-white font-semibold'
                         : 'bg-white dark:bg-[#141824] border border-[#E2E7F0] dark:border-[#232A3B] text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:border-[#CBD5E1] dark:hover:border-[#323C54]'
                     }`}
                   >
@@ -1071,7 +1071,7 @@ export function DashboardPage() {
                       <span className="font-mono text-xs font-bold text-[var(--wt-text)]">{item.symbol}</span>
                       <span
                         className={`font-mono tabular-nums text-[10.5px] font-semibold ${
-                          isPos ? 'text-[#16A34A] dark:text-[#22C55E]' : 'text-[#DC2626] dark:text-[#EF4444]'
+                          isPos ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'
                         }`}
                       >
                         {formatPct(item.changePct)}
@@ -1210,8 +1210,8 @@ export function DashboardPage() {
                             <div
                               className={`font-mono tabular-nums text-xs sm:text-sm font-bold mt-0.5 ${
                                 (chartMode === 'stock' ? inspectedStock?.changePct ?? 0 : periodPerfPct) >= 0
-                                  ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                  : 'text-[#DC2626] dark:text-[#EF4444]'
+                                  ? 'text-[#166534] dark:text-[#22C55E]'
+                                  : 'text-[#B91C1C] dark:text-[#F87171]'
                               }`}
                             >
                               {chartMode === 'stock'
@@ -1309,8 +1309,8 @@ export function DashboardPage() {
                               <div
                                 className={`font-mono tabular-nums text-[11px] font-semibold ${
                                   (inspectedStock?.changePct ?? 0) >= 0
-                                    ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                    : 'text-[#DC2626] dark:text-[#EF4444]'
+                                    ? 'text-[#166534] dark:text-[#22C55E]'
+                                    : 'text-[#B91C1C] dark:text-[#F87171]'
                                 }`}
                               >
                                 {formatPct(inspectedStock?.changePct)}
@@ -1461,8 +1461,8 @@ export function DashboardPage() {
                             <span
                               className={`font-mono tabular-nums text-[11px] font-semibold ${
                                 periodPerfPct >= 0
-                                  ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                  : 'text-[#DC2626] dark:text-[#EF4444]'
+                                  ? 'text-[#166534] dark:text-[#22C55E]'
+                                  : 'text-[#B91C1C] dark:text-[#F87171]'
                               }`}
                             >
                               {formatPct(periodPerfPct)}
@@ -1552,8 +1552,8 @@ export function DashboardPage() {
                                   <div
                                     className={`text-[10.5px] font-semibold ${
                                       (st?.changePct ?? 0) >= 0
-                                        ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                        : 'text-[#DC2626] dark:text-[#EF4444]'
+                                        ? 'text-[#166534] dark:text-[#22C55E]'
+                                        : 'text-[#B91C1C] dark:text-[#F87171]'
                                     }`}
                                   >
                                     {formatPct(st?.changePct)}
@@ -1589,9 +1589,9 @@ export function DashboardPage() {
                       <div className="p-3 space-y-3">
                         <div>
                           <div className="flex items-center justify-between text-[11px] font-mono tabular-nums mb-1">
-                            <span className="text-[#16A34A] dark:text-[#22C55E]">Naik: {adv}</span>
+                            <span className="text-[#166534] dark:text-[#22C55E]">Naik: {adv}</span>
                             <span className="text-[var(--wt-muted)]">Stagnan: {unch}</span>
-                            <span className="text-[#DC2626] dark:text-[#EF4444]">Turun: {dec}</span>
+                            <span className="text-[#B91C1C] dark:text-[#F87171]">Turun: {dec}</span>
                           </div>
                           <div className="h-2 rounded-full overflow-hidden flex bg-[var(--wt-elevated)]">
                             <div style={{ width: `${(adv / totalS) * 100}%` }} className="bg-[#16A34A]" />
@@ -1603,7 +1603,7 @@ export function DashboardPage() {
                         {uiPreferences.dashboard.showTopGainersLosers && (
                           <div className="grid grid-cols-2 gap-3 pt-1 border-t border-[var(--wt-border)] text-[11px] font-mono tabular-nums">
                             <div className="space-y-1.5">
-                              <div className="text-[10px] font-sans font-semibold uppercase tracking-[0.05em] text-[#16A34A] dark:text-[#22C55E]">
+                              <div className="text-[10px] font-sans font-semibold uppercase tracking-[0.05em] text-[#166534] dark:text-[#22C55E]">
                                 Top Gainers
                               </div>
                               {(overview?.topGainers ?? []).slice(0, 4).map((g) => (
@@ -1613,12 +1613,12 @@ export function DashboardPage() {
                                   className="flex items-center justify-between hover:text-[var(--wt-blue)]"
                                 >
                                   <span className="font-semibold text-[var(--wt-text)]">{g.symbol}</span>
-                                  <span className="text-[#16A34A] dark:text-[#22C55E]">{formatPct(g.changePct)}</span>
+                                  <span className="text-[#166534] dark:text-[#22C55E]">{formatPct(g.changePct)}</span>
                                 </Link>
                               ))}
                             </div>
                             <div className="space-y-1.5 border-l border-[var(--wt-border)] pl-3">
-                              <div className="text-[10px] font-sans font-semibold uppercase tracking-[0.05em] text-[#DC2626] dark:text-[#EF4444]">
+                              <div className="text-[10px] font-sans font-semibold uppercase tracking-[0.05em] text-[#B91C1C] dark:text-[#F87171]">
                                 Top Losers
                               </div>
                               {(overview?.topLosers ?? []).slice(0, 4).map((l) => (
@@ -1628,7 +1628,7 @@ export function DashboardPage() {
                                   className="flex items-center justify-between hover:text-[var(--wt-blue)]"
                                 >
                                   <span className="font-semibold text-[var(--wt-text)]">{l.symbol}</span>
-                                  <span className="text-[#DC2626] dark:text-[#EF4444]">{formatPct(l.changePct)}</span>
+                                  <span className="text-[#B91C1C] dark:text-[#F87171]">{formatPct(l.changePct)}</span>
                                 </Link>
                               ))}
                             </div>
@@ -1685,11 +1685,11 @@ export function DashboardPage() {
                                     <span
                                       className={`font-mono text-[10.5px] font-bold ${
                                         tx.txType === 'BUY'
-                                          ? 'text-[#3B82F6]'
+                                          ? 'text-[#2563EB] dark:text-[#60A5FA]'
                                           : tx.txType === 'SELL'
-                                            ? 'text-[#EF4444]'
+                                            ? 'text-[#B91C1C] dark:text-[#F87171]'
                                             : tx.txType === 'DIVIDEND'
-                                              ? 'text-[#16A34A]'
+                                              ? 'text-[#166534] dark:text-[#22C55E]'
                                               : 'text-[var(--wt-muted)]'
                                       }`}
                                     >
@@ -1706,7 +1706,7 @@ export function DashboardPage() {
                                 </div>
                                 <div
                                   className={`font-mono tabular-nums font-semibold shrink-0 ${
-                                    isBuyOrOut ? 'text-[var(--wt-text)]' : 'text-[#16A34A] dark:text-[#22C55E]'
+                                    isBuyOrOut ? 'text-[var(--wt-text)]' : 'text-[#166534] dark:text-[#22C55E]'
                                   }`}
                                 >
                                   {formatIDR(gross)}
@@ -1781,8 +1781,8 @@ export function DashboardPage() {
                                 <span
                                   className={`font-mono tabular-nums text-[11px] font-semibold ${
                                     breached
-                                      ? 'text-[#DC2626] dark:text-[#EF4444]'
-                                      : 'text-[#16A34A] dark:text-[#22C55E]'
+                                      ? 'text-[#B91C1C] dark:text-[#F87171]'
+                                      : 'text-[#166534] dark:text-[#22C55E]'
                                   }`}
                                 >
                                   {row.val.toFixed(1)}
@@ -1936,8 +1936,8 @@ export function DashboardPage() {
                                       <td
                                         className={`px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
                                           h.dailyChangePct >= 0
-                                            ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                            : 'text-[#DC2626] dark:text-[#EF4444]'
+                                            ? 'text-[#166534] dark:text-[#22C55E]'
+                                            : 'text-[#B91C1C] dark:text-[#F87171]'
                                         }`}
                                       >
                                         {formatPct(h.dailyChangePct)}
@@ -1948,8 +1948,8 @@ export function DashboardPage() {
                                       <td
                                         className={`px-2 sm:px-3 py-2 sm:py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
                                           h.unrealizedPnl >= 0
-                                            ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                            : 'text-[#DC2626] dark:text-[#EF4444]'
+                                            ? 'text-[#166534] dark:text-[#22C55E]'
+                                            : 'text-[#B91C1C] dark:text-[#F87171]'
                                         }`}
                                       >
                                         <div>{formatIDR(h.unrealizedPnl, true)}</div>
@@ -1984,9 +1984,9 @@ export function DashboardPage() {
                               <div
                                 className={`text-xs font-semibold ${
                                   col.tone === 'pos'
-                                    ? 'text-[#16A34A] dark:text-[#22C55E]'
+                                    ? 'text-[#166534] dark:text-[#22C55E]'
                                     : col.tone === 'neg'
-                                      ? 'text-[#DC2626] dark:text-[#EF4444]'
+                                      ? 'text-[#B91C1C] dark:text-[#F87171]'
                                       : 'text-[var(--wt-blue)]'
                                 }`}
                               >
@@ -2003,8 +2003,8 @@ export function DashboardPage() {
                                   <span
                                     className={`font-mono tabular-nums ${
                                       r.changePct >= 0
-                                        ? 'text-[#16A34A] dark:text-[#22C55E]'
-                                        : 'text-[#DC2626] dark:text-[#EF4444]'
+                                        ? 'text-[#166534] dark:text-[#22C55E]'
+                                        : 'text-[#B91C1C] dark:text-[#F87171]'
                                     }`}
                                   >
                                     {formatPct(r.changePct)}

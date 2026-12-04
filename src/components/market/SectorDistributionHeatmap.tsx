@@ -272,6 +272,8 @@ export function SectorDistributionHeatmap({
           <>
             <div
               ref={containerRef}
+              role="region"
+              aria-label="Visualisasi distribusi dan kinerja sektor industri BEI"
               className="relative w-full overflow-x-auto rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9] dark:bg-[#0B0D13]"
               onMouseLeave={() => {
                 setHoveredCell(null);
@@ -284,8 +286,6 @@ export function SectorDistributionHeatmap({
                   height={matrixSvgHeight}
                   viewBox={`0 0 ${svgWidth} ${matrixSvgHeight}`}
                   className="block select-none"
-                  role="img"
-                  aria-label="Peta panas D3 distribusi gain dan loss harian seluruh sektor industri BEI"
                   data-testid="sector-distribution-svg"
                 >
                   {/* Column Headers (7 Return Distribution Buckets) */}
@@ -638,8 +638,6 @@ export function SectorDistributionHeatmap({
                   height={treemapHeight}
                   viewBox={`0 0 ${treemapWidth} ${treemapHeight}`}
                   className="block select-none"
-                  role="img"
-                  aria-label="Treemap kinerja harian seluruh sektor industri Bursa Efek Indonesia"
                   data-testid="sector-treemap-svg"
                 >
                   {treemapNodes.map((node) => {
@@ -748,7 +746,7 @@ export function SectorDistributionHeatmap({
                     <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
                       {hoveredCell.cell.sectorName}
                     </span>
-                    <span className="font-mono tabular-nums text-[11px] font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] shrink-0">
+                    <span className="font-mono tabular-nums text-[11px] font-semibold text-[#3744D6] dark:text-[#6C7CFF] shrink-0">
                       {hoveredCell.cell.count} emiten
                     </span>
                   </div>
@@ -767,8 +765,8 @@ export function SectorDistributionHeatmap({
                         <span
                           className={`font-mono tabular-nums font-semibold ${
                             st.changePct >= 0
-                              ? 'text-[#0D946C] dark:text-[#1FD195]'
-                              : 'text-[#D63C49] dark:text-[#F05A66]'
+                              ? 'text-[#065F46] dark:text-[#1FD195]'
+                              : 'text-[#B91C1C] dark:text-[#F05A66]'
                           }`}
                         >
                           {formatPct(st.changePct)}
@@ -792,8 +790,8 @@ export function SectorDistributionHeatmap({
                     <span
                       className={`font-mono tabular-nums font-semibold ${
                         hoveredTile.sector.weightedChangePct >= 0
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
-                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
+                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(hoveredTile.sector.weightedChangePct)}
@@ -815,7 +813,7 @@ export function SectorDistributionHeatmap({
                     {hoveredTile.sector.topGainer && (
                       <>
                         <span className="text-[#475569] dark:text-[#8C95AA]">Terkuat</span>
-                        <span className="text-right font-mono tabular-nums text-[#0D946C] dark:text-[#1FD195]">
+                        <span className="text-right font-mono tabular-nums text-[#065F46] dark:text-[#1FD195]">
                           {hoveredTile.sector.topGainer.symbol} {formatPct(hoveredTile.sector.topGainer.changePct)}
                         </span>
                       </>
@@ -842,8 +840,8 @@ export function SectorDistributionHeatmap({
                       <strong
                         className={
                           activeSector.weightedChangePct >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }
                       >
                         {formatPct(activeSector.weightedChangePct)}
@@ -852,7 +850,7 @@ export function SectorDistributionHeatmap({
                     {activeCell && (
                       <>
                         <span className="text-[#475569] dark:text-[#8C95AA]" aria-hidden="true">·</span>
-                        <span className="text-[#4F5FEF] dark:text-[#6C7CFF] font-medium">
+                        <span className="text-[#3744D6] dark:text-[#6C7CFF] font-medium">
                           Rentang {activeCell.bucketLabel} ({activeCell.count} emiten)
                         </span>
                       </>
@@ -861,7 +859,7 @@ export function SectorDistributionHeatmap({
                   <div className="flex items-center gap-3">
                     <Link
                       to="/sectors"
-                      className="text-xs font-medium text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline whitespace-nowrap"
+                      className="text-xs font-medium text-[#3744D6] dark:text-[#6C7CFF] hover:underline whitespace-nowrap"
                     >
                       Buka Intelijen Sektor →
                     </Link>
@@ -889,15 +887,15 @@ export function SectorDistributionHeatmap({
                       to={`/stocks/${st.symbol}`}
                       className="px-2.5 py-1.5 rounded border border-[#E2E7F0] dark:border-[#232A3B] bg-white dark:bg-[#141824] hover:border-[#4F5FEF] dark:hover:border-[#6C7CFF] text-xs flex items-center gap-2 transition-colors"
                     >
-                      <span className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">{st.symbol}</span>
+                      <span className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF]">{st.symbol}</span>
                       <span className="font-mono tabular-nums text-[#475569] dark:text-[#8C95AA]">
                         {formatIDR(st.close)}
                       </span>
                       <span
                         className={`font-mono tabular-nums font-semibold inline-flex items-center ${
                           st.changePct >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         {st.changePct >= 0 ? (

@@ -157,18 +157,18 @@ export function OptimizationPage() {
         <Panel className="xl:col-span-4 p-3.5 space-y-3">
           <SectionHeader title="Konfigurasi Pencarian Parameter" />
           <form onSubmit={handleRunOptimization} className="space-y-2.5 text-xs">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Metode Optimasi</label>
-                <select value={method} onChange={(e) => setMethod(e.target.value as typeof method)} className="wt-select w-full !h-8 text-[11px]">
+                <label htmlFor="opt-method" className="block text-[10px] text-[var(--wt-muted)] mb-1">Metode Optimasi</label>
+                <select id="opt-method" value={method} onChange={(e) => setMethod(e.target.value as typeof method)} className="wt-select w-full !h-8 text-[11px]">
                   <option value="GRID">Grid Search</option>
                   <option value="RANDOM">Random Search</option>
                   <option value="BAYESIAN">Bayesian Adaptive</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Fungsi Objektif</label>
-                <select value={objective} onChange={(e) => setObjective(e.target.value as typeof objective)} className="wt-select w-full !h-8 text-[11px]">
+                <label htmlFor="opt-objective" className="block text-[10px] text-[var(--wt-muted)] mb-1">Fungsi Objektif</label>
+                <select id="opt-objective" value={objective} onChange={(e) => setObjective(e.target.value as typeof objective)} className="wt-select w-full !h-8 text-[11px]">
                   <option value="SHARPE_RATIO">Sharpe Ratio</option>
                   <option value="CAGR">CAGR (%)</option>
                   <option value="CALMAR_RATIO">Calmar Ratio</option>
@@ -179,8 +179,8 @@ export function OptimizationPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Universe BEI</label>
-              <select value={universe} onChange={(e) => setUniverse(e.target.value)} className="wt-select w-full !h-8 text-[11px]">
+              <label htmlFor="opt-universe" className="block text-[10px] text-[var(--wt-muted)] mb-1">Universe BEI</label>
+              <select id="opt-universe" value={universe} onChange={(e) => setUniverse(e.target.value)} className="wt-select w-full !h-8 text-[11px]">
                 <option value="LQ45">LQ45</option>
                 <option value="IDX30">IDX30</option>
                 <option value="BLUE_CHIP">Blue Chip</option>
@@ -190,18 +190,18 @@ export function OptimizationPage() {
             <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-bg)] space-y-2">
               <div className="text-[10.5px] font-semibold">Rentang Fast Period (EMA / Lookback)</div>
               <div className="grid grid-cols-3 gap-1.5">
-                <input type="number" min={2} value={fastMin} onChange={(e) => setFastMin(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Min" />
-                <input type="number" min={5} value={fastMax} onChange={(e) => setFastMax(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Max" />
-                <input type="number" min={1} value={fastStep} onChange={(e) => setFastStep(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Step" />
+                <input aria-label="Fast period minimum" type="number" min={2} value={fastMin} onChange={(e) => setFastMin(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Min" />
+                <input aria-label="Fast period maksimum" type="number" min={5} value={fastMax} onChange={(e) => setFastMax(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Max" />
+                <input aria-label="Fast period step" type="number" min={1} value={fastStep} onChange={(e) => setFastStep(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Step" />
               </div>
             </div>
 
             <div className="p-2.5 rounded border border-[var(--wt-border)] bg-[var(--wt-bg)] space-y-2">
               <div className="text-[10.5px] font-semibold">Rentang Slow Period</div>
               <div className="grid grid-cols-3 gap-1.5">
-                <input type="number" min={10} value={slowMin} onChange={(e) => setSlowMin(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Min" />
-                <input type="number" min={15} value={slowMax} onChange={(e) => setSlowMax(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Max" />
-                <input type="number" min={1} value={slowStep} onChange={(e) => setSlowStep(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Step" />
+                <input aria-label="Slow period minimum" type="number" min={10} value={slowMin} onChange={(e) => setSlowMin(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Min" />
+                <input aria-label="Slow period maksimum" type="number" min={15} value={slowMax} onChange={(e) => setSlowMax(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Max" />
+                <input aria-label="Slow period step" type="number" min={1} value={slowStep} onChange={(e) => setSlowStep(Number(e.target.value))} className="wt-input !h-7 font-mono text-[11px]" placeholder="Step" />
               </div>
             </div>
 
@@ -277,9 +277,9 @@ export function OptimizationPage() {
             columns={[
               { key: 'params', label: 'Parameter', render: (r) => <span className="font-mono font-semibold">{Object.entries(r.params).map(([k, v]) => `${k}=${v}`).join(', ')}</span> },
               { key: 'score', label: 'Objective Score', align: 'right', render: (r) => <strong className="font-mono text-[var(--wt-blue)]">{r.score.toFixed(3)}</strong>, sortValue: (r) => r.score },
-              { key: 'ret', label: 'Return %', align: 'right', render: (r) => <span className={`font-mono ${r.totalReturnPct >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}>{formatPct(r.totalReturnPct)}</span>, sortValue: (r) => r.totalReturnPct },
+              { key: 'ret', label: 'Return %', align: 'right', render: (r) => <span className={`font-mono ${r.totalReturnPct >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}>{formatPct(r.totalReturnPct)}</span>, sortValue: (r) => r.totalReturnPct },
               { key: 'sharpe', label: 'Sharpe', align: 'right', render: (r) => <span className="font-mono">{r.sharpeRatio.toFixed(2)}</span>, sortValue: (r) => r.sharpeRatio },
-              { key: 'dd', label: 'Max DD', align: 'right', render: (r) => <span className="font-mono text-[#EF4444]">{formatPct(r.maxDrawdownPct)}</span>, sortValue: (r) => r.maxDrawdownPct },
+              { key: 'dd', label: 'Max DD', align: 'right', render: (r) => <span className="font-mono text-[#B91C1C] dark:text-[#F87171]">{formatPct(r.maxDrawdownPct)}</span>, sortValue: (r) => r.maxDrawdownPct },
               { key: 'wr', label: 'Win Rate', align: 'right', render: (r) => <span className="font-mono">{r.winRatePct.toFixed(1)}%</span>, sortValue: (r) => r.winRatePct },
               { key: 'trades', label: 'Trades', align: 'right', render: (r) => <span className="font-mono">{r.numTrades}</span>, sortValue: (r) => r.numTrades },
             ]}
@@ -358,20 +358,20 @@ export function WalkForwardPage() {
           <SectionHeader title="Konfigurasi Multi-Fold WFA" />
           <form onSubmit={handleRunWf} className="space-y-2.5 text-xs">
             <div>
-              <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Mode Jendela</label>
-              <select value={windowMode} onChange={(e) => setWindowMode(e.target.value as typeof windowMode)} className="wt-select w-full !h-8 text-[11px]">
+              <label htmlFor="wf-mode" className="block text-[10px] text-[var(--wt-muted)] mb-1">Mode Jendela</label>
+              <select id="wf-mode" value={windowMode} onChange={(e) => setWindowMode(e.target.value as typeof windowMode)} className="wt-select w-full !h-8 text-[11px]">
                 <option value="ROLLING">Rolling Window (Adaptif Rezim)</option>
                 <option value="EXPANDING">Expanding Window (Anchored)</option>
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Jumlah Fold</label>
-                <input type="number" min={2} max={8} value={foldsCount} onChange={(e) => setFoldsCount(Number(e.target.value) || 4)} className="wt-input w-full !h-8 font-mono text-[11px]" />
+                <label htmlFor="wf-folds" className="block text-[10px] text-[var(--wt-muted)] mb-1">Jumlah Fold</label>
+                <input id="wf-folds" type="number" min={2} max={8} value={foldsCount} onChange={(e) => setFoldsCount(Number(e.target.value) || 4)} className="wt-input w-full !h-8 font-mono text-[11px]" />
               </div>
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Universe</label>
-                <select value={universe} onChange={(e) => setUniverse(e.target.value)} className="wt-select w-full !h-8 text-[11px]">
+                <label htmlFor="wf-universe" className="block text-[10px] text-[var(--wt-muted)] mb-1">Universe</label>
+                <select id="wf-universe" value={universe} onChange={(e) => setUniverse(e.target.value)} className="wt-select w-full !h-8 text-[11px]">
                   <option value="LQ45">LQ45</option>
                   <option value="IDX30">IDX30</option>
                   <option value="BLUE_CHIP">Blue Chip</option>
@@ -379,8 +379,8 @@ export function WalkForwardPage() {
               </div>
             </div>
             <div>
-              <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Objektif Optimasi per Fold</label>
-              <select value={objective} onChange={(e) => setObjective(e.target.value as typeof objective)} className="wt-select w-full !h-8 text-[11px]">
+              <label htmlFor="wf-objective" className="block text-[10px] text-[var(--wt-muted)] mb-1">Objektif Optimasi per Fold</label>
+              <select id="wf-objective" value={objective} onChange={(e) => setObjective(e.target.value as typeof objective)} className="wt-select w-full !h-8 text-[11px]">
                 <option value="SHARPE_RATIO">Sharpe Ratio</option>
                 <option value="CAGR">CAGR (%)</option>
                 <option value="CALMAR_RATIO">Calmar Ratio</option>
@@ -417,7 +417,7 @@ export function WalkForwardPage() {
               />
 
               {latestWalkForward.summary.warnings.length > 0 && (
-                <Panel className="p-2.5 flex items-center gap-2 text-xs text-[#D97706] dark:text-[#F59E0B]">
+                <Panel className="p-2.5 flex items-center gap-2 text-xs text-[#92400E] dark:text-[#F59E0B]">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>{latestWalkForward.summary.warnings.join(' · ')}</span>
                 </Panel>
@@ -453,7 +453,7 @@ export function WalkForwardPage() {
               { key: 'params', label: 'Param Optimal', render: (r) => <span className="font-mono">{Object.entries(r.optimalParams).map(([k, v]) => `${k}=${v}`).join(', ')}</span> },
               { key: 'isRet', label: 'IS Ret', align: 'right', render: (r) => <span className="font-mono">{formatPct(r.inSampleReturnPct)}</span>, sortValue: (r) => r.inSampleReturnPct },
               { key: 'valRet', label: 'Val Ret', align: 'right', render: (r) => <span className="font-mono">{formatPct(r.validationReturnPct)}</span>, sortValue: (r) => r.validationReturnPct },
-              { key: 'oosRet', label: 'OOS Ret', align: 'right', render: (r) => <strong className={`font-mono ${r.outOfSampleReturnPct >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}>{formatPct(r.outOfSampleReturnPct)}</strong>, sortValue: (r) => r.outOfSampleReturnPct },
+              { key: 'oosRet', label: 'OOS Ret', align: 'right', render: (r) => <strong className={`font-mono ${r.outOfSampleReturnPct >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}>{formatPct(r.outOfSampleReturnPct)}</strong>, sortValue: (r) => r.outOfSampleReturnPct },
               { key: 'oosSh', label: 'OOS Sharpe', align: 'right', render: (r) => <span className="font-mono">{r.outOfSampleSharpe.toFixed(2)}</span>, sortValue: (r) => r.outOfSampleSharpe },
             ]}
           />

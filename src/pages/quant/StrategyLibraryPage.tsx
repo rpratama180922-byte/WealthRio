@@ -113,6 +113,7 @@ export function StrategyLibraryPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari strategi (MA Crossover, RSI, Supertrend...)"
+            aria-label="Cari strategi kuantitatif"
             className="wt-input w-full pl-8 !h-8 text-xs"
           />
         </div>
@@ -280,7 +281,8 @@ export function StrategyLibraryPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(item)}
-                      className="p-1.5 rounded text-[var(--wt-muted)] hover:text-[#EF4444]"
+                      aria-label={`Hapus strategi ${item.name}`}
+                      className="p-1.5 rounded text-[var(--wt-muted)] hover:text-[#DC2626] dark:hover:text-[#F87171]"
                       title="Hapus strategi"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

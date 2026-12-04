@@ -502,7 +502,7 @@ export function ValuationPage() {
               <div className="p-4 space-y-4 text-xs">
                 {baseDcf.status === 'INSUFFICIENT_DATA' ? (
                   <div className="p-3.5 rounded-md border border-[#D97706]/40 dark:border-[#E5A93B]/40 bg-[#D97706]/8 dark:bg-[#E5A93B]/10 flex items-start gap-2.5">
-                    <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0 mt-0.5" />
                     <div>
                       <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Model DCF Tidak Dapat Dihitung</div>
                       <p className="mt-1 text-[#475569] dark:text-[#8C95AA]">{baseDcf.reason}</p>
@@ -519,14 +519,14 @@ export function ValuationPage() {
                         <div key={sc.label} className="p-3">
                           <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{sc.label}</div>
                           <div className="text-[10px] text-[#475569] dark:text-[#8C95AA] mt-0.5">{sc.note}</div>
-                          <div className="font-mono tabular-nums text-base font-bold mt-1.5 text-[#4F5FEF] dark:text-[#6C7CFF]">
+                          <div className="font-mono tabular-nums text-base font-bold mt-1.5 text-[#3744D6] dark:text-[#6C7CFF]">
                             {formatIDR(sc.res.intrinsicValuePerShare)}
                           </div>
                           <div
                             className={`font-mono tabular-nums text-[11px] mt-0.5 ${
                               (sc.res.marginOfSafetyPct ?? 0) >= 0
-                                ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                : 'text-[#D63C49] dark:text-[#F05A66]'
+                                ? 'text-[#065F46] dark:text-[#1FD195]'
+                                : 'text-[#B91C1C] dark:text-[#F05A66]'
                             }`}
                           >
                             MoS: {formatPct(sc.res.marginOfSafetyPct)}
@@ -614,8 +614,8 @@ export function ValuationPage() {
                                       key={tg}
                                       className={`px-3 py-2 text-right font-mono tabular-nums ${tintClass} ${
                                         isUndervalued
-                                          ? 'text-[#0D946C] dark:text-[#1FD195] font-semibold'
-                                          : 'text-[#D63C49] dark:text-[#F05A66]'
+                                          ? 'text-[#065F46] dark:text-[#1FD195] font-semibold'
+                                          : 'text-[#B91C1C] dark:text-[#F05A66]'
                                       }`}
                                     >
                                       {formatIDR(val)}
@@ -669,7 +669,7 @@ export function ValuationPage() {
                   <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">1. Reverse DCF (Implied Growth)</div>
                   {extendedSuite.reverseDcf.status === 'VALID' ? (
                     <>
-                      <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                      <div className="font-mono tabular-nums text-base font-bold text-[#3744D6] dark:text-[#8D9BFF]">
                         {extendedSuite.reverseDcf.impliedGrowth5yPct?.toFixed(1)}% / thn
                       </div>
                       <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
@@ -681,7 +681,7 @@ export function ValuationPage() {
                       </p>
                     </>
                   ) : (
-                    <p className="text-[10px] text-[#D97706] dark:text-[#E5A93B]">{extendedSuite.reverseDcf.reason}</p>
+                    <p className="text-[10px] text-[#92400E] dark:text-[#E5A93B]">{extendedSuite.reverseDcf.reason}</p>
                   )}
                 </div>
 
@@ -690,7 +690,7 @@ export function ValuationPage() {
                   <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">2. Buffett Owner Earnings</div>
                   {extendedSuite.ownerEarnings.status === 'VALID' ? (
                     <>
-                      <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                      <div className="font-mono tabular-nums text-base font-bold text-[#3744D6] dark:text-[#8D9BFF]">
                         {formatIDR(extendedSuite.ownerEarnings.fairValueYieldAdjusted)}
                       </div>
                       <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
@@ -699,8 +699,8 @@ export function ValuationPage() {
                       <div
                         className={`text-[11px] font-mono font-semibold ${
                           (extendedSuite.ownerEarnings.upsidePct ?? 0) >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         Upside: {formatPct(extendedSuite.ownerEarnings.upsidePct)}
@@ -716,7 +716,7 @@ export function ValuationPage() {
                   <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">3. Ohlson Residual Income</div>
                   {extendedSuite.residualIncome.status === 'VALID' ? (
                     <>
-                      <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                      <div className="font-mono tabular-nums text-base font-bold text-[#3744D6] dark:text-[#8D9BFF]">
                         {formatIDR(extendedSuite.residualIncome.fairValuePerShare)}
                       </div>
                       <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
@@ -725,8 +725,8 @@ export function ValuationPage() {
                       <div
                         className={`text-[11px] font-mono font-semibold ${
                           (extendedSuite.residualIncome.upsidePct ?? 0) >= 0
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
-                            : 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
+                            : 'text-[#B91C1C] dark:text-[#F05A66]'
                         }`}
                       >
                         Upside: {formatPct(extendedSuite.residualIncome.upsidePct)}
@@ -742,7 +742,7 @@ export function ValuationPage() {
                   <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">4. Graham &amp; Asset Floor</div>
                   {extendedSuite.grahamFloor.status === 'VALID' ? (
                     <>
-                      <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                      <div className="font-mono tabular-nums text-base font-bold text-[#3744D6] dark:text-[#8D9BFF]">
                         {formatIDR(extendedSuite.grahamFloor.grahamNumber)}
                       </div>
                       <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
@@ -840,13 +840,13 @@ export function ValuationPage() {
                     <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Two-Stage DDM</div>
                     {twoStageDdm.status === 'VALID' ? (
                       <>
-                        <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                        <div className="font-mono tabular-nums text-base font-bold text-[#3744D6] dark:text-[#8D9BFF]">
                           {formatIDR(twoStageDdm.fairValuePerShare)}
                         </div>
                         <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
                           PV Tahap 1: {formatIDR(twoStageDdm.pvStage1)} · PV Terminal: {formatIDR(twoStageDdm.pvTerminal)}
                         </div>
-                        <div className={`text-[11px] font-mono font-semibold ${(twoStageDdm.upsidePct ?? 0) >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'}`}>
+                        <div className={`text-[11px] font-mono font-semibold ${(twoStageDdm.upsidePct ?? 0) >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'}`}>
                           Upside: {formatPct(twoStageDdm.upsidePct)}
                         </div>
                       </>
@@ -859,13 +859,13 @@ export function ValuationPage() {
                     <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Adjusted Present Value (APV)</div>
                     {apvVal.status === 'VALID' ? (
                       <>
-                        <div className="font-mono tabular-nums text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                        <div className="font-mono tabular-nums text-base font-bold text-[#3744D6] dark:text-[#8D9BFF]">
                           {formatIDR(apvVal.fairValuePerShare)}
                         </div>
                         <div className="text-[10px] font-mono text-[#475569] dark:text-[#8C95AA]">
                           Tax Shield: {formatCompactIDR(apvVal.pvTaxShield)} · Distress: -{formatCompactIDR(apvVal.expectedDistressCost)}
                         </div>
-                        <div className={`text-[11px] font-mono font-semibold ${(apvVal.upsidePct ?? 0) >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'}`}>
+                        <div className={`text-[11px] font-mono font-semibold ${(apvVal.upsidePct ?? 0) >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'}`}>
                           Upside: {formatPct(apvVal.upsidePct)}
                         </div>
                       </>
@@ -946,7 +946,7 @@ export function ValuationPage() {
                       <td className="px-4 py-2.5">
                         <Link
                           to={`/stocks/${p.symbol}`}
-                          className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                          className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                         >
                           {p.symbol}
                         </Link>
@@ -956,7 +956,7 @@ export function ValuationPage() {
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">{p.ratios?.pbv ? `${p.ratios.pbv.toFixed(2)}x` : '—'}</td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">{p.ratios?.roePct ? `${p.ratios.roePct.toFixed(1)}%` : '—'}</td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">{p.ratios?.der !== null && p.ratios?.der !== undefined ? `${p.ratios.der.toFixed(2)}x` : '—'}</td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#0D946C] dark:text-[#1FD195]">
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#065F46] dark:text-[#1FD195]">
                         {p.ratios?.dividendYieldPct ? `${p.ratios.dividendYieldPct.toFixed(2)}%` : '—'}
                       </td>
                     </tr>
@@ -985,7 +985,7 @@ function StructuredAnalysisView({ content }: { content: string }) {
           return (
             <h3
               key={idx}
-              className="font-heading text-[13px] font-semibold text-[#4F5FEF] dark:text-[#8D9BFF] pt-2.5 pb-1 border-b border-[#E2E7F0] dark:border-[#232A3B]"
+              className="font-heading text-[13px] font-semibold text-[#3744D6] dark:text-[#8D9BFF] pt-2.5 pb-1 border-b border-[#E2E7F0] dark:border-[#232A3B]"
             >
               {line.replace(/^###\s+/, '')}
             </h3>
@@ -1004,7 +1004,7 @@ function StructuredAnalysisView({ content }: { content: string }) {
         if (line.startsWith('- ') || line.startsWith('* ')) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-2">
-              <span className="text-[#6C7CFF] font-bold mt-0.5">•</span>
+              <span className="text-[#3744D6] dark:text-[#6C7CFF] font-bold mt-0.5">•</span>
               <span className="text-[#334155] dark:text-[#CBD5E1]">{line.slice(2).replace(/\*\*/g, '')}</span>
             </div>
           );
@@ -1192,11 +1192,11 @@ export function ResearchPage() {
                 </p>
                 <p>
                   Sementara itu, seluruh metrik kuantitatif, rasio historis 4 tahun, dan valuasi DCF/DDM emiten dapat langsung ditinjau di{' '}
-                  <Link to={`/stocks/${symbol}`} className="text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline font-medium">
+                  <Link to={`/stocks/${symbol}`} className="text-[#3744D6] dark:text-[#6C7CFF] hover:underline font-medium">
                     Terminal Emiten {symbol}
                   </Link>{' '}
                   dan{' '}
-                  <Link to={`/valuation?symbol=${symbol}`} className="text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline font-medium">
+                  <Link to={`/valuation?symbol=${symbol}`} className="text-[#3744D6] dark:text-[#6C7CFF] hover:underline font-medium">
                     Lab Valuasi
                   </Link>
                   .

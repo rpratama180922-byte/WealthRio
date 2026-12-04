@@ -319,13 +319,13 @@ export function AcademicResearchLabPage() {
             />
 
             <div className="p-4 space-y-4 text-xs">
-              <div className="p-3 rounded-xl bg-[#F1F4F9] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] font-mono text-[12px] text-[#4F5FEF] dark:text-[#8D9BFF] break-words">
+              <div className="p-3 rounded-xl bg-[#F1F4F9] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] font-mono text-[12px] text-[#3744D6] dark:text-[#8D9BFF] break-words">
                 {activeEntry.formulaDisplay}
               </div>
 
               <div className="space-y-1.5">
                 <div className="font-heading font-semibold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-                  <GraduationCap className="w-4 h-4 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                  <GraduationCap className="w-4 h-4 text-[#3744D6] dark:text-[#8D9BFF]" />
                   <span>Penjelasan Intuitif</span>
                 </div>
                 <p className="text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
@@ -348,7 +348,7 @@ export function AcademicResearchLabPage() {
                   <tbody>
                     {activeEntry.variablesLegend.map((v) => (
                       <tr key={v.symbol} className="border-b last:border-b-0 border-[#E2E7F0]/60 dark:border-[#232A3B]/60">
-                        <td className="py-1.5 pr-3 font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">{v.symbol}</td>
+                        <td className="py-1.5 pr-3 font-mono font-semibold text-[#3744D6] dark:text-[#8D9BFF]">{v.symbol}</td>
                         <td className="py-1.5 pr-3">{v.meaning}</td>
                         <td className="py-1.5 text-right font-mono text-[#475569] dark:text-[#8C95AA]">{v.unit}</td>
                       </tr>
@@ -364,7 +364,7 @@ export function AcademicResearchLabPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="p-3 rounded-lg border border-[#E2E7F0] dark:border-[#232A3B]">
-                  <div className="font-semibold text-[#0D946C] dark:text-[#1FD195] mb-1">Asumsi Utama</div>
+                  <div className="font-semibold text-[#065F46] dark:text-[#1FD195] mb-1">Asumsi Utama</div>
                   <ul className="list-disc pl-4 space-y-1 text-[#475569] dark:text-[#8C95AA]">
                     {activeEntry.assumptions.map((a, i) => (
                       <li key={i}>{a}</li>
@@ -372,7 +372,7 @@ export function AcademicResearchLabPage() {
                   </ul>
                 </div>
                 <div className="p-3 rounded-lg border border-[#E2E7F0] dark:border-[#232A3B]">
-                  <div className="font-semibold text-[#D97706] dark:text-[#E5A93B] mb-1">Keterbatasan &amp; Risiko Model</div>
+                  <div className="font-semibold text-[#92400E] dark:text-[#E5A93B] mb-1">Keterbatasan &amp; Risiko Model</div>
                   <ul className="list-disc pl-4 space-y-1 text-[#475569] dark:text-[#8C95AA]">
                     {activeEntry.limitations.map((l, i) => (
                       <li key={i}>{l}</li>
@@ -394,7 +394,7 @@ export function AcademicResearchLabPage() {
               title="Kalkulator Formula Interaktif (Terhubung Katalog BEI)"
               actions={
                 <div className="flex items-center gap-2">
-                  <Calculator className="w-3.5 h-3.5 text-[#4F5FEF] dark:text-[#8D9BFF]" />
+                  <Calculator className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#8D9BFF]" />
                   <select
                     aria-label="Isi parameter kalkulator dari emiten BEI"
                     value={prefillSymbol}

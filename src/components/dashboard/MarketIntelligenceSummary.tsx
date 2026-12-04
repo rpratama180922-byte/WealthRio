@@ -44,15 +44,15 @@ const FOCUS_OPTIONS: Array<{ id: StrategyFocusMode; label: string }> = [
 ];
 
 function sentimentToneClass(label: MarketSentimentLabel): string {
-  if (label === 'Optimis Konstruktif') return 'text-[#0D946C] dark:text-[#1FD195]';
-  if (label === 'Waspada Defensif') return 'text-[#D63C49] dark:text-[#F05A66]';
-  return 'text-[#D97706] dark:text-[#E5A93B]';
+  if (label === 'Optimis Konstruktif') return 'text-[#065F46] dark:text-[#1FD195]';
+  if (label === 'Waspada Defensif') return 'text-[#B91C1C] dark:text-[#F05A66]';
+  return 'text-[#92400E] dark:text-[#E5A93B]';
 }
 
 function impactToneClass(direction: InstrumentImpactDirection): string {
-  if (direction === 'Positif') return 'text-[#0D946C] dark:text-[#1FD195]';
-  if (direction === 'Tekanan') return 'text-[#D63C49] dark:text-[#F05A66]';
-  return 'text-[#D97706] dark:text-[#E5A93B]';
+  if (direction === 'Positif') return 'text-[#065F46] dark:text-[#1FD195]';
+  if (direction === 'Tekanan') return 'text-[#B91C1C] dark:text-[#F05A66]';
+  return 'text-[#92400E] dark:text-[#E5A93B]';
 }
 
 export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligenceSummaryProps) {
@@ -256,7 +256,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                   disabled={generating}
                   className={`h-7 px-2.5 rounded text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C7CFF]/40 cursor-pointer ${
                     focusMode === opt.id
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -297,14 +297,14 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
           className="mx-4 mt-4 px-3.5 py-2.5 rounded-lg border border-[#E5A93B]/50 bg-[#E5A93B]/10 flex items-center justify-between gap-3 text-xs text-[#0F172A] dark:text-[#F1F5F9]"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-[#D97706] dark:text-[#E5A93B] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#92400E] dark:text-[#E5A93B] shrink-0" />
             <span>{errorMsg || summaryData?.notice}</span>
           </div>
           <button
             type="button"
             onClick={() => void requestSummary(true, focusMode)}
             disabled={generating}
-            className="text-xs font-semibold text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-xs font-semibold text-[#3744D6] dark:text-[#8D9BFF] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             Coba Lagi
           </button>
@@ -312,7 +312,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
       )}
 
       {(checking || generating) && !summaryData ? (
-        <div className="p-4 space-y-3" aria-busy="true" aria-label="Menyusun Market Intelligence Summary">
+        <div role="status" className="p-4 space-y-3" aria-busy="true" aria-label="Menyusun Market Intelligence Summary">
           <div className="h-4 w-56 rounded bg-[#E2E7F0] dark:bg-[#1B2030] animate-pulse" />
           <div className="h-5 w-4/5 rounded bg-[#E2E7F0] dark:bg-[#1B2030] animate-pulse" />
           <div className="space-y-1.5">
@@ -392,10 +392,10 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                   {summaryData.sourceDigest.map((item, idx) => {
                     const nTone =
                       item.sentiment === 'Positif'
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
                         : item.sentiment === 'Negatif'
-                          ? 'text-[#D63C49] dark:text-[#F05A66]'
-                          : 'text-[#D97706] dark:text-[#E5A93B]';
+                          ? 'text-[#B91C1C] dark:text-[#F05A66]'
+                          : 'text-[#92400E] dark:text-[#E5A93B]';
                     return (
                       <li
                         key={`${item.sourceName}-${idx}`}
@@ -405,7 +405,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
                             <span className="text-[#0F172A] dark:text-[#F1F5F9]">{item.sourceName}</span>
                             <span className="text-[#94A3B8]" aria-hidden="true">·</span>
-                            <span className="text-[#4F5FEF] dark:text-[#8D9BFF]">{item.topicTag}</span>
+                            <span className="text-[#3744D6] dark:text-[#8D9BFF]">{item.topicTag}</span>
                             <span className="text-[#94A3B8]" aria-hidden="true">·</span>
                             <span className={nTone}>{item.sentiment}</span>
                           </div>
@@ -414,7 +414,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                               href={item.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline shrink-0"
+                              className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#3744D6] dark:text-[#8D9BFF] hover:underline shrink-0"
                               title={`Buka artikel asli di ${item.domain}`}
                             >
                               <span>{item.domain}</span>
@@ -435,10 +435,10 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                   {summaryData.idxNewsHighlights.map((news, idx) => {
                     const nTone =
                       news.sentiment === 'Positif'
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
                         : news.sentiment === 'Negatif'
-                          ? 'text-[#D63C49] dark:text-[#F05A66]'
-                          : 'text-[#D97706] dark:text-[#E5A93B]';
+                          ? 'text-[#B91C1C] dark:text-[#F05A66]'
+                          : 'text-[#92400E] dark:text-[#E5A93B]';
                     return (
                       <li key={idx} className="text-xs leading-relaxed space-y-0.5">
                         <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
@@ -448,7 +448,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                               <span className="text-[#94A3B8]" aria-hidden="true">·</span>
                             </>
                           )}
-                          <span className="text-[#4F5FEF] dark:text-[#8D9BFF]">{news.sectorTag}</span>
+                          <span className="text-[#3744D6] dark:text-[#8D9BFF]">{news.sectorTag}</span>
                           <span className="text-[#94A3B8]" aria-hidden="true">·</span>
                           <span className={nTone}>{news.sentiment}</span>
                         </div>
@@ -482,7 +482,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                 <ul className="space-y-2.5">
                   {summaryData.strategyRecommendations.map((rec, idx) => (
                     <li key={idx} className="flex items-start gap-2.5 text-xs leading-relaxed">
-                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#0D946C] dark:text-[#1FD195] shrink-0 mt-0.5">
+                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#065F46] dark:text-[#1FD195] shrink-0 mt-0.5">
                         {String(idx + 1).padStart(2, '0')}.
                       </span>
                       <div className="space-y-0.5 min-w-0">
@@ -521,7 +521,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
               </div>
               <Link
                 to="/holdings"
-                className="text-[11px] font-medium text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline whitespace-nowrap"
+                className="text-[11px] font-medium text-[#3744D6] dark:text-[#8D9BFF] hover:underline whitespace-nowrap"
               >
                 Kelola Posisi Portofolio →
               </Link>
@@ -547,7 +547,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                             <button
                               type="button"
                               onClick={() => onSelectSymbol(imp.symbol)}
-                              className="font-mono font-bold text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline cursor-pointer text-left"
+                              className="font-mono font-bold text-[#3744D6] dark:text-[#8D9BFF] hover:underline cursor-pointer text-left"
                               title={`Tampilkan grafik ${imp.symbol} di dasbor`}
                             >
                               {imp.symbol}
@@ -555,7 +555,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                           ) : (
                             <Link
                               to={`/stocks/${imp.symbol}`}
-                              className="font-mono font-bold text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline"
+                              className="font-mono font-bold text-[#3744D6] dark:text-[#8D9BFF] hover:underline"
                             >
                               {imp.symbol}
                             </Link>
@@ -615,7 +615,7 @@ export function MarketIntelligenceSummary({ onSelectSymbol }: MarketIntelligence
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline truncate max-w-[260px]"
+                    className="inline-flex items-center gap-1 text-[#3744D6] dark:text-[#8D9BFF] hover:underline truncate max-w-[260px]"
                     title={src.title}
                   >
                     <span className="truncate">{src.title}</span>

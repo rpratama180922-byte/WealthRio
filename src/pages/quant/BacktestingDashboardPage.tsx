@@ -199,10 +199,11 @@ export function BacktestingDashboardPage() {
             meta={[useActiveDslInBacktest ? activeStrategy.name : strategyMode, `${activeTimeframe}`]}
           />
           <form onSubmit={handleRunBacktest} className="space-y-2.5 text-xs">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Mode Backtest</label>
+                <label htmlFor="bt-mode" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Mode Backtest</label>
                 <select
+                  id="bt-mode"
                   value={mode}
                   onChange={(e) => setMode(e.target.value as typeof mode)}
                   className="wt-select w-full !h-8 text-[11px]"
@@ -214,8 +215,9 @@ export function BacktestingDashboardPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Timeframe Bar</label>
+                <label htmlFor="bt-timeframe" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Timeframe Bar</label>
                 <select
+                  id="bt-timeframe"
                   value={activeTimeframe}
                   onChange={(e) => setActiveTimeframe(e.target.value as '1D' | '1W' | '1M')}
                   className="wt-select w-full !h-8 text-[11px]"
@@ -227,10 +229,11 @@ export function BacktestingDashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Sumber Aturan Strategi</label>
+                <label htmlFor="bt-strategy-mode" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Sumber Aturan Strategi</label>
                 <select
+                  id="bt-strategy-mode"
                   value={strategyMode}
                   onChange={(e) => setStrategyMode(e.target.value as typeof strategyMode)}
                   className="wt-select w-full !h-8 text-[11px]"
@@ -245,8 +248,9 @@ export function BacktestingDashboardPage() {
 
               {mode === 'SINGLE_ASSET' ? (
                 <div>
-                  <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Ticker BEI</label>
+                  <label htmlFor="bt-symbol" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Ticker BEI</label>
                   <select
+                    id="bt-symbol"
                     value={activeSymbol}
                     onChange={(e) => setActiveSymbol(e.target.value)}
                     className="wt-select w-full !h-8 font-mono text-[11px]"
@@ -260,8 +264,9 @@ export function BacktestingDashboardPage() {
                 </div>
               ) : (
                 <div>
-                  <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Universe BEI</label>
+                  <label htmlFor="bt-universe" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Universe BEI</label>
                   <select
+                    id="bt-universe"
                     value={universe}
                     onChange={(e) => setUniverse(e.target.value as typeof universe)}
                     className="wt-select w-full !h-8 text-[11px]"
@@ -275,10 +280,11 @@ export function BacktestingDashboardPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Tanggal Mulai</label>
+                <label htmlFor="bt-start-date" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Tanggal Mulai</label>
                 <input
+                  id="bt-start-date"
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
@@ -286,8 +292,9 @@ export function BacktestingDashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Tanggal Akhir</label>
+                <label htmlFor="bt-end-date" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Tanggal Akhir</label>
                 <input
+                  id="bt-end-date"
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
@@ -296,10 +303,11 @@ export function BacktestingDashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Modal Awal (IDR)</label>
+                <label htmlFor="bt-initial-capital" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Modal Awal (IDR)</label>
                 <input
+                  id="bt-initial-capital"
                   type="number"
                   min={1000000}
                   step={1000000}
@@ -309,8 +317,9 @@ export function BacktestingDashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Top-Up Bulanan (IDR)</label>
+                <label htmlFor="bt-monthly-topup" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Top-Up Bulanan (IDR)</label>
                 <input
+                  id="bt-monthly-topup"
                   type="number"
                   min={0}
                   step={500000}
@@ -321,10 +330,11 @@ export function BacktestingDashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Execution Timing</label>
+                <label htmlFor="bt-exec-timing" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Execution Timing</label>
                 <select
+                  id="bt-exec-timing"
                   value={executionTiming}
                   onChange={(e) => setExecutionTiming(e.target.value as typeof executionTiming)}
                   className="wt-select w-full !h-8 text-[11px]"
@@ -334,8 +344,9 @@ export function BacktestingDashboardPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Tipe Order</label>
+                <label htmlFor="bt-order-type" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Tipe Order</label>
                 <select
+                  id="bt-order-type"
                   value={orderType}
                   onChange={(e) => setOrderType(e.target.value as typeof orderType)}
                   className="wt-select w-full !h-8 text-[11px]"
@@ -348,16 +359,17 @@ export function BacktestingDashboardPage() {
             </div>
 
             {executionTiming === 'SAME_BAR_CLOSE' && (
-              <div className="p-2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[10.5px] text-[#D97706] dark:text-[#F59E0B] flex items-start gap-1.5">
+              <div className="p-2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[10.5px] text-[#92400E] dark:text-[#F59E0B] flex items-start gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>Mode Same-Bar Close berisiko optimistic bias. Gunakan Next Bar Open untuk validasi produksi.</span>
               </div>
             )}
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Position Sizing</label>
+                <label htmlFor="bt-pos-sizing" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Position Sizing</label>
                 <select
+                  id="bt-pos-sizing"
                   value={positionSizing}
                   onChange={(e) => setPositionSizing(e.target.value as typeof positionSizing)}
                   className="wt-select w-full !h-8 text-[11px]"
@@ -371,8 +383,9 @@ export function BacktestingDashboardPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">% Ekuitas / Posisi</label>
+                <label htmlFor="bt-pct-equity" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">% Ekuitas / Posisi</label>
                 <input
+                  id="bt-pct-equity"
                   type="number"
                   min={5}
                   max={100}
@@ -382,8 +395,9 @@ export function BacktestingDashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Maks Posisi</label>
+                <label htmlFor="bt-max-positions" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Maks Posisi</label>
                 <input
+                  id="bt-max-positions"
                   type="number"
                   min={1}
                   max={25}
@@ -395,10 +409,11 @@ export function BacktestingDashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Rebalance</label>
+                <label htmlFor="bt-rebalance" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Rebalance</label>
                 <select
+                  id="bt-rebalance"
                   value={rebalancingFreq}
                   onChange={(e) => setRebalancingFreq(e.target.value as typeof rebalancingFreq)}
                   className="wt-select w-full !h-8 text-[10.5px]"
@@ -410,8 +425,9 @@ export function BacktestingDashboardPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Fee Beli bps</label>
+                <label htmlFor="bt-buy-fee" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Fee Beli bps</label>
                 <input
+                  id="bt-buy-fee"
                   type="number"
                   min={0}
                   max={100}
@@ -421,8 +437,9 @@ export function BacktestingDashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Fee Jual bps</label>
+                <label htmlFor="bt-sell-fee" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Fee Jual bps</label>
                 <input
+                  id="bt-sell-fee"
                   type="number"
                   min={0}
                   max={100}
@@ -432,8 +449,9 @@ export function BacktestingDashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Slippage bps</label>
+                <label htmlFor="bt-slippage" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Slippage bps</label>
                 <input
+                  id="bt-slippage"
                   type="number"
                   min={0}
                   max={100}
@@ -444,8 +462,9 @@ export function BacktestingDashboardPage() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-[11px] text-[var(--wt-muted)] cursor-pointer pt-0.5">
+            <label htmlFor="bt-run-async" className="flex items-center gap-2 text-[11px] text-[var(--wt-muted)] cursor-pointer pt-0.5">
               <input
+                id="bt-run-async"
                 type="checkbox"
                 checked={runAsync}
                 onChange={(e) => setRunAsync(e.target.checked)}
@@ -571,7 +590,7 @@ export function BacktestingDashboardPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs font-semibold text-[var(--wt-text)]">
                       <CheckCircle2
-                        className={`w-4 h-4 ${rec.reconciled ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}
+                        className={`w-4 h-4 ${rec.reconciled ? 'text-[#166534]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}
                       />
                       <span>Rekonsiliasi Akuntansi Portofolio</span>
                     </div>
@@ -582,26 +601,26 @@ export function BacktestingDashboardPage() {
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] font-mono tabular-nums">
                     <div className="p-2 rounded bg-[var(--wt-bg)] border border-[var(--wt-border)]">
-                      <div className="text-[9.5px] text-[var(--wt-muted)]">Modal + Top-Up</div>
+                      <div className="text-[10px] text-[var(--wt-muted)]">Modal + Top-Up</div>
                       <div className="font-semibold">{formatCompactIDR(rec.initialCapital + rec.extraContributed)}</div>
                     </div>
                     <div className="p-2 rounded bg-[var(--wt-bg)] border border-[var(--wt-border)]">
-                      <div className="text-[9.5px] text-[var(--wt-muted)]">Realized Gross P/L</div>
-                      <div className={rec.realizedGrossPnl >= 0 ? 'text-[#16A34A] font-semibold' : 'text-[#EF4444] font-semibold'}>
+                      <div className="text-[10px] text-[var(--wt-muted)]">Realized Gross P/L</div>
+                      <div className={rec.realizedGrossPnl >= 0 ? 'text-[#166534] dark:text-[#22C55E] font-semibold' : 'text-[#B91C1C] dark:text-[#F87171] font-semibold'}>
                         {formatCompactIDR(rec.realizedGrossPnl)}
                       </div>
                     </div>
                     <div className="p-2 rounded bg-[var(--wt-bg)] border border-[var(--wt-border)]">
-                      <div className="text-[9.5px] text-[var(--wt-muted)]">Unrealized P/L</div>
+                      <div className="text-[10px] text-[var(--wt-muted)]">Unrealized P/L</div>
                       <div className="font-semibold">{formatCompactIDR(rec.unrealizedPnl)}</div>
                     </div>
                     <div className="p-2 rounded bg-[var(--wt-bg)] border border-[var(--wt-border)]">
-                      <div className="text-[9.5px] text-[var(--wt-muted)]">Dividen Bersih</div>
-                      <div className="text-[#16A34A] font-semibold">+{formatCompactIDR(rec.netDividends)}</div>
+                      <div className="text-[10px] text-[var(--wt-muted)]">Dividen Bersih</div>
+                      <div className="text-[#166534] dark:text-[#22C55E] font-semibold">+{formatCompactIDR(rec.netDividends)}</div>
                     </div>
                     <div className="p-2 rounded bg-[var(--wt-bg)] border border-[var(--wt-border)]">
-                      <div className="text-[9.5px] text-[var(--wt-muted)]">Total Fee & Pajak</div>
-                      <div className="text-[#EF4444] font-semibold">-{formatCompactIDR(rec.totalFeesPaid)}</div>
+                      <div className="text-[10px] text-[var(--wt-muted)]">Total Fee & Pajak</div>
+                      <div className="text-[#B91C1C] dark:text-[#F87171] font-semibold">-{formatCompactIDR(rec.totalFeesPaid)}</div>
                     </div>
                     <div className="p-2 rounded bg-[var(--wt-bg)] border border-[var(--wt-border)]">
                       <div className="text-[9.5px] text-[var(--wt-muted)]">Kas + Saham Akhir</div>
@@ -630,6 +649,7 @@ export function BacktestingDashboardPage() {
           actions={
             <div className="flex flex-wrap items-center gap-1.5">
               <select
+                aria-label="Pilih simbol grafik multi-pane"
                 value={chartSymbol}
                 onChange={(e) => setChartSymbol(e.target.value)}
                 className="wt-select !h-7 font-mono text-[11px]"
@@ -752,8 +772,8 @@ export function BacktestingDashboardPage() {
                 { key: 'sym', label: 'Ticker', render: (r) => <strong className="font-mono text-[var(--wt-blue)]">{r.symbol}</strong>, sortValue: (r) => r.symbol },
                 { key: 'entry', label: 'Entry', render: (r) => <span className="font-mono text-[10.5px]">{r.entryDate} @ {formatIDR(r.entryPrice)}</span>, sortValue: (r) => r.entryDate },
                 { key: 'exit', label: 'Exit', render: (r) => <span className="font-mono text-[10.5px]">{r.exitDate} @ {formatIDR(r.exitPrice)}</span>, sortValue: (r) => r.exitDate },
-                { key: 'netPnl', label: 'Net P/L', align: 'right', render: (r) => <span className={`font-mono font-semibold ${r.netPnl >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}>{formatIDR(r.netPnl)}</span>, sortValue: (r) => r.netPnl },
-                { key: 'ret', label: 'Return %', align: 'right', render: (r) => <span className={`font-mono ${r.returnPct >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}>{formatPct(r.returnPct)}</span>, sortValue: (r) => r.returnPct },
+                { key: 'netPnl', label: 'Net P/L', align: 'right', render: (r) => <span className={`font-mono font-semibold ${r.netPnl >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}>{formatIDR(r.netPnl)}</span>, sortValue: (r) => r.netPnl },
+                { key: 'ret', label: 'Return %', align: 'right', render: (r) => <span className={`font-mono ${r.returnPct >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}>{formatPct(r.returnPct)}</span>, sortValue: (r) => r.returnPct },
                 { key: 'reason', label: 'Exit Reason', render: (r) => <span className="font-mono text-[10px] text-[var(--wt-muted)]">{r.exitReason}</span> },
               ]}
             />
@@ -767,7 +787,7 @@ export function BacktestingDashboardPage() {
                   key={idx}
                   className={`p-2 rounded border ${
                     l.level === 'WARN'
-                      ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#D97706] dark:text-[#F59E0B]'
+                      ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#92400E] dark:text-[#F59E0B]'
                       : 'border-[var(--wt-border)] bg-[var(--wt-bg)] text-[var(--wt-muted)]'
                   }`}
                 >

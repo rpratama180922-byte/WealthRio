@@ -171,22 +171,24 @@ export function GlobalMacroPulsePanel() {
         title="Pasar Global, Valas, Kurva SBN/UST & Korelasi Makro"
         meta={['Yahoo Finance Delayed', `Update ${fetchedTimeLabel}`]}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <SegmentedControl
-              value={tab}
-              onChange={setTab}
-              ariaLabel="Tab makro global"
-              options={[
-                { value: 'quotes', label: 'Quote Lintas Aset' },
-                { value: 'yields', label: 'Yield Curve & Taylor' },
-                { value: 'correlations', label: 'Korelasi & Eksposur' },
-              ]}
-            />
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full w-full lg:w-auto">
+            <div className="min-w-0 max-w-full flex-1 sm:flex-initial">
+              <SegmentedControl
+                value={tab}
+                onChange={setTab}
+                ariaLabel="Tab makro global"
+                options={[
+                  { value: 'quotes', label: 'Quote Lintas Aset' },
+                  { value: 'yields', label: 'Yield Curve & Taylor' },
+                  { value: 'correlations', label: 'Korelasi & Eksposur' },
+                ]}
+              />
+            </div>
             <button
               type="button"
               onClick={() => loadQuotes(true)}
               disabled={refreshing}
-              className="wt-btn-secondary"
+              className="wt-btn-secondary shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span>{refreshing ? 'Memuat...' : 'Segarkan'}</span>
@@ -205,7 +207,7 @@ export function GlobalMacroPulsePanel() {
               return (
                 <div key={grp.key} className="p-3 sm:p-4 space-y-2">
                   <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                    <Globe className="w-3.5 h-3.5 text-[#6C7CFF]" />
+                    <Globe className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF]" />
                     <span>{grp.title}</span>
                   </div>
                   <div className="divide-y divide-[#E2E7F0]/70 dark:divide-[#232A3B]/70">
@@ -234,8 +236,8 @@ export function GlobalMacroPulsePanel() {
                               <div
                                 className={`font-mono tabular-nums text-[10px] ${
                                   (q.changePct ?? 0) >= 0
-                                    ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                    : 'text-[#D63C49] dark:text-[#F05A66]'
+                                    ? 'text-[#065F46] dark:text-[#1FD195]'
+                                    : 'text-[#B91C1C] dark:text-[#F05A66]'
                                 }`}
                               >
                                 {formatPct(q.changePct)}
@@ -260,7 +262,7 @@ export function GlobalMacroPulsePanel() {
       {tab === 'yields' && (
         <div className="p-3 sm:p-4 space-y-4 text-xs">
           <div className="p-2.5 rounded border border-[#D97706]/40 bg-[#D97706]/8 flex items-start gap-2 text-[11px] text-[#0F172A] dark:text-[#F1F5F9]">
-            <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] dark:text-[#E5A93B] shrink-0 mt-0.5" />
+            <AlertTriangle className="w-3.5 h-3.5 text-[#92400E] dark:text-[#E5A93B] shrink-0 mt-0.5" />
             <span>
               <strong>REFERENCE_BENCHMARK (Dapat Diubah):</strong> Angka kurva SBN &amp; UST adalah benchmark referensi yang dapat Anda ubah langsung di bawah (bukan feed lelang obligasi live).
             </span>
@@ -326,7 +328,7 @@ export function GlobalMacroPulsePanel() {
                   </div>
                 </div>
                 <div className="pt-1 border-t border-[#E2E7F0] dark:border-[#232A3B] flex items-center justify-between">
-                  <span className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Taylor Rate: <strong className="font-mono text-[#4F5FEF] dark:text-[#8D9BFF]">{taylor.impliedTaylorRatePct}%</strong></span>
+                  <span className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Taylor Rate: <strong className="font-mono text-[#3744D6] dark:text-[#8D9BFF]">{taylor.impliedTaylorRatePct}%</strong></span>
                   <span className="font-mono text-[10.5px] font-semibold">{taylor.stanceLabel}</span>
                 </div>
               </div>
@@ -366,9 +368,9 @@ export function GlobalMacroPulsePanel() {
                             c.corrVsIhsg === null
                               ? 'text-[#475569] dark:text-[#8C95AA]'
                               : c.corrVsIhsg >= 0.25
-                                ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                ? 'text-[#065F46] dark:text-[#1FD195]'
                                 : c.corrVsIhsg <= -0.25
-                                  ? 'text-[#D63C49] dark:text-[#F05A66]'
+                                  ? 'text-[#B91C1C] dark:text-[#F05A66]'
                                   : ''
                           }`}
                         >

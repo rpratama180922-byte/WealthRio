@@ -112,16 +112,16 @@ export function MonteCarloPage() {
           <SectionHeader title="Parameter Bootstrap Monte Carlo" />
           <form onSubmit={handleRunMc} className="space-y-2.5 text-xs">
             <div>
-              <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Metode Resampling</label>
-              <select value={method} onChange={(e) => setMethod(e.target.value as typeof method)} className="wt-select w-full !h-8 text-[11px]">
+              <label htmlFor="mc-method" className="block text-[10px] text-[var(--wt-muted)] mb-1">Metode Resampling</label>
+              <select id="mc-method" value={method} onChange={(e) => setMethod(e.target.value as typeof method)} className="wt-select w-full !h-8 text-[11px]">
                 <option value="TRADE_BOOTSTRAP">Trade-Level Bootstrap</option>
                 <option value="RETURN_BOOTSTRAP">Daily Return Bootstrap</option>
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Iterasi (100 - 10.000)</label>
-                <select value={iterations} onChange={(e) => setIterations(Number(e.target.value))} className="wt-select w-full !h-8 font-mono text-[11px]">
+                <label htmlFor="mc-iterations" className="block text-[10px] text-[var(--wt-muted)] mb-1">Iterasi (100 - 10.000)</label>
+                <select id="mc-iterations" value={iterations} onChange={(e) => setIterations(Number(e.target.value))} className="wt-select w-full !h-8 font-mono text-[11px]">
                   <option value={500}>500 runs</option>
                   <option value={1000}>1.000 runs</option>
                   <option value={2500}>2.500 runs</option>
@@ -130,13 +130,13 @@ export function MonteCarloPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Ambang Ruin (-% Modal)</label>
-                <input type="number" min={5} max={90} value={ruinThresholdPct} onChange={(e) => setRuinThresholdPct(Number(e.target.value) || 30)} className="wt-input w-full !h-8 font-mono text-[11px]" />
+                <label htmlFor="mc-ruin" className="block text-[10px] text-[var(--wt-muted)] mb-1">Ambang Ruin (-% Modal)</label>
+                <input id="mc-ruin" type="number" min={5} max={90} value={ruinThresholdPct} onChange={(e) => setRuinThresholdPct(Number(e.target.value) || 30)} className="wt-input w-full !h-8 font-mono text-[11px]" />
               </div>
             </div>
             <div>
-              <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Random Seed (Reproducibility)</label>
-              <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 42)} className="wt-input w-full !h-8 font-mono text-[11px]" />
+              <label htmlFor="mc-seed" className="block text-[10px] text-[var(--wt-muted)] mb-1">Random Seed (Reproducibility)</label>
+              <input id="mc-seed" type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 42)} className="wt-input w-full !h-8 font-mono text-[11px]" />
             </div>
             <button type="submit" disabled={running} className="wt-btn-primary w-full !h-9 justify-center text-xs font-semibold">
               <Play className="w-3.5 h-3.5" />
@@ -269,18 +269,18 @@ export function PortfolioBacktestPage() {
           <SectionHeader title="Alokasi Portofolio Multi-Aset" />
           <form onSubmit={handleRunPortfolio} className="space-y-2.5 text-xs">
             <div>
-              <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Metode Alokasi</label>
-              <select value={allocMethod} onChange={(e) => setAllocMethod(e.target.value as typeof allocMethod)} className="wt-select w-full !h-8 text-[11px]">
+              <label htmlFor="pb-alloc" className="block text-[10px] text-[var(--wt-muted)] mb-1">Metode Alokasi</label>
+              <select id="pb-alloc" value={allocMethod} onChange={(e) => setAllocMethod(e.target.value as typeof allocMethod)} className="wt-select w-full !h-8 text-[11px]">
                 <option value="EQUAL_WEIGHT">Equal Weight</option>
                 <option value="RISK_PARITY">Risk Parity (Inverse Vol)</option>
                 <option value="FIXED_ALLOCATION">Fixed Target Weight (%)</option>
                 <option value="VOLATILITY_TARGETING">Volatility Targeting</option>
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Frekuensi Rebalance</label>
-                <select value={rebalance} onChange={(e) => setRebalance(e.target.value as typeof rebalance)} className="wt-select w-full !h-8 text-[11px]">
+                <label htmlFor="pb-rebal" className="block text-[10px] text-[var(--wt-muted)] mb-1">Frekuensi Rebalance</label>
+                <select id="pb-rebal" value={rebalance} onChange={(e) => setRebalance(e.target.value as typeof rebalance)} className="wt-select w-full !h-8 text-[11px]">
                   <option value="MONTHLY">Bulanan</option>
                   <option value="QUARTERLY">Kuartalan</option>
                   <option value="WEEKLY">Mingguan</option>
@@ -288,8 +288,8 @@ export function PortfolioBacktestPage() {
               </div>
               {allocMethod === 'VOLATILITY_TARGETING' && (
                 <div>
-                  <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Target Volatilitas (%)</label>
-                  <input type="number" min={5} max={50} value={targetVolPct} onChange={(e) => setTargetVolPct(Number(e.target.value) || 15)} className="wt-input w-full !h-8 font-mono text-[11px]" />
+                  <label htmlFor="pb-vol" className="block text-[10px] text-[var(--wt-muted)] mb-1">Target Volatilitas (%)</label>
+                  <input id="pb-vol" type="number" min={5} max={50} value={targetVolPct} onChange={(e) => setTargetVolPct(Number(e.target.value) || 15)} className="wt-input w-full !h-8 font-mono text-[11px]" />
                 </div>
               )}
             </div>
@@ -324,6 +324,7 @@ export function PortfolioBacktestPage() {
                   <div key={sym} className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="font-mono font-semibold w-12">{sym}</span>
                     <input
+                      aria-label={`Bobot ${sym}`}
                       type="number"
                       min={0}
                       max={100}
@@ -370,7 +371,7 @@ export function PortfolioBacktestPage() {
                 columns={[
                   { key: 'sym', label: 'Ticker', render: (r) => <strong className="font-mono text-[var(--wt-blue)]">{r.symbol}</strong>, sortValue: (r) => r.symbol },
                   { key: 'sec', label: 'Sektor', render: (r) => <span>{r.sector}</span>, sortValue: (r) => r.sector },
-                  { key: 'pnl', label: 'Net P/L', align: 'right', render: (r) => <span className={`font-mono font-semibold ${r.netPnl >= 0 ? 'text-[#16A34A]' : 'text-[#EF4444]'}`}>{formatIDR(r.netPnl)}</span>, sortValue: (r) => r.netPnl },
+                  { key: 'pnl', label: 'Net P/L', align: 'right', render: (r) => <span className={`font-mono font-semibold ${r.netPnl >= 0 ? 'text-[#166534] dark:text-[#22C55E]' : 'text-[#B91C1C] dark:text-[#F87171]'}`}>{formatIDR(r.netPnl)}</span>, sortValue: (r) => r.netPnl },
                   { key: 'contrib', label: 'Kontribusi %', align: 'right', render: (r) => <span className="font-mono">{formatPct(r.contributionPct)}</span>, sortValue: (r) => r.contributionPct },
                 ]}
               />

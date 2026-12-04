@@ -6,6 +6,7 @@ import { healthRouter } from './routes/health.ts';
 import { portfolioRouter } from './routes/portfolio.ts';
 import { marketRouter } from './routes/market.ts';
 import { quantRouter } from './routes/quant.ts';
+import { simulationRouter } from './routes/simulation.ts';
 import { registerNotificationSocketServer } from './services/portfolioAlertEngine.ts';
 
 function startTestServer() {
@@ -15,6 +16,7 @@ function startTestServer() {
   app.use('/api/market', marketRouter);
   app.use('/api', portfolioRouter);
   app.use('/api', quantRouter);
+  app.use('/api', simulationRouter);
   return new Promise<{ server: ReturnType<typeof app.listen>; baseUrl: string }>((resolve) => {
     const server = app.listen(0, '127.0.0.1', () => {
       registerNotificationSocketServer(server);
@@ -1092,3 +1094,112 @@ test('System health endpoint and Phase H input validations behave cleanly', asyn
     server.close();
   }
 });
+
+test('Multi-industry portfolio simulation covers all 11 IDX sectors & 19 industries and applies cleanly to workspace', async () => {
+  const { server, baseUrl } = await startTestServer();
+  const { db } = await import('../db/index.ts');
+  const { users } = await import('../db/schema.ts');
+  const { eq } = await import('drizzle-orm');
+  const testUser = `ws_sim_${Date.now()}`;
+
+  try {
+    // 1. Fetch presets & verify full 11 sectors / 19 industries catalog including BFIN, JSMR, SCMA
+    const presetsRes = await fetch(`${baseUrl}/api/portfolio-simulation/presets`);
+    assert.equal(presetsRes.status, 200);
+    const presetsData = await presetsRes.json();
+    assert.equal(presetsData.presets.length, 6);
+    assert.equal(presetsData.taxonomy.length, 19);
+    assert.equal(presetsData.scenarios.length, 6);
+
+    const universeSymbols = new Set<string>(
+      (presetsData.universeSummary as Array<{ symbol: string }>).map((u) => u.symbol)
+    );
+    assert.ok(universeSymbols.has('BFIN'), 'Expected BFIN (FIN_SVC) in universe');
+    assert.ok(universeSymbols.has('JSMR'), 'Expected JSMR (UTILITY) in universe');
+    assert.ok(universeSymbols.has('SCMA'), 'Expected SCMA (MEDIA) in universe');
+
+    const coveredIndustries = new Set<string>(
+      (presetsData.universeSummary as Array<{ industryCode: string }>).map((u) => u.industryCode)
+    );
+    for (const tax of presetsData.taxonomy as Array<{ industryCode: string }>) {
+      assert.ok(coveredIndustries.has(tax.industryCode), `Expected issuer coverage for industry ${tax.industryCode}`);
+    }
+
+    // 2. Run ALL_WEATHER_11_SEKTOR simulation across 12M with quarterly rebalance
+    const runRes = await fetch(`${baseUrl}/api/portfolio-simulation/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        presetId: 'ALL_WEATHER_11_SEKTOR',
+        initialCapital: 350_000_000,
+        monthlyContribution: 5_000_000,
+        horizonMonths: 12,
+        costBasisMethod: 'AVG_COST',
+        rebalanceCadence: 'QUARTERLY',
+        scenarioId: 'HISTORICAL_REAL',
+        includeDividends: true,
+      }),
+    });
+    assert.equal(runRes.status, 200);
+    const runData = await runRes.json();
+    const sim = runData.simulation;
+
+    assert.equal(sim.summary.activeSectorsCount, 11);
+    assert.equal(sim.summary.activeIndustriesCount, 19);
+    assert.ok(sim.summary.totalValue > 0);
+    assert.ok(sim.holdings.length >= 19);
+    assert.ok(sim.transactions.length > 20);
+    assert.ok(sim.equityCurve.length > 10);
+    assert.equal(sim.scenarioComparison.length, 6);
+    assert.ok(sim.correlationMatrix.labels.length >= 2);
+    assert.ok(sim.correlationMatrix.values.length >= 4);
+    assert.equal(typeof sim.summary.realizedPnlAvgCost, 'number');
+    assert.equal(typeof sim.summary.realizedPnlFifo, 'number');
+
+    // 3. Apply simulation to isolated workspace user and verify persisted portfolio
+    const applyRes = await fetch(`${baseUrl}/api/portfolio-simulation/apply`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Workspace-User': testUser,
+        'X-Workspace-Name': 'Sim%20Tester',
+      },
+      body: JSON.stringify({
+        presetId: 'ALL_WEATHER_11_SEKTOR',
+        portfolioName: 'Simulasi 11 Sektor Test',
+        initialCapital: 350_000_000,
+        monthlyContribution: 5_000_000,
+        horizonMonths: 12,
+        costBasisMethod: 'FIFO',
+        rebalanceCadence: 'QUARTERLY',
+        scenarioId: 'HISTORICAL_REAL',
+        includeDividends: true,
+        seedWatchlist: true,
+        seedTheses: true,
+        seedAlerts: true,
+      }),
+    });
+    assert.equal(applyRes.status, 201);
+    const applied = await applyRes.json();
+    assert.ok(applied.portfolioId);
+    assert.equal(applied.portfolioName, 'Simulasi 11 Sektor Test');
+    assert.equal(applied.sectorsCount, 11);
+    assert.equal(applied.industriesCount, 19);
+    assert.ok(applied.transactionCount > 20);
+
+    const listPortsRes = await fetch(`${baseUrl}/api/portfolios`, {
+      headers: { 'X-Workspace-User': testUser },
+    });
+    assert.equal(listPortsRes.status, 200);
+    const listPorts = await listPortsRes.json();
+    const matched = (listPorts.portfolios as Array<{ id: string; name: string; summary: { holdings: unknown[] } }>).find(
+      (p) => p.id === applied.portfolioId
+    );
+    assert.ok(matched, 'Applied simulation portfolio must appear in workspace portfolio list');
+    assert.ok(matched.summary.holdings.length >= 19);
+  } finally {
+    await db.delete(users).where(eq(users.uid, `ws:${testUser}`));
+    server.close();
+  }
+});
+

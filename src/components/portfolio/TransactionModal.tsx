@@ -163,7 +163,7 @@ export function TransactionModal({
 
         <form onSubmit={handleSubmit} className="p-3 sm:p-4 space-y-3 text-xs overflow-y-auto flex-1">
           {errorMsg && (
-            <div className="flex items-start gap-2 p-2.5 rounded-md border border-[#D63C49]/50 dark:border-[#F05A66]/50 bg-[#F05A66]/10 text-[#D63C49] dark:text-[#F05A66]">
+            <div className="flex items-start gap-2 p-2.5 rounded-md border border-[#D63C49]/50 dark:border-[#F05A66]/50 bg-[#F05A66]/10 text-[#B91C1C] dark:text-[#F05A66]">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
@@ -324,7 +324,7 @@ export function TransactionModal({
                   <button
                     type="button"
                     onClick={() => setInputMode((m) => (m === 'LOTS' ? 'SHARES' : 'LOTS'))}
-                    className="text-[10px] text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                    className="text-[10px] text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                   >
                     Ubah ke {inputMode === 'LOTS' ? 'Lembar' : 'Lot'}
                   </button>

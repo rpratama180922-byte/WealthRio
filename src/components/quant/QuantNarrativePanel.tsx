@@ -173,11 +173,11 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
 
   const postureTone =
     report.overallPosture === 'OFFENSIVE_ACCUMULATE'
-      ? 'text-[#0D946C] dark:text-[#1FD195]'
+      ? 'text-[#065F46] dark:text-[#1FD195]'
       : report.overallPosture === 'DEFENSIVE_TRIM'
-        ? 'text-[#D63C49] dark:text-[#F05A66]'
+        ? 'text-[#B91C1C] dark:text-[#F05A66]'
         : report.overallPosture === 'WAIT_CONFIRMATION'
-          ? 'text-[#D97706] dark:text-[#E5A93B]'
+          ? 'text-[#92400E] dark:text-[#E5A93B]'
           : 'text-[#0284C7] dark:text-[#22D3EE]';
 
   return (
@@ -217,7 +217,7 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
               onClick={handleCopyMarkdown}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E7F0] dark:border-[#232A3B] text-[11.5px] font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#F5F7FA] dark:hover:bg-[#1C2233] transition-colors cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#0D946C] dark:text-[#1FD195]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[#065F46] dark:text-[#1FD195]" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? 'Tersalin' : 'Salin Markdown'}
             </button>
 
@@ -324,11 +324,11 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                   {stage.evidenceMetrics.map((m) => {
                     const mTone =
                       m.tone === 'positive'
-                        ? 'text-[#0D946C] dark:text-[#1FD195]'
+                        ? 'text-[#065F46] dark:text-[#1FD195]'
                         : m.tone === 'negative'
-                          ? 'text-[#D63C49] dark:text-[#F05A66]'
+                          ? 'text-[#B91C1C] dark:text-[#F05A66]'
                           : m.tone === 'warning'
-                            ? 'text-[#D97706] dark:text-[#E5A93B]'
+                            ? 'text-[#92400E] dark:text-[#E5A93B]'
                             : 'text-[#0F172A] dark:text-[#F1F5F9]';
                     return (
                       <div key={m.label} className="px-3 py-2 bg-white dark:bg-[#141824] min-w-0">
@@ -369,9 +369,9 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
               const isSelected = opt.id === selectedOption.id;
               const suitTone =
                 opt.suitability === 'RECOMMENDED'
-                  ? 'text-[#0D946C] dark:text-[#1FD195]'
+                  ? 'text-[#065F46] dark:text-[#1FD195]'
                   : opt.suitability === 'CAUTIONARY'
-                    ? 'text-[#D97706] dark:text-[#E5A93B]'
+                    ? 'text-[#92400E] dark:text-[#E5A93B]'
                     : 'text-[#475569] dark:text-[#8C95AA]';
               const dVol = formatDelta(opt.impact.portfolioVolBeforePct, opt.impact.portfolioVolAfterPct);
               const dGoal = formatDelta(opt.impact.goalProbBeforePct, opt.impact.goalProbAfterPct);
@@ -422,9 +422,9 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                       <strong
                         className={
                           dVol.tone === 'negative'
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
                             : dVol.tone === 'positive'
-                              ? 'text-[#D97706] dark:text-[#E5A93B]'
+                              ? 'text-[#92400E] dark:text-[#E5A93B]'
                               : 'text-[#0F172A] dark:text-[#F1F5F9]'
                         }
                       >
@@ -436,9 +436,9 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                       <strong
                         className={
                           dGoal.tone === 'positive'
-                            ? 'text-[#0D946C] dark:text-[#1FD195]'
+                            ? 'text-[#065F46] dark:text-[#1FD195]'
                             : dGoal.tone === 'negative'
-                              ? 'text-[#D63C49] dark:text-[#F05A66]'
+                              ? 'text-[#B91C1C] dark:text-[#F05A66]'
                               : 'text-[#0F172A] dark:text-[#F1F5F9]'
                         }
                       >
@@ -527,9 +527,9 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                     <td
                       className={`py-2 text-right font-semibold ${
                         volDelta.tone === 'negative'
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
                           : volDelta.tone === 'positive'
-                            ? 'text-[#D97706] dark:text-[#E5A93B]'
+                            ? 'text-[#92400E] dark:text-[#E5A93B]'
                             : 'text-[#475569] dark:text-[#8C95AA]'
                       }`}
                     >
@@ -565,9 +565,9 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                     <td
                       className={`py-2 text-right font-semibold ${
                         retDelta.tone === 'positive'
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
                           : retDelta.tone === 'negative'
-                            ? 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#B91C1C] dark:text-[#F05A66]'
                             : 'text-[#475569] dark:text-[#8C95AA]'
                       }`}
                     >
@@ -588,9 +588,9 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                     <td
                       className={`py-2 text-right font-semibold ${
                         goalDelta.tone === 'positive'
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
                           : goalDelta.tone === 'negative'
-                            ? 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#B91C1C] dark:text-[#F05A66]'
                             : 'text-[#475569] dark:text-[#8C95AA]'
                       }`}
                     >
@@ -611,9 +611,9 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                     <td
                       className={`py-2 text-right font-semibold ${
                         ruinDelta.tone === 'negative'
-                          ? 'text-[#0D946C] dark:text-[#1FD195]'
+                          ? 'text-[#065F46] dark:text-[#1FD195]'
                           : ruinDelta.tone === 'positive'
-                            ? 'text-[#D63C49] dark:text-[#F05A66]'
+                            ? 'text-[#B91C1C] dark:text-[#F05A66]'
                             : 'text-[#475569] dark:text-[#8C95AA]'
                       }`}
                     >
@@ -639,7 +639,7 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
             {/* Execution Playbook & Trade-Off */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#E2E7F0] dark:bg-[#232A3B] border border-[#E2E7F0] dark:border-[#232A3B] rounded-lg overflow-hidden">
               <div className="p-3 bg-[#F8FAFC] dark:bg-[#0F131E] space-y-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#0D946C] dark:text-[#1FD195]">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#065F46] dark:text-[#1FD195]">
                   <TrendingUp className="w-3.5 h-3.5" />
                   Rencana Eksekusi Praktis
                 </div>
@@ -648,7 +648,7 @@ export function QuantNarrativePanel({ report, onJumpToTab }: QuantNarrativePanel
                 </p>
               </div>
               <div className="p-3 bg-[#F8FAFC] dark:bg-[#0F131E] space-y-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#E5A93B]">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#92400E] dark:text-[#E5A93B]">
                   <TrendingDown className="w-3.5 h-3.5" />
                   Trade-Off &amp; Risiko Pilihan Ini
                 </div>

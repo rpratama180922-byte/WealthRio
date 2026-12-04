@@ -277,6 +277,7 @@ export function StrategyBuilderPage() {
             {target === 'entryRules' ? 'IF ENTRY' : 'IF EXIT'}
           </span>
           <select
+            aria-label={`Operator logika grup ${target === 'entryRules' ? 'Entry' : 'Exit'} ${grpIdx + 1}`}
             value={grp.logic}
             onChange={(e) => updateGroupLogic(target, grpIdx, e.target.value as DslLogicalOperator)}
             className="wt-select !h-7 text-[10.5px] font-mono"
@@ -305,6 +306,7 @@ export function StrategyBuilderPage() {
             {/* Left Operand */}
             <div className="sm:col-span-4 flex items-center gap-1">
               <select
+                aria-label="Jenis operan kiri"
                 value={cond.left.kind}
                 onChange={(e) => {
                   const k = e.target.value as DslOperand['kind'];
@@ -327,13 +329,14 @@ export function StrategyBuilderPage() {
               {cond.left.kind === 'INDICATOR' ? (
                 <>
                   <select
+                    aria-label="Indikator operan kiri"
                     value={cond.left.indicator || 'SMA'}
                     onChange={(e) =>
                       updateCondition(target, grpIdx, cIdx, {
                         left: { ...cond.left, indicator: e.target.value, params: { period: cond.left.params?.period ?? 14 } },
                       })
                     }
-                    className="wt-select !h-7 flex-1 text-[10px] font-mono"
+                    className="wt-select !h-7 flex-1 min-w-0 text-[10px] font-mono"
                   >
                     {['SMA', 'EMA', 'WMA', 'RSI', 'MACD', 'STOCHASTIC', 'SUPERTREND', 'BOLLINGER', 'ADX', 'ATR', 'ROC', 'MFI', 'RVOL', 'VWAP', 'DONCHIAN'].map(
                       (ind) => (
@@ -347,6 +350,7 @@ export function StrategyBuilderPage() {
                     type="number"
                     min={1}
                     max={250}
+                    aria-label="Periode indikator operan kiri"
                     title="Period"
                     value={cond.left.params?.period ?? 14}
                     onChange={(e) =>
@@ -362,11 +366,12 @@ export function StrategyBuilderPage() {
                 </>
               ) : cond.left.kind === 'PRICE' ? (
                 <select
+                  aria-label="Kolom harga operan kiri"
                   value={cond.left.field || 'close'}
                   onChange={(e) =>
                     updateCondition(target, grpIdx, cIdx, { left: { ...cond.left, field: e.target.value } })
                   }
-                  className="wt-select !h-7 flex-1 font-mono text-[10.5px]"
+                  className="wt-select !h-7 flex-1 min-w-0 font-mono text-[10.5px]"
                 >
                   <option value="close">Close</option>
                   <option value="open">Open</option>
@@ -376,11 +381,12 @@ export function StrategyBuilderPage() {
                 </select>
               ) : (
                 <select
+                  aria-label="Metrik fundamental operan kiri"
                   value={cond.left.field || 'per'}
                   onChange={(e) =>
                     updateCondition(target, grpIdx, cIdx, { left: { ...cond.left, field: e.target.value } })
                   }
-                  className="wt-select !h-7 flex-1 font-mono text-[10.5px]"
+                  className="wt-select !h-7 flex-1 min-w-0 font-mono text-[10.5px]"
                 >
                   <option value="per">PER</option>
                   <option value="pbv">PBV</option>
@@ -394,6 +400,7 @@ export function StrategyBuilderPage() {
             {/* Operator */}
             <div className="sm:col-span-3">
               <select
+                aria-label="Operator perbandingan kondisi"
                 value={cond.operator}
                 onChange={(e) => updateCondition(target, grpIdx, cIdx, { operator: e.target.value as DslComparisonOperator })}
                 className="wt-select !h-7 w-full font-mono text-[10.5px]"
@@ -413,6 +420,7 @@ export function StrategyBuilderPage() {
               ) : (
                 <>
                   <select
+                    aria-label="Jenis operan kanan"
                     value={cond.right?.kind || 'CONSTANT'}
                     onChange={(e) => {
                       const k = e.target.value as DslOperand['kind'];
@@ -435,13 +443,14 @@ export function StrategyBuilderPage() {
                   {cond.right?.kind === 'INDICATOR' ? (
                     <>
                       <select
+                        aria-label="Indikator operan kanan"
                         value={cond.right.indicator || 'SMA'}
                         onChange={(e) =>
                           updateCondition(target, grpIdx, cIdx, {
                             right: { ...cond.right!, indicator: e.target.value, params: { period: cond.right?.params?.period ?? 50 } },
                           })
                         }
-                        className="wt-select !h-7 flex-1 font-mono text-[10px]"
+                        className="wt-select !h-7 flex-1 min-w-0 font-mono text-[10px]"
                       >
                         {['SMA', 'EMA', 'MACD', 'BOLLINGER', 'DONCHIAN', 'VWAP', 'STOCHASTIC'].map((ind) => (
                           <option key={ind} value={ind}>
@@ -453,6 +462,7 @@ export function StrategyBuilderPage() {
                         type="number"
                         min={1}
                         max={250}
+                        aria-label="Periode indikator operan kanan"
                         value={cond.right.params?.period ?? 50}
                         onChange={(e) =>
                           updateCondition(target, grpIdx, cIdx, {
@@ -468,13 +478,14 @@ export function StrategyBuilderPage() {
                     <input
                       type="number"
                       step="any"
+                      aria-label="Nilai konstanta operan kanan"
                       value={cond.right?.value ?? 0}
                       onChange={(e) =>
                         updateCondition(target, grpIdx, cIdx, {
                           right: { kind: 'CONSTANT', value: Number(e.target.value) },
                         })
                       }
-                      className="wt-input !h-7 flex-1 font-mono text-[10.5px]"
+                      className="wt-input !h-7 flex-1 min-w-0 font-mono text-[10.5px]"
                     />
                   )}
                 </>
@@ -504,7 +515,7 @@ export function StrategyBuilderPage() {
         title="Visual Strategy Builder & JSON DSL Compiler"
         subtitle="Rancang aturan entry, exit, filter fundamental, dan proteksi risiko berbasis blok logika AND/OR/NOT yang dikompilasi deterministik di Python."
         actions={
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
             <SegmentedControl
               ariaLabel="Mode Tampilan Builder"
               value={viewTab}
@@ -548,9 +559,9 @@ export function StrategyBuilderPage() {
         <Panel className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             {validationResult.valid ? (
-              <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
+              <CheckCircle2 className="w-4 h-4 text-[#166534]" />
             ) : (
-              <AlertTriangle className="w-4 h-4 text-[#EF4444]" />
+              <AlertTriangle className="w-4 h-4 text-[#B91C1C] dark:text-[#F87171]" />
             )}
             <span className="font-medium">
               {validationResult.valid
@@ -559,7 +570,7 @@ export function StrategyBuilderPage() {
             </span>
           </div>
           {validationResult.warnings.length > 0 && (
-            <span className="text-[11px] text-[#D97706] dark:text-[#F59E0B]">
+            <span className="text-[11px] text-[#92400E] dark:text-[#F59E0B]">
               Peringatan: {validationResult.warnings.join(' · ')}
             </span>
           )}
@@ -584,14 +595,14 @@ export function StrategyBuilderPage() {
                   <button
                     type="button"
                     onClick={() => addConditionToGroup('entryRules', comp)}
-                    className="flex-1 h-6 rounded border border-[#16A34A]/40 bg-[#16A34A]/10 text-[#16A34A] dark:text-[#22C55E] text-[10px] font-medium hover:bg-[#16A34A]/20"
+                    className="flex-1 h-6 rounded border border-[#16A34A]/40 bg-[#16A34A]/10 text-[#166534] dark:text-[#22C55E] text-[10px] font-medium hover:bg-[#16A34A]/20"
                   >
                     + Entry
                   </button>
                   <button
                     type="button"
                     onClick={() => addConditionToGroup('exitRules', comp)}
-                    className="flex-1 h-6 rounded border border-[#EF4444]/40 bg-[#EF4444]/10 text-[#EF4444] text-[10px] font-medium hover:bg-[#EF4444]/20"
+                    className="flex-1 h-6 rounded border border-[#EF4444]/40 bg-[#EF4444]/10 text-[#B91C1C] dark:text-[#F87171] text-[10px] font-medium hover:bg-[#EF4444]/20"
                   >
                     + Exit
                   </button>
@@ -605,8 +616,9 @@ export function StrategyBuilderPage() {
         <Panel className="xl:col-span-6 p-3.5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Nama Strategi</label>
+              <label htmlFor="sb-strategy-name" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Nama Strategi</label>
               <input
+                id="sb-strategy-name"
                 type="text"
                 value={draft.name}
                 onChange={(e) => syncDraft({ ...draft, name: e.target.value })}
@@ -614,8 +626,9 @@ export function StrategyBuilderPage() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Kategori</label>
+              <label htmlFor="sb-strategy-category" className="block text-[10px] font-medium text-[var(--wt-muted)] mb-1">Kategori</label>
               <select
+                id="sb-strategy-category"
                 value={draft.category}
                 onChange={(e) => syncDraft({ ...draft, category: e.target.value as StrategyDslDefinition['category'] })}
                 className="wt-select w-full !h-8 text-[11px]"
@@ -634,7 +647,7 @@ export function StrategyBuilderPage() {
             <div className="space-y-3">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#16A34A] dark:text-[#22C55E]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#166534] dark:text-[#22C55E]">
                     Aturan Entry (Sinyal Beli)
                   </span>
                   <button
@@ -651,7 +664,7 @@ export function StrategyBuilderPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#EF4444]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#B91C1C] dark:text-[#F87171]">
                     Aturan Exit (Sinyal Keluar)
                   </span>
                   <button
@@ -689,7 +702,7 @@ export function StrategyBuilderPage() {
                 </div>
                 <ArrowRight className="w-4 h-4 text-[var(--wt-muted)] mx-auto rotate-90" />
                 <div className="p-2.5 rounded border border-[#16A34A]/40 bg-[#16A34A]/10 text-xs">
-                  <div className="font-mono text-[10px] text-[#16A34A] dark:text-[#22C55E] font-semibold">
+                  <div className="font-mono text-[10px] text-[#166534] dark:text-[#22C55E] font-semibold">
                     2. ENTRY CONDITIONS
                   </div>
                   {draft.entryRules.map((g) => (
@@ -702,7 +715,7 @@ export function StrategyBuilderPage() {
                 </div>
                 <ArrowRight className="w-4 h-4 text-[var(--wt-muted)] mx-auto rotate-90" />
                 <div className="p-2.5 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-xs">
-                  <div className="font-mono text-[10px] text-[#D97706] dark:text-[#F59E0B] font-semibold">
+                  <div className="font-mono text-[10px] text-[#92400E] dark:text-[#F59E0B] font-semibold">
                     3. ORDER EXECUTION & RISK GUARD
                   </div>
                   <div className="mt-1 font-mono text-[11px]">
@@ -712,7 +725,7 @@ export function StrategyBuilderPage() {
                 </div>
                 <ArrowRight className="w-4 h-4 text-[var(--wt-muted)] mx-auto rotate-90" />
                 <div className="p-2.5 rounded border border-[#EF4444]/40 bg-[#EF4444]/10 text-xs">
-                  <div className="font-mono text-[10px] text-[#EF4444] font-semibold">4. SIGNAL EXIT</div>
+                  <div className="font-mono text-[10px] text-[#B91C1C] dark:text-[#F87171] font-semibold">4. SIGNAL EXIT</div>
                   {draft.exitRules.length === 0 ? (
                     <div className="mt-1 font-mono text-[11px]">Risk Exit Only</div>
                   ) : (
@@ -760,8 +773,9 @@ export function StrategyBuilderPage() {
           <div className="space-y-2 text-xs">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Stop Loss (%)</label>
+                <label htmlFor="sb-stop-loss" className="block text-[10px] text-[var(--wt-muted)] mb-1">Stop Loss (%)</label>
                 <input
+                  id="sb-stop-loss"
                   type="number"
                   step="0.5"
                   min={0}
@@ -778,8 +792,9 @@ export function StrategyBuilderPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Take Profit (%)</label>
+                <label htmlFor="sb-take-profit" className="block text-[10px] text-[var(--wt-muted)] mb-1">Take Profit (%)</label>
                 <input
+                  id="sb-take-profit"
                   type="number"
                   step="1"
                   min={0}
@@ -799,8 +814,9 @@ export function StrategyBuilderPage() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Trailing Stop (%)</label>
+                <label htmlFor="sb-trailing-stop" className="block text-[10px] text-[var(--wt-muted)] mb-1">Trailing Stop (%)</label>
                 <input
+                  id="sb-trailing-stop"
                   type="number"
                   step="0.5"
                   min={0}
@@ -817,8 +833,9 @@ export function StrategyBuilderPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Max Holding (Hari)</label>
+                <label htmlFor="sb-max-holding" className="block text-[10px] text-[var(--wt-muted)] mb-1">Max Holding (Hari)</label>
                 <input
+                  id="sb-max-holding"
                   type="number"
                   min={1}
                   max={365}
@@ -837,8 +854,9 @@ export function StrategyBuilderPage() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Partial Exit (%)</label>
+                <label htmlFor="sb-partial-exit" className="block text-[10px] text-[var(--wt-muted)] mb-1">Partial Exit (%)</label>
                 <input
+                  id="sb-partial-exit"
                   type="number"
                   min={0}
                   max={90}
@@ -854,8 +872,9 @@ export function StrategyBuilderPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Cooldown (Bar)</label>
+                <label htmlFor="sb-cooldown" className="block text-[10px] text-[var(--wt-muted)] mb-1">Cooldown (Bar)</label>
                 <input
+                  id="sb-cooldown"
                   type="number"
                   min={0}
                   max={60}
@@ -872,8 +891,9 @@ export function StrategyBuilderPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] text-[var(--wt-muted)] mb-1">Deskripsi Hipotesis Strategi</label>
+              <label htmlFor="sb-description" className="block text-[10px] text-[var(--wt-muted)] mb-1">Deskripsi Hipotesis Strategi</label>
               <textarea
+                id="sb-description"
                 rows={4}
                 value={draft.description}
                 onChange={(e) => syncDraft({ ...draft, description: e.target.value })}

@@ -190,6 +190,8 @@ export function MarketHeatmap({
           <>
             <div
               ref={containerRef}
+              role="region"
+              aria-label="Peta panas kinerja sektor dan saham Bursa Efek Indonesia"
               data-testid="market-heatmap-container"
               className="relative w-full overflow-hidden rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9] dark:bg-[#0B0D13]"
               onMouseLeave={() => setHovered(null)}
@@ -199,8 +201,6 @@ export function MarketHeatmap({
                 height={dims.height}
                 viewBox={`0 0 ${dims.width} ${dims.height}`}
                 className="block select-none"
-                role="img"
-                aria-label="Peta panas kinerja sektor dan saham Bursa Efek Indonesia"
                 data-testid="market-heatmap-svg"
               >
                 {/* Sector groups */}
@@ -405,10 +405,10 @@ export function MarketHeatmap({
                   className="pointer-events-none absolute z-20 rounded-md border border-[#E2E7F0] dark:border-[#323C54] bg-white/95 dark:bg-[#10131C]/95 backdrop-blur-sm p-2.5 shadow-lg text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-[#4F5FEF] dark:text-[#6C7CFF]">{hovered.stock.symbol}</span>
+                    <span className="font-mono font-bold text-[#3744D6] dark:text-[#6C7CFF]">{hovered.stock.symbol}</span>
                     <span
                       className={`font-mono tabular-nums font-semibold ${
-                        hovered.stock.changePct >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'
+                        hovered.stock.changePct >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }`}
                     >
                       {formatPct(hovered.stock.changePct)}

@@ -183,7 +183,7 @@ export function PortfolioOptimizerPanel({
               />
               {optimizerMode === 'MV' && (
                 <div className="flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-[#6C7CFF]" />
+                  <Sliders className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF]" />
                   <select
                     aria-label="Pilih strategi target optimasi"
                     value={selectedStrategyId}
@@ -218,7 +218,7 @@ export function PortfolioOptimizerPanel({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/50">
                   <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Posterior Expected Return</div>
-                  <div className="font-mono text-base font-bold text-[#0D946C] dark:text-[#1FD195] mt-0.5">
+                  <div className="font-mono text-base font-bold text-[#065F46] dark:text-[#1FD195] mt-0.5">
                     {blackLitterman.posteriorExpectedReturnPct.toFixed(2)}%
                   </div>
                 </div>
@@ -230,7 +230,7 @@ export function PortfolioOptimizerPanel({
                 </div>
                 <div className="p-3 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9]/60 dark:bg-[#0B0D13]/50">
                   <div className="text-[11px] text-[#475569] dark:text-[#8C95AA]">Posterior Sharpe Ratio</div>
-                  <div className="font-mono text-base font-bold text-[#4F5FEF] dark:text-[#8D9BFF] mt-0.5">
+                  <div className="font-mono text-base font-bold text-[#3744D6] dark:text-[#8D9BFF] mt-0.5">
                     {blackLitterman.posteriorSharpe?.toFixed(2) ?? '—'}
                   </div>
                 </div>
@@ -259,7 +259,7 @@ export function PortfolioOptimizerPanel({
                       };
                       return (
                         <tr key={sym} className="wt-table-row">
-                          <td className="px-3 py-2 font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">{sym}</td>
+                          <td className="px-3 py-2 font-mono font-semibold text-[#3744D6] dark:text-[#8D9BFF]">{sym}</td>
                           <td className="px-2 py-2 text-center">
                             <input
                               type="checkbox"
@@ -310,13 +310,13 @@ export function PortfolioOptimizerPanel({
                           <td className="px-2 py-2 text-right font-mono tabular-nums">
                             {blackLitterman.priorImpliedReturnsPct[sym]?.toFixed(2)}%
                           </td>
-                          <td className="px-2 py-2 text-right font-mono tabular-nums font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                          <td className="px-2 py-2 text-right font-mono tabular-nums font-semibold text-[#3744D6] dark:text-[#8D9BFF]">
                             {blackLitterman.posteriorReturnsPct[sym]?.toFixed(2)}%
                           </td>
                           <td className="px-2 py-2 text-right font-mono tabular-nums">
                             {blackLitterman.priorWeightsPct[sym]?.toFixed(1)}%
                           </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-[#0D946C] dark:text-[#1FD195]">
+                          <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-[#065F46] dark:text-[#1FD195]">
                             {blackLitterman.posteriorWeightsPct[sym]?.toFixed(1)}%
                           </td>
                         </tr>
@@ -386,8 +386,8 @@ export function PortfolioOptimizerPanel({
                             <td
                               className={`px-2.5 py-2 text-right font-mono tabular-nums ${
                                 s.expectedReturnPct >= 0
-                                  ? 'text-[#0D946C] dark:text-[#1FD195]'
-                                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                                  ? 'text-[#065F46] dark:text-[#1FD195]'
+                                  : 'text-[#B91C1C] dark:text-[#F05A66]'
                               }`}
                             >
                               {s.expectedReturnPct.toFixed(2)}%
@@ -427,7 +427,7 @@ export function PortfolioOptimizerPanel({
                         const delta = Number((tgtW - curW).toFixed(1));
                         return (
                           <tr key={asset.symbol} className="wt-table-row">
-                            <td className="px-3 py-2 font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                            <td className="px-3 py-2 font-mono font-semibold text-[#3744D6] dark:text-[#8D9BFF]">
                               {asset.symbol}
                             </td>
                             <td className="px-2.5 py-2 text-right font-mono tabular-nums">
@@ -445,9 +445,9 @@ export function PortfolioOptimizerPanel({
                             <td
                               className={`px-3 py-2 text-right font-mono tabular-nums font-semibold ${
                                 delta > 1
-                                  ? 'text-[#0D946C] dark:text-[#1FD195]'
+                                  ? 'text-[#065F46] dark:text-[#1FD195]'
                                   : delta < -1
-                                    ? 'text-[#D63C49] dark:text-[#F05A66]'
+                                    ? 'text-[#B91C1C] dark:text-[#F05A66]'
                                     : 'text-[#475569] dark:text-[#8C95AA]'
                               }`}
                             >
@@ -464,7 +464,7 @@ export function PortfolioOptimizerPanel({
           )}
 
           <div className="p-2.5 rounded-md border border-[#E2E7F0] dark:border-[#232A3B] bg-[#F1F4F9] dark:bg-[#0B0D13] text-[10px] sm:text-[11px] text-[#475569] dark:text-[#8C95AA] flex items-start gap-2">
-            <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] dark:text-[#E5A93B] shrink-0 mt-0.5" />
+            <AlertTriangle className="w-3.5 h-3.5 text-[#92400E] dark:text-[#E5A93B] shrink-0 mt-0.5" />
             <span>{optimization.disclaimer}</span>
           </div>
         </div>

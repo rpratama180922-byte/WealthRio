@@ -37,7 +37,7 @@ import { useTerminal } from '../../context/TerminalContext.tsx';
 function StatusText({ status }: { status: DiagnosticStatus }) {
   if (status === 'OPTIMAL') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0D946C] dark:text-[#1FD195]">
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#065F46] dark:text-[#1FD195]">
         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
         Optimal
       </span>
@@ -45,7 +45,7 @@ function StatusText({ status }: { status: DiagnosticStatus }) {
   }
   if (status === 'WATCH') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#D97706] dark:text-[#E5A93B]">
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#92400E] dark:text-[#E5A93B]">
         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
         Pantau
       </span>
@@ -53,7 +53,7 @@ function StatusText({ status }: { status: DiagnosticStatus }) {
   }
   if (status === 'ATTENTION') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#D63C49] dark:text-[#F05A66]">
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#B91C1C] dark:text-[#F05A66]">
         <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
         Perlu Tinjauan
       </span>
@@ -179,8 +179,8 @@ export function ExecutiveIntelligencePanel({
             <span
               className={
                 (realTotalReturn.realReturnPct ?? 0) >= 0
-                  ? 'text-[#0D946C] dark:text-[#1FD195]'
-                  : 'text-[#D63C49] dark:text-[#F05A66]'
+                  ? 'text-[#065F46] dark:text-[#1FD195]'
+                  : 'text-[#B91C1C] dark:text-[#F05A66]'
               }
             >
               {formatPct(realTotalReturn.realReturnPct)}
@@ -218,7 +218,7 @@ export function ExecutiveIntelligencePanel({
             {diagnostics.overallScore !== null ? `${diagnostics.overallScore}/100` : '—'}
           </div>
           <div className="text-[10px] text-[#475569] dark:text-[#8C95AA] mt-0.5">
-            <Link to="/portfolio" className="text-[#4F5FEF] dark:text-[#8D9BFF] hover:underline">
+            <Link to="/portfolio" className="text-[#3744D6] dark:text-[#8D9BFF] hover:underline">
               Buka Diagnostik & Proyeksi Kekayaan →
             </Link>
           </div>
@@ -239,10 +239,10 @@ export function ExecutiveIntelligencePanel({
                   <span
                     className={`font-mono text-[10px] font-semibold uppercase ${
                       ins.priority === 'TINGGI'
-                        ? 'text-[#D63C49] dark:text-[#F05A66]'
+                        ? 'text-[#B91C1C] dark:text-[#F05A66]'
                         : ins.priority === 'SEDANG'
-                          ? 'text-[#D97706] dark:text-[#E5A93B]'
-                          : 'text-[#0D946C] dark:text-[#1FD195]'
+                          ? 'text-[#92400E] dark:text-[#E5A93B]'
+                          : 'text-[#065F46] dark:text-[#1FD195]'
                     }`}
                   >
                     [{ins.priority} · {ins.category}]
@@ -600,7 +600,7 @@ export function WealthProjectionLab({
         {/* Interactive Assumption Controls */}
         <div className="p-4 space-y-3 text-xs">
           <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5 text-[#6C7CFF]" />
+            <Target className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF]" />
             <span>Parameter Asumsi Simulasi (Editable)</span>
           </div>
 
@@ -754,19 +754,19 @@ export function WealthProjectionLab({
             </div>
             <div className="p-2.5 bg-white dark:bg-[#141824]">
               <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Konservatif ({result.conservativeRatePct}%)</div>
-              <div className="font-mono tabular-nums text-xs font-semibold mt-0.5 text-[#D97706] dark:text-[#E5A93B]">
+              <div className="font-mono tabular-nums text-xs font-semibold mt-0.5 text-[#92400E] dark:text-[#E5A93B]">
                 {formatCompactIDR(finalCons)}
               </div>
             </div>
             <div className="p-2.5 bg-white dark:bg-[#141824]">
               <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Base ({result.baseRatePct}%)</div>
-              <div className="font-mono tabular-nums text-xs font-semibold mt-0.5 text-[#4F5FEF] dark:text-[#8D9BFF]">
+              <div className="font-mono tabular-nums text-xs font-semibold mt-0.5 text-[#3744D6] dark:text-[#8D9BFF]">
                 {formatCompactIDR(finalBase)}
               </div>
             </div>
             <div className="p-2.5 bg-white dark:bg-[#141824]">
               <div className="text-[10px] text-[#475569] dark:text-[#8C95AA]">Optimis ({result.optimisticRatePct}%)</div>
-              <div className="font-mono tabular-nums text-xs font-semibold mt-0.5 text-[#0D946C] dark:text-[#1FD195]">
+              <div className="font-mono tabular-nums text-xs font-semibold mt-0.5 text-[#065F46] dark:text-[#1FD195]">
                 {formatCompactIDR(finalOpt)}
               </div>
             </div>
@@ -818,7 +818,7 @@ export function RiskIntelligenceMatrix({
       <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E7F0] dark:divide-[#232A3B] text-xs">
         <div className="p-4 space-y-2">
           <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-            <TrendingUp className="w-3.5 h-3.5 text-[#6C7CFF]" />
+            <TrendingUp className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF]" />
             <span>Risiko Likuiditas Pasar BEI</span>
           </div>
           <div className="font-mono tabular-nums text-base font-semibold">
@@ -882,7 +882,7 @@ export function RiskIntelligenceMatrix({
           <tbody>
             {profile.liquidity.holdings.map((row) => (
               <tr key={row.symbol} className="wt-table-row">
-                <td className="px-4 py-2 font-mono font-semibold text-[#4F5FEF] dark:text-[#8D9BFF]">
+                <td className="px-4 py-2 font-mono font-semibold text-[#3744D6] dark:text-[#8D9BFF]">
                   <Link to={`/stocks/${row.symbol}`} className="hover:underline">
                     {row.symbol}
                   </Link>
@@ -898,9 +898,9 @@ export function RiskIntelligenceMatrix({
                 <td
                   className={`px-4 py-2 text-right font-mono font-semibold ${
                     row.tier === 'SANGAT_LIKUID' || row.tier === 'LIKUID'
-                      ? 'text-[#0D946C] dark:text-[#1FD195]'
+                      ? 'text-[#065F46] dark:text-[#1FD195]'
                       : row.tier === 'KURANG_LIKUID'
-                        ? 'text-[#D97706] dark:text-[#E5A93B]'
+                        ? 'text-[#92400E] dark:text-[#E5A93B]'
                         : 'text-[#475569] dark:text-[#8C95AA]'
                   }`}
                 >
@@ -984,7 +984,7 @@ export function MethodologyTransparencyPanel({ stocks }: { stocks: StockSummary[
             <div key={doc.id} className="px-4 py-3.5 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-3.5 h-3.5 text-[#6C7CFF] shrink-0" />
+                  <BookOpen className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF] shrink-0" />
                   <span className="font-heading font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{doc.term}</span>
                   <span className="text-[11px] font-mono text-[#475569] dark:text-[#8C95AA]">
                     · {doc.englishTerm}
@@ -993,7 +993,7 @@ export function MethodologyTransparencyPanel({ stocks }: { stocks: StockSummary[
                 <span className="font-mono text-[10px] text-[#475569] dark:text-[#8C95AA]">{doc.category}</span>
               </div>
               <p className="text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">{doc.plainSummary}</p>
-              <div className="px-2.5 py-1.5 rounded bg-[#F1F4F9] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] font-mono text-[11px] text-[#4F5FEF] dark:text-[#8D9BFF]">
+              <div className="px-2.5 py-1.5 rounded bg-[#F1F4F9] dark:bg-[#0B0D13] border border-[#E2E7F0] dark:border-[#232A3B] font-mono text-[11px] text-[#3744D6] dark:text-[#8D9BFF]">
                 {doc.formula}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] text-[#475569] dark:text-[#8C95AA]">

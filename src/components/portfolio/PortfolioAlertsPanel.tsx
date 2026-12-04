@@ -232,10 +232,10 @@ export function PortfolioAlertsPanel({
             realtimeConnected ? 'WebSocket Real-Time Terhubung' : 'Menghubungkan WebSocket...',
           ]}
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
               <span
                 className={`hidden sm:inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap ${
-                  realtimeConnected ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D97706] dark:text-[#E5A93B]'
+                  realtimeConnected ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#92400E] dark:text-[#E5A93B]'
                 }`}
                 data-testid="ws-realtime-status"
               >
@@ -273,7 +273,7 @@ export function PortfolioAlertsPanel({
           {formError && (
             <div
               role="alert"
-              className="flex items-center gap-2 p-2.5 rounded-md border border-[#D63C49]/50 dark:border-[#F05A66]/50 bg-[#F05A66]/10 text-[#D63C49] dark:text-[#F05A66]"
+              className="flex items-center gap-2 p-2.5 rounded-md border border-[#D63C49]/50 dark:border-[#F05A66]/50 bg-[#F05A66]/10 text-[#B91C1C] dark:text-[#F05A66]"
             >
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
@@ -282,7 +282,7 @@ export function PortfolioAlertsPanel({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-              <Bell className="w-3.5 h-3.5 text-[#4F5FEF] dark:text-[#6C7CFF]" />
+              <Bell className="w-3.5 h-3.5 text-[#3744D6] dark:text-[#6C7CFF]" />
               <span>Tambah Aturan Ambang Penurunan atau Target Profit</span>
             </div>
             {selectedHolding && (
@@ -300,7 +300,7 @@ export function PortfolioAlertsPanel({
                     <span aria-hidden="true">·</span>
                     <span
                       className={
-                        (selectedHolding.unrealizedPnlPct ?? 0) >= 0 ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'
+                        (selectedHolding.unrealizedPnlPct ?? 0) >= 0 ? 'text-[#065F46] dark:text-[#1FD195]' : 'text-[#B91C1C] dark:text-[#F05A66]'
                       }
                     >
                       P/L: {formatPct(selectedHolding.unrealizedPnlPct)}
@@ -344,7 +344,7 @@ export function PortfolioAlertsPanel({
                   }}
                   className={`h-8 px-2 rounded text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-colors duration-150 ${
                     direction === 'DROP_BELOW'
-                      ? 'bg-[#D63C49] dark:bg-[#F05A66] text-white'
+                      ? 'bg-[#DC2626] text-white'
                       : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -360,7 +360,7 @@ export function PortfolioAlertsPanel({
                   }}
                   className={`h-8 px-2 rounded text-[11px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-colors duration-150 ${
                     direction === 'TARGET_PROFIT_ABOVE'
-                      ? 'bg-[#0D946C] dark:bg-[#1FD195] text-white'
+                      ? 'bg-[#047857] text-white'
                       : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -384,7 +384,7 @@ export function PortfolioAlertsPanel({
                   }}
                   className={`h-8 px-2 rounded text-[11px] font-medium whitespace-nowrap transition-colors duration-150 ${
                     metric === 'PRICE'
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -400,7 +400,7 @@ export function PortfolioAlertsPanel({
                   }}
                   className={`h-8 px-2 rounded text-[11px] font-medium whitespace-nowrap transition-colors duration-150 ${
                     metric === 'PNL_PCT'
-                      ? 'bg-[#4F5FEF] dark:bg-[#6C7CFF] text-white'
+                      ? 'bg-[var(--wt-blue-fill)] text-white'
                       : 'text-[#475569] dark:text-[#8C95AA] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
@@ -562,7 +562,7 @@ export function PortfolioAlertsPanel({
                           <td className="px-3 py-2.5">
                             <Link
                               to={`/stocks/${rule.symbol}`}
-                              className="font-mono font-semibold text-[#4F5FEF] dark:text-[#6C7CFF] hover:underline"
+                              className="font-mono font-semibold text-[#3744D6] dark:text-[#6C7CFF] hover:underline"
                             >
                               {rule.symbol}
                             </Link>
@@ -573,7 +573,7 @@ export function PortfolioAlertsPanel({
                             )}
                           </td>
                           <td className="px-2.5 py-2.5 whitespace-nowrap">
-                            <span className={isDrop ? 'text-[#D63C49] dark:text-[#F05A66] font-medium' : 'text-[#0D946C] dark:text-[#1FD195] font-medium'}>
+                            <span className={isDrop ? 'text-[#B91C1C] dark:text-[#F05A66] font-medium' : 'text-[#065F46] dark:text-[#1FD195] font-medium'}>
                               {isDrop ? 'Turun ≤' : 'Profit ≥'}
                             </span>
                             <span className="text-[#475569] dark:text-[#8C95AA]">
@@ -606,7 +606,7 @@ export function PortfolioAlertsPanel({
                               <span className="text-[#475569] dark:text-[#8C95AA]">Dijeda</span>
                             ) : rule.lastTriggeredAt ? (
                               <div>
-                                <div className={isDrop ? 'text-[#D63C49] dark:text-[#F05A66] font-semibold' : 'text-[#0D946C] dark:text-[#1FD195] font-semibold'}>
+                                <div className={isDrop ? 'text-[#B91C1C] dark:text-[#F05A66] font-semibold' : 'text-[#065F46] dark:text-[#1FD195] font-semibold'}>
                                   Terpicu
                                 </div>
                                 <div className="text-[10px] font-mono tabular-nums text-[#475569] dark:text-[#8C95AA]">
@@ -614,7 +614,7 @@ export function PortfolioAlertsPanel({
                                 </div>
                               </div>
                             ) : (
-                              <span className="text-[#4F5FEF] dark:text-[#6C7CFF] font-medium">Memantau</span>
+                              <span className="text-[#3744D6] dark:text-[#6C7CFF] font-medium">Memantau</span>
                             )}
                           </td>
                           <td className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -625,7 +625,7 @@ export function PortfolioAlertsPanel({
                                   onClick={() => updatePortfolioAlertRule(rule.id, { resetTrigger: true })}
                                   title="Aktifkan ulang pemicu (reset cooldown)"
                                   aria-label={`Reset pemicu alert ${rule.symbol}`}
-                                  className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#4F5FEF] dark:hover:text-[#6C7CFF] transition-colors"
+                                  className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#3744D6] dark:hover:text-[#6C7CFF] transition-colors"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
                                 </button>
@@ -647,7 +647,7 @@ export function PortfolioAlertsPanel({
                                 type="button"
                                 onClick={() => deletePortfolioAlertRule(rule.id)}
                                 aria-label={`Hapus aturan alert ${rule.symbol} ${rule.direction}`}
-                                className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#D63C49] dark:hover:text-[#F05A66] transition-colors"
+                                className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#B91C1C] dark:hover:text-[#F05A66] transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -692,7 +692,7 @@ export function PortfolioAlertsPanel({
                     <div
                       key={notif.id}
                       className={`px-4 py-3 text-xs transition-colors ${
-                        notif.isRead ? 'opacity-80' : 'bg-[#4F5FEF]/[0.04] dark:bg-[#6C7CFF]/[0.08]'
+                        notif.isRead ? 'opacity-80' : 'bg-[#2563EB]/[0.05] dark:bg-[#60A5FA]/[0.08]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -700,29 +700,29 @@ export function PortfolioAlertsPanel({
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                             <span
                               className={`font-semibold ${
-                                isPositive ? 'text-[#0D946C] dark:text-[#1FD195]' : 'text-[#D63C49] dark:text-[#F05A66]'
+                                isPositive ? 'text-[#065F46] dark:text-[#34D399]' : 'text-[#B91C1C] dark:text-[#F87171]'
                               }`}
                             >
                               {isPositive ? 'Target Profit Tercapai' : 'Peringatan Penurunan'}
                             </span>
-                            <span aria-hidden="true" className="text-[#475569] dark:text-[#8C95AA]">·</span>
-                            <span className="font-mono tabular-nums text-[#475569] dark:text-[#8C95AA]">
+                            <span aria-hidden="true" className="text-[#475569] dark:text-[#94A3B8]">·</span>
+                            <span className="font-mono tabular-nums text-[#475569] dark:text-[#94A3B8]">
                               {formatRuleTimestamp(notif.triggeredAt)}
                             </span>
                             {!notif.isRead && (
                               <>
-                                <span aria-hidden="true" className="text-[#475569] dark:text-[#8C95AA]">·</span>
-                                <span className="font-semibold text-[#4F5FEF] dark:text-[#6C7CFF]">Baru</span>
+                                <span aria-hidden="true" className="text-[#475569] dark:text-[#94A3B8]">·</span>
+                                <span className="font-semibold text-[#2563EB] dark:text-[#93C5FD]">Baru</span>
                               </>
                             )}
                           </div>
                           <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-1">
                             {notif.title}
                           </div>
-                          <p className="text-[#475569] dark:text-[#8C95AA] mt-0.5 leading-relaxed">
+                          <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5 leading-relaxed">
                             {notif.message}
                           </p>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono tabular-nums text-[11px] text-[#475569] dark:text-[#8C95AA]">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono tabular-nums text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             <span>Harga Pantau: {formatIDR(notif.observedPrice)}</span>
                             {notif.observedPnlPct !== null && (
                               <>
@@ -740,7 +740,7 @@ export function PortfolioAlertsPanel({
                               onClick={() => markNotificationRead(notif.id)}
                               title="Tandai sudah dibaca"
                               aria-label={`Tandai dibaca notifikasi ${notif.symbol}`}
-                              className="p-1 rounded text-[#4F5FEF] dark:text-[#6C7CFF] hover:bg-[#6C7CFF]/10 transition-colors"
+                              className="p-1.5 rounded text-[#2563EB] dark:text-[#93C5FD] hover:bg-[#2563EB]/10 transition-colors"
                             >
                               <Check className="w-3.5 h-3.5" />
                             </button>
@@ -750,7 +750,7 @@ export function PortfolioAlertsPanel({
                             onClick={() => deletePortfolioNotification(notif.id)}
                             title="Hapus notifikasi"
                             aria-label={`Hapus notifikasi ${notif.symbol}`}
-                            className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#D63C49] dark:hover:text-[#F05A66] transition-colors"
+                            className="p-1 rounded text-[#475569] dark:text-[#8C95AA] hover:text-[#B91C1C] dark:hover:text-[#F05A66] transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
