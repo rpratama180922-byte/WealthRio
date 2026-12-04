@@ -235,6 +235,132 @@ INDICATOR_DEFINITIONS: List[Dict[str, Any]] = [
         "defaultParams": {"period": 14},
         "fields": ["value"],
     },
+    {
+        "code": "ADL",
+        "name": "Accumulation / Distribution Line (A/D)",
+        "category": "VOLUME",
+        "overlay": False,
+        "formula": "ADL_t = ADL_{t-1} + ((2C - H - L)/(H - L)) * Vol_t",
+        "defaultParams": {"period": 20},
+        "fields": ["value", "ma"],
+    },
+    {
+        "code": "CMF",
+        "name": "Chaikin Money Flow (CMF)",
+        "category": "VOLUME",
+        "overlay": False,
+        "formula": "CMF_t = sum(MFM_i * Vol_i, N) / sum(Vol_i, N)",
+        "defaultParams": {"period": 20},
+        "fields": ["value"],
+    },
+    {
+        "code": "OBV_MA",
+        "name": "OBV & Moving Average Signal",
+        "category": "VOLUME",
+        "overlay": False,
+        "formula": "OBV_t dan SMA(OBV, N) + Ratio Deviasi",
+        "defaultParams": {"period": 20},
+        "fields": ["obv", "ma", "slope"],
+    },
+    {
+        "code": "VSA_RATIO",
+        "name": "VSA Effort-vs-Result Ratio",
+        "category": "VOLUME",
+        "overlay": False,
+        "formula": "VSA = RVOL_t / max(0.2, |Close_t - Open_t| / ATR(N))",
+        "defaultParams": {"period": 14},
+        "fields": ["value"],
+    },
+    {
+        "code": "ZSCORE",
+        "name": "Rolling Price Z-Score (Mean Reversion)",
+        "category": "STATISTICAL",
+        "overlay": False,
+        "formula": "Z_t = (Close_t - SMA_t(N)) / StdDev_t(N)",
+        "defaultParams": {"period": 20},
+        "fields": ["value"],
+    },
+    {
+        "code": "KALMAN_PRICE",
+        "name": "Kalman-Smoothed Trend & Residual",
+        "category": "STATISTICAL",
+        "overlay": True,
+        "formula": "K_t = K_{t-1} + G_t * (Close_t - K_{t-1})",
+        "defaultParams": {"period": 20},
+        "fields": ["value", "residual_pct"],
+    },
+    {
+        "code": "AUTOCORR",
+        "name": "Lag-1 Return Autocorrelation",
+        "category": "STATISTICAL",
+        "overlay": False,
+        "formula": "Corr(r_t, r_{t-1}) pada jendela N bar",
+        "defaultParams": {"period": 20},
+        "fields": ["value"],
+    },
+    {
+        "code": "VELOCITY",
+        "name": "Price Velocity (Newtonian Momentum %)",
+        "category": "PHYSICS",
+        "overlay": False,
+        "formula": "v_t = ((Close_t - Close_{t-N}) / Close_{t-N}) / N * 100",
+        "defaultParams": {"period": 10},
+        "fields": ["value"],
+    },
+    {
+        "code": "ACCELERATION",
+        "name": "Price Acceleration (Second Derivative)",
+        "category": "PHYSICS",
+        "overlay": False,
+        "formula": "a_t = Velocity_t - Velocity_{t-N}",
+        "defaultParams": {"period": 10},
+        "fields": ["value"],
+    },
+    {
+        "code": "PARKINSON_VOL",
+        "name": "Parkinson High-Low Volatility (%)",
+        "category": "VOLATILITY",
+        "overlay": False,
+        "formula": "sqrt((1 / (4*N*ln(2))) * sum(ln(H/L)^2)) * sqrt(252)*100",
+        "defaultParams": {"period": 20},
+        "fields": ["value"],
+    },
+    {
+        "code": "VOLATILITY_RATIO",
+        "name": "ATR Compression / Expansion Ratio",
+        "category": "VOLATILITY",
+        "overlay": False,
+        "formula": "VolRatio = ATR(N_short) / ATR(N_long)",
+        "defaultParams": {"period": 10},
+        "fields": ["value"],
+    },
+    {
+        "code": "ENTROPY",
+        "name": "Shannon Entropy (Market Disorder Bits)",
+        "category": "INFORMATION",
+        "overlay": False,
+        "formula": "H = -sum(p_i * log2(p_i)) atas bin return jendela N",
+        "defaultParams": {"period": 20},
+        "fields": ["value"],
+    },
+    {
+        "code": "HURST",
+        "name": "Hurst Exponent (R/S Fractal Persistence)",
+        "category": "INFORMATION",
+        "overlay": False,
+        "formula": "H = log(R/S) / log(N) (>0.55 Trending, <0.45 Mean-Reverting)",
+        "defaultParams": {"period": 40},
+        "fields": ["value"],
+    },
+    {
+        "code": "SNR",
+        "name": "Trend Signal-to-Noise Ratio (SNR)",
+        "category": "INFORMATION",
+        "overlay": False,
+        "formula": "SNR = |Close_t - Close_{t-N}| / sum(|Close_i - Close_{i-1}|)",
+        "defaultParams": {"period": 14},
+        "fields": ["value"],
+    },
 ]
 
 
@@ -797,6 +923,251 @@ def mfi_series(
     return out
 
 
+def adl_series(
+    highs: List[float],
+    lows: List[float],
+    closes: List[float],
+    volumes: List[float],
+    period: int = 20,
+) -> Dict[str, List[Optional[float]]]:
+    n = len(closes)
+    adl: List[Optional[float]] = [0.0] * n
+    cum = 0.0
+    for i in range(n):
+        rng = highs[i] - lows[i]
+        mfm = (((closes[i] - lows[i]) - (highs[i] - closes[i])) / rng) if rng > 1e-12 else 0.0
+        cum += mfm * max(0.0, volumes[i])
+        adl[i] = cum
+    ma = sma_series([float(x or 0.0) for x in adl], period)
+    return {"value": adl, "ma": ma}
+
+
+def cmf_series(
+    highs: List[float],
+    lows: List[float],
+    closes: List[float],
+    volumes: List[float],
+    period: int = 20,
+) -> List[Optional[float]]:
+    n = len(closes)
+    out: List[Optional[float]] = [None] * n
+    if n < period:
+        return out
+    mfv = [0.0] * n
+    for i in range(n):
+        rng = highs[i] - lows[i]
+        mfm = (((closes[i] - lows[i]) - (highs[i] - closes[i])) / rng) if rng > 1e-12 else 0.0
+        mfv[i] = mfm * max(0.0, volumes[i])
+    for i in range(period - 1, n):
+        vs = sum(max(0.0, volumes[j]) for j in range(i - period + 1, i + 1))
+        out[i] = (sum(mfv[i - period + 1 : i + 1]) / vs) if vs > 0 else 0.0
+    return out
+
+
+def obv_ma_series(closes: List[float], volumes: List[float], period: int = 20) -> Dict[str, List[Optional[float]]]:
+    n = len(closes)
+    obv_raw = obv_series(closes, volumes)
+    obv_num = [float(x or 0.0) for x in obv_raw]
+    ma = sma_series(obv_num, period)
+    slope: List[Optional[float]] = [None] * n
+    for i in range(period, n):
+        prev = obv_num[i - min(5, period)]
+        denom = abs(prev) if abs(prev) > 1.0 else max(1.0, volumes[i])
+        slope[i] = ((obv_num[i] - prev) / denom) * 100.0
+    return {"obv": obv_raw, "ma": ma, "slope": slope}
+
+
+def vsa_ratio_series(
+    opens: List[float],
+    highs: List[float],
+    lows: List[float],
+    closes: List[float],
+    volumes: List[float],
+    period: int = 14,
+) -> List[Optional[float]]:
+    n = len(closes)
+    rvol = rvol_series(volumes, max(5, period))
+    atrs = atr_series(highs, lows, closes, period)
+    out: List[Optional[float]] = [None] * n
+    for i in range(period, n):
+        rv = rvol[i]
+        av = atrs[i]
+        if rv is None or av is None or av <= 1e-9:
+            continue
+        spread = abs(closes[i] - opens[i])
+        norm_spread = max(0.25, spread / av)
+        out[i] = rv / norm_spread
+    return out
+
+
+def zscore_series(closes: List[float], period: int = 20) -> List[Optional[float]]:
+    n = len(closes)
+    sma = sma_series(closes, period)
+    sd = stddev_series(closes, period)
+    out: List[Optional[float]] = [None] * n
+    for i in range(period - 1, n):
+        m = sma[i]
+        s = sd[i]
+        if m is not None and s is not None:
+            out[i] = ((closes[i] - m) / s) if s > 1e-9 else 0.0
+    return out
+
+
+def kalman_price_series(closes: List[float], period: int = 20) -> Dict[str, List[Optional[float]]]:
+    n = len(closes)
+    vals: List[Optional[float]] = [None] * n
+    res_pct: List[Optional[float]] = [None] * n
+    if n == 0:
+        return {"value": vals, "residual_pct": res_pct}
+    q = 1.0 / max(4.0, float(period) * 2.5)
+    r = 1.0
+    x_est = closes[0]
+    p_cov = 1.0
+    for i in range(n):
+        p_pred = p_cov + q
+        k_gain = p_pred / (p_pred + r)
+        x_est = x_est + k_gain * (closes[i] - x_est)
+        p_cov = (1.0 - k_gain) * p_pred
+        vals[i] = x_est
+        res_pct[i] = ((closes[i] / x_est) - 1.0) * 100.0 if x_est > 1e-9 else 0.0
+    return {"value": vals, "residual_pct": res_pct}
+
+
+def autocorr_series(closes: List[float], period: int = 20) -> List[Optional[float]]:
+    n = len(closes)
+    out: List[Optional[float]] = [None] * n
+    if n < period + 3:
+        return out
+    rets = [((closes[i] / closes[i - 1]) - 1.0) if closes[i - 1] > 0 else 0.0 for i in range(1, n)]
+    for i in range(period + 1, n):
+        w = rets[i - period : i]
+        x = w[:-1]
+        y = w[1:]
+        if len(x) < 4:
+            continue
+        mx = sum(x) / len(x)
+        my = sum(y) / len(y)
+        vx = sum((v - mx) ** 2 for v in x)
+        vy = sum((v - my) ** 2 for v in y)
+        denom = math.sqrt(vx * vy)
+        out[i] = (sum((a - mx) * (b - my) for a, b in zip(x, y)) / denom) if denom > 1e-12 else 0.0
+    return out
+
+
+def velocity_series(closes: List[float], period: int = 10) -> List[Optional[float]]:
+    n = len(closes)
+    out: List[Optional[float]] = [None] * n
+    p = max(1, period)
+    for i in range(p, n):
+        if closes[i - p] > 0:
+            out[i] = (((closes[i] / closes[i - p]) - 1.0) / p) * 100.0
+    return out
+
+
+def acceleration_series(closes: List[float], period: int = 10) -> List[Optional[float]]:
+    n = len(closes)
+    vel = velocity_series(closes, period)
+    out: List[Optional[float]] = [None] * n
+    p = max(1, period)
+    for i in range(p * 2, n):
+        if vel[i] is not None and vel[i - p] is not None:
+            out[i] = vel[i] - vel[i - p]
+    return out
+
+
+def parkinson_vol_series(highs: List[float], lows: List[float], period: int = 20) -> List[Optional[float]]:
+    n = len(highs)
+    out: List[Optional[float]] = [None] * n
+    if n < period:
+        return out
+    sq_logs = [
+        (math.log(max(highs[i], 1e-6) / max(lows[i], 1e-6)) ** 2) if (highs[i] > 0 and lows[i] > 0 and highs[i] >= lows[i]) else 0.0
+        for i in range(n)
+    ]
+    denom = 4.0 * period * math.log(2.0)
+    for i in range(period - 1, n):
+        s = sum(sq_logs[i - period + 1 : i + 1])
+        out[i] = math.sqrt(max(0.0, s / denom)) * math.sqrt(252.0) * 100.0
+    return out
+
+
+def volatility_ratio_series(highs: List[float], lows: List[float], closes: List[float], period: int = 10) -> List[Optional[float]]:
+    n = len(closes)
+    short_atr = atr_series(highs, lows, closes, max(2, period))
+    long_atr = atr_series(highs, lows, closes, max(5, period * 3))
+    out: List[Optional[float]] = [None] * n
+    for i in range(n):
+        if short_atr[i] is not None and long_atr[i] is not None and long_atr[i] > 1e-9:
+            out[i] = short_atr[i] / long_atr[i]
+    return out
+
+
+def shannon_entropy_series(closes: List[float], period: int = 20, bins: int = 6) -> List[Optional[float]]:
+    n = len(closes)
+    out: List[Optional[float]] = [None] * n
+    if n <= period + 1:
+        return out
+    rets = [((closes[i] / closes[i - 1]) - 1.0) if closes[i - 1] > 0 else 0.0 for i in range(1, n)]
+    for i in range(period, n):
+        window = rets[i - period : i]
+        lo, hi = min(window), max(window)
+        if hi - lo <= 1e-12:
+            out[i] = 0.0
+            continue
+        counts = [0] * bins
+        for r in window:
+            idx = int(((r - lo) / (hi - lo)) * (bins - 1))
+            idx = max(0, min(bins - 1, idx))
+            counts[idx] += 1
+        ent = 0.0
+        total = float(len(window))
+        for c in counts:
+            if c > 0:
+                p = c / total
+                ent -= p * math.log2(p)
+        # Normalized to [0, 1] or raw bits — return raw bits (max ~ 2.585 for 6 bins)
+        out[i] = ent
+    return out
+
+
+def hurst_exponent_series(closes: List[float], period: int = 40) -> List[Optional[float]]:
+    n = len(closes)
+    out: List[Optional[float]] = [None] * n
+    p = max(16, period)
+    if n <= p + 1:
+        return out
+    rets = [math.log(closes[i] / closes[i - 1]) if (closes[i] > 0 and closes[i - 1] > 0) else 0.0 for i in range(1, n)]
+    for i in range(p, n):
+        w = rets[i - p : i]
+        mean_w = sum(w) / len(w)
+        dev = [r - mean_w for r in w]
+        cum = []
+        acc = 0.0
+        for d in dev:
+            acc += d
+            cum.append(acc)
+        r_span = max(cum) - min(cum)
+        var = sum(d * d for d in dev) / max(1, len(dev))
+        s = math.sqrt(var)
+        if s > 1e-12 and r_span > 1e-12:
+            h = math.log(r_span / s) / math.log(len(w))
+            out[i] = max(0.05, min(0.95, h))
+        else:
+            out[i] = 0.5
+    return out
+
+
+def snr_series(closes: List[float], period: int = 14) -> List[Optional[float]]:
+    n = len(closes)
+    out: List[Optional[float]] = [None] * n
+    p = max(2, period)
+    for i in range(p, n):
+        displacement = abs(closes[i] - closes[i - p])
+        path = sum(abs(closes[j] - closes[j - 1]) for j in range(i - p + 1, i + 1))
+        out[i] = (displacement / path) if path > 1e-12 else 0.0
+    return out
+
+
 def compute_indicator(
     bars: List[Dict[str, Any]],
     code: str,
@@ -805,6 +1176,7 @@ def compute_indicator(
     """Compute any supported indicator on OHLCV bars ordered chronologically."""
     params = params or {}
     c_code = str(code or "").upper().strip()
+    opens = [float(b.get("open", b["close"])) for b in bars]
     highs = [float(b.get("high", b["close"])) for b in bars]
     lows = [float(b.get("low", b["close"])) for b in bars]
     closes = [float(b["close"]) for b in bars]
@@ -921,6 +1293,62 @@ def compute_indicator(
         p = _clamp_int(params.get("period"), 14, 2, 100)
         series = {"value": mfi_series(highs, lows, closes, volumes, p)}
         warmup = p
+    elif c_code == "ADL":
+        p = _clamp_int(params.get("period"), 20, 2, 250)
+        series = adl_series(highs, lows, closes, volumes, p)
+        warmup = p - 1
+    elif c_code == "CMF":
+        p = _clamp_int(params.get("period"), 20, 2, 250)
+        series = {"value": cmf_series(highs, lows, closes, volumes, p)}
+        warmup = p - 1
+    elif c_code == "OBV_MA":
+        p = _clamp_int(params.get("period"), 20, 2, 250)
+        series = obv_ma_series(closes, volumes, p)
+        warmup = p
+    elif c_code == "VSA_RATIO":
+        p = _clamp_int(params.get("period"), 14, 3, 100)
+        series = {"value": vsa_ratio_series(opens, highs, lows, closes, volumes, p)}
+        warmup = p
+    elif c_code == "ZSCORE":
+        p = _clamp_int(params.get("period"), 20, 3, 250)
+        series = {"value": zscore_series(closes, p)}
+        warmup = p - 1
+    elif c_code == "KALMAN_PRICE":
+        p = _clamp_int(params.get("period"), 20, 3, 250)
+        series = kalman_price_series(closes, p)
+        warmup = 2
+    elif c_code == "AUTOCORR":
+        p = _clamp_int(params.get("period"), 20, 6, 250)
+        series = {"value": autocorr_series(closes, p)}
+        warmup = p + 1
+    elif c_code == "VELOCITY":
+        p = _clamp_int(params.get("period"), 10, 1, 120)
+        series = {"value": velocity_series(closes, p)}
+        warmup = p
+    elif c_code == "ACCELERATION":
+        p = _clamp_int(params.get("period"), 10, 1, 100)
+        series = {"value": acceleration_series(closes, p)}
+        warmup = p * 2
+    elif c_code == "PARKINSON_VOL":
+        p = _clamp_int(params.get("period"), 20, 2, 250)
+        series = {"value": parkinson_vol_series(highs, lows, p)}
+        warmup = p - 1
+    elif c_code == "VOLATILITY_RATIO":
+        p = _clamp_int(params.get("period"), 10, 2, 80)
+        series = {"value": volatility_ratio_series(highs, lows, closes, p)}
+        warmup = p * 3
+    elif c_code == "ENTROPY":
+        p = _clamp_int(params.get("period"), 20, 6, 250)
+        series = {"value": shannon_entropy_series(closes, p)}
+        warmup = p
+    elif c_code == "HURST":
+        p = _clamp_int(params.get("period"), 40, 16, 250)
+        series = {"value": hurst_exponent_series(closes, p)}
+        warmup = p
+    elif c_code == "SNR":
+        p = _clamp_int(params.get("period"), 14, 2, 120)
+        series = {"value": snr_series(closes, p)}
+        warmup = p
     else:
         raise ValueError(f"Indikator tidak dikenal: {code}")
 
@@ -934,3 +1362,4 @@ def compute_indicator(
             for k, arr in series.items()
         },
     }
+

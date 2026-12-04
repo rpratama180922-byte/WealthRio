@@ -7,6 +7,7 @@ OHLC consistency, extreme spikes), corporate action back-adjustments, and CSV pa
 
 import csv
 import io
+import math
 from collections import defaultdict
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
@@ -48,6 +49,10 @@ def normalize_and_validate_bars(
             volume = float(row.get("volume", 0.0) or 0.0)
             adj_close = float(row.get("adjClose", close) or close)
         except (TypeError, ValueError):
+            invalid_ohlc += 1
+            continue
+
+        if not all(math.isfinite(x) for x in (close, open_p, high, low, volume, adj_close)):
             invalid_ohlc += 1
             continue
 
