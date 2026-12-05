@@ -20,4 +20,4 @@ RUN npm run build \
 
 # Cloud Run injects PORT (normally 8080); server.ts already reads process.env.PORT.
 EXPOSE 8080
-CMD ["node", "--experimental-strip-types", "server.ts"]
+CMD ["npm", "start"]
