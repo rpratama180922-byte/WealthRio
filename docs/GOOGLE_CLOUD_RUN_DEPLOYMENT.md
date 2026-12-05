@@ -18,7 +18,7 @@ is not automatically available to the production revision.
 1. Select the Google Cloud project and enable Cloud Run, Cloud Build and Secret
    Manager APIs.
 2. Create a Secret Manager secret named `GEMINI_API_KEY`, then add the Gemini
-   API key as a secret version. Do not commit the key to Git or put it in a
+   API key as secret version 1. Do not commit the key to Git or put it in a
    `VITE_*` frontend variable.
 3. Ensure the Cloud Run service identity has `Secret Manager Secret Accessor`
    permission for that secret.
@@ -29,9 +29,11 @@ gcloud run deploy wealthrio \
   --source . \
   --region asia-southeast2 \
   --allow-unauthenticated \
-  --set-env-vars NODE_ENV=production,PYTHON_BIN=python3 \
-  --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest
+  --update-env-vars NODE_ENV=production,PYTHON_BIN=python3 \
+  --update-secrets GEMINI_API_KEY=GEMINI_API_KEY:1
 ```
+
+Secret version 1 is pinned in the command below; update the version number when rotating the key. The use of `--update-env-vars` and `--update-secrets` preserves other existing service variables and secrets.
 
 Keep the application's existing database and authentication environment
 variables configured on the Cloud Run service. In particular, preserve the
