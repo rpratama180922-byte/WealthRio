@@ -1,8 +1,12 @@
 import 'dotenv/config';
 import express from 'express';
 import http from 'node:http';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import path from 'node:path';
 import fs from 'node:fs';
+
+const execFileAsync = promisify(execFile);
 
 async function startServer() {
   const app = express();
@@ -23,6 +27,57 @@ async function startServer() {
 
   app.get('/api/ping', (_req, res) => {
     res.json({ ok: true, ts: new Date().toISOString() });
+  });
+
+  // Production runtime diagnostics: verifies that the deployed container can
+  // import both Python entry points and reports integration configuration
+  // without ever exposing secret values.
+  app.get('/api/runtime/health', async (_req, res) => {
+    const pythonBin = process.env.PYTHON_BIN || 'python3';
+    let pythonVersion: string | null = null;
+    let pythonError: string | null = null;
+    try {
+      const result = await execFileAsync(
+        pythonBin,
+        ['-c', "import sys; sys.path.insert(0, 'python'); import quant_cli, backtester; print(sys.version.split()[0])"],
+        { cwd: process.cwd(), timeout: 10_000 },
+      );
+      pythonVersion = result.stdout.trim();
+    } catch (error) {
+      pythonError = error instanceof Error ? error.message : String(error);
+    }
+
+    const requiredPythonFiles = [
+      'python/quant_cli.py',
+      'python/backtester.py',
+      'python/engine_v2.py',
+      'python/analytics_v2.py',
+      'python/indicators.py',
+      'python/data_pipeline.py',
+      'python/dsl_evaluator.py',
+    ];
+    const missingPythonFiles = requiredPythonFiles.filter(
+      (file) => !fs.existsSync(path.resolve(process.cwd(), file)),
+    );
+    const pythonReady = Boolean(pythonVersion) && missingPythonFiles.length === 0;
+    const geminiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
+
+    res.status(pythonReady ? 200 : 503).json({
+      status: pythonReady ? 'ready' : 'degraded',
+      runtime: {
+        nodeVersion: process.version,
+        pythonBin,
+        pythonVersion,
+        quantEngineReady: pythonReady,
+        missingPythonFiles,
+        ...(pythonError ? { pythonError } : {}),
+      },
+      integrations: {
+        geminiConfigured,
+        databaseConfigured: Boolean(process.env.DATABASE_URL?.trim()),
+      },
+      checkedAt: new Date().toISOString(),
+    });
   });
 
   const apiRouter = express.Router();

@@ -52,7 +52,7 @@ const asyncJobs = new Map<string, AsyncBacktestJob>();
 
 function runPythonQuantCli(action: string, payload: unknown, timeoutMs = 45_000): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
-    const proc = spawn('python3', ['python/quant_cli.py'], {
+    const proc = spawn(process.env.PYTHON_BIN || 'python3', ['python/quant_cli.py'], {
       cwd: process.cwd(),
       stdio: ['pipe', 'pipe', 'pipe'],
       shell: false,

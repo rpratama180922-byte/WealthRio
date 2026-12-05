@@ -95,7 +95,7 @@ const runBacktestSchema = z.object({
 
 function executePythonBacktest(payload: unknown): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
-    const proc = spawn('python3', ['python/backtester.py'], {
+    const proc = spawn(process.env.PYTHON_BIN || 'python3', ['python/backtester.py'], {
       cwd: process.cwd(),
       stdio: ['pipe', 'pipe', 'pipe'],
     });
