@@ -1,0 +1,7 @@
+provider: github
+owner: shoesre7-wq
+repo: WealthRio
+releaseType: release
+channel: latest
+vPrefixedTagName: true
+updaterCacheDirName: wealthrio-updater

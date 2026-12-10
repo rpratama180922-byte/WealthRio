@@ -179,7 +179,9 @@ export function UpdateCenterModal() {
                 Pusat Pembaruan Desktop {updateState.appName || 'WealthRio'}
               </h2>
               <p className="text-[11px] text-[var(--wt-muted)] truncate">
-                Auto-Update GitHub Releases versi terpasang{' '}
+                {isDesktop
+                  ? 'Auto-Update GitHub Releases versi terpasang'
+                  : 'Pembaruan & Rilis GitHub (app-update.yml) versi aktif'}{' '}
                 <span className="font-mono tabular-nums font-semibold text-[var(--wt-text)]">v{appVersion}</span>
               </p>
             </div>
@@ -245,10 +247,16 @@ export function UpdateCenterModal() {
                     {appInfo?.buildNumber || updateState.buildNumber || '—'}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg border border-[var(--wt-border)] bg-[var(--wt-elevated)] col-span-2">
+                <div className="p-2.5 rounded-lg border border-[var(--wt-border)] bg-[var(--wt-elevated)]">
                   <div className="text-[10.5px] text-[var(--wt-muted)]">Release Date</div>
-                  <div className="font-mono tabular-nums font-medium text-[11px] text-[var(--wt-text)] mt-0.5">
+                  <div className="font-mono tabular-nums font-medium text-[11px] text-[var(--wt-text)] mt-0.5 truncate">
                     {formatDateId(updateState.releaseDate || appInfo?.releaseDate)}
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-lg border border-[var(--wt-border)] bg-[var(--wt-elevated)]">
+                  <div className="text-[10.5px] text-[var(--wt-muted)]">Channel &amp; Config</div>
+                  <div className="font-mono font-medium text-[11px] text-[var(--wt-text)] mt-0.5 truncate">
+                    {updateState.channel || 'latest'} · {updateState.configSource || 'app-update.yml'}
                   </div>
                 </div>
               </div>
@@ -309,18 +317,16 @@ export function UpdateCenterModal() {
 
                 {/* Update Controls */}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {isDesktop && (
-                    <button
-                      type="button"
-                      onClick={() => void checkForUpdates()}
-                      disabled={isChecking || isDownloading || isInstalling}
-                      className="wt-btn-secondary"
-                      data-testid="updater-check-again-btn"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
-                      <span>{isChecking ? 'Memeriksa...' : 'Check Again'}</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => void checkForUpdates()}
+                    disabled={isChecking || isDownloading || isInstalling}
+                    className="wt-btn-secondary"
+                    data-testid="updater-check-again-btn"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
+                    <span>{isChecking ? 'Memeriksa...' : 'Check Again'}</span>
+                  </button>
 
                   {isDesktop && isAvailable && (
                     <button
@@ -332,6 +338,22 @@ export function UpdateCenterModal() {
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download Update</span>
+                    </button>
+                  )}
+
+                  {!isDesktop && isAvailable && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void openExternalUrl(
+                          updateState.downloadUrl || updateState.releaseUrl || `${updateState.repositoryUrl}/releases`
+                        )
+                      }
+                      className="wt-btn-primary"
+                      data-testid="updater-web-download-btn"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Unduh Installer (GitHub)</span>
                     </button>
                   )}
 
@@ -372,7 +394,9 @@ export function UpdateCenterModal() {
 
                   <button
                     type="button"
-                    onClick={() => void openExternalUrl(`${updateState.repositoryUrl}/releases`)}
+                    onClick={() =>
+                      void openExternalUrl(updateState.releaseUrl || `${updateState.repositoryUrl}/releases`)
+                    }
                     className="wt-btn-secondary ml-auto"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />

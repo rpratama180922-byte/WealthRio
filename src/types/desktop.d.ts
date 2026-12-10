@@ -32,6 +32,10 @@ export interface DesktopUpdateState {
   canCancel: boolean;
   isPackaged: boolean;
   repositoryUrl: string;
+  releaseUrl?: string;
+  downloadUrl?: string | null;
+  channel?: string;
+  configSource?: string;
 }
 
 export interface DesktopBackendStatus {

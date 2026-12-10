@@ -18,14 +18,18 @@ const WEB_FALLBACK_UPDATE_STATE: DesktopUpdateState = {
   releaseName: 'WealthRio v1.2.0 Jaringan Tangguh, AI Multi-Provider, dan Keamanan PIN',
   changelog:
     'Perbaikan jaringan non-blocking Stale-While-Revalidate, mesin AI multi-provider yang selalu aktif, perlindungan PIN sejak pengaturan awal, tipografi angka proporsional, Google Drive Cloud Backup, dan modul edukasi lengkap.',
-  status: 'unsupported',
+  status: 'idle',
   progress: { percent: 0, transferred: 0, total: 0, bytesPerSecond: 0 },
-  message: 'Anda sedang menjalankan versi Web Browser. Fitur auto-update tersedia pada aplikasi Desktop WealthRio.',
+  message: 'Siap memeriksa pembaruan terbaru dari GitHub Releases (app-update.yml).',
   error: null,
   lastCheckedAt: null,
   canCancel: false,
   isPackaged: false,
   repositoryUrl: DEFAULT_REPO_URL,
+  releaseUrl: `${DEFAULT_REPO_URL}/releases`,
+  downloadUrl: null,
+  channel: 'latest',
+  configSource: 'app-update.yml',
 };
 
 interface DesktopContextValue {
@@ -80,7 +84,30 @@ export function DesktopProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!api?.isDesktop) return;
+    if (!api?.isDesktop) {
+      let active = true;
+      void fetch('/api/updates/status', { headers: { Accept: 'application/json' } })
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return (await res.json()) as DesktopUpdateState;
+        })
+        .then((next) => {
+          if (!active || !mountedRef.current || !next) return;
+          setUpdateState(next);
+          if (next.currentVersion) setAppVersion(next.currentVersion);
+        })
+        .catch(() => {
+          if (!active || !mountedRef.current) return;
+          setUpdateState((prev) => ({
+            ...prev,
+            status: 'unsupported',
+            message: 'Tidak dapat memuat status pembaruan otomatis dari server.',
+          }));
+        });
+      return () => {
+        active = false;
+      };
+    }
 
     let unsubUpdate: (() => void) | undefined;
     let unsubMenu: (() => void) | undefined;
@@ -153,8 +180,40 @@ export function DesktopProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const checkForUpdates = useCallback(async () => {
-    if (!api?.isDesktop) return;
     setBusyAction('checking');
+    if (!api?.isDesktop) {
+      setUpdateState((prev) => ({
+        ...prev,
+        status: 'checking',
+        error: null,
+        message: 'Memeriksa pembaruan terbaru di GitHub Releases...',
+      }));
+      try {
+        const res = await fetch('/api/updates/check', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const next = (await res.json()) as DesktopUpdateState;
+        if (mountedRef.current && next) {
+          setUpdateState(next);
+          if (next.currentVersion) setAppVersion(next.currentVersion);
+        }
+      } catch (err) {
+        if (mountedRef.current) {
+          setUpdateState((prev) => ({
+            ...prev,
+            status: 'error',
+            error: err instanceof Error ? err.message : String(err),
+            message: 'Tidak dapat memeriksa pembaruan. Periksa koneksi internet dan coba kembali.',
+          }));
+        }
+      } finally {
+        if (mountedRef.current) setBusyAction(null);
+      }
+      return;
+    }
+
     try {
       const next = await api.checkForUpdates();
       if (mountedRef.current && next) {

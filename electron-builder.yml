@@ -12,6 +12,7 @@ files:
   - dist-electron/server.mjs
   - dist-electron/build-meta.json
   - public/icons/**/*
+  - app-update.yml
   - package.json
   - "!node_modules/**/*"
   - node_modules/**/*
@@ -95,6 +96,8 @@ publish:
   owner: shoesre7-wq
   repo: WealthRio
   releaseType: release
+  channel: latest
+  vPrefixedTagName: true
 
 win:
   icon: build/installer-resources/icon.ico

@@ -44,7 +44,13 @@ Module._load = function patchedLoad(request, parent, isMain) {
   return origLoad.apply(this, arguments);
 };
 
-const { compareSemver, formatReleaseNotes, createUpdaterService, MSG_UP_TO_DATE } = require('./updater');
+const {
+  compareSemver,
+  formatReleaseNotes,
+  createUpdaterService,
+  resolveAppUpdateConfig,
+  MSG_UP_TO_DATE,
+} = require('./updater');
 const { validateExternalUrl, isTrustedSender, registerIpcHandlers } = require('./ipc-handlers');
 
 test('compareSemver compares semantic versions accurately', () => {
@@ -156,5 +162,26 @@ test('registerIpcHandlers rejects untrusted senders and serves trusted app:get-v
   assert.equal(blocked.error, 'URL_NOT_ALLOWED');
 
   cleanup();
+  updater.dispose();
+});
+
+test('resolveAppUpdateConfig reads app-update.yml and populates updater channel and configSource', () => {
+  const cfg = resolveAppUpdateConfig();
+  assert.equal(cfg.provider, 'github');
+  assert.equal(cfg.owner, 'shoesre7-wq');
+  assert.equal(cfg.repo, 'WealthRio');
+  assert.equal(cfg.channel, 'latest');
+  assert.equal(cfg.vPrefixedTagName, true);
+  assert.equal(cfg.updaterCacheDirName, 'wealthrio-updater');
+  assert.ok(cfg.configPath && cfg.configPath.endsWith('app-update.yml'));
+
+  const updater = createUpdaterService({
+    buildMeta: { appName: 'WealthRio', version: '1.2.0', buildNumber: 'test-4' },
+    broadcast: () => {},
+  });
+  const st = updater.getState();
+  assert.equal(st.channel, 'latest');
+  assert.equal(st.configSource, 'app-update.yml');
+  assert.equal(st.repositoryUrl, 'https://github.com/shoesre7-wq/WealthRio');
   updater.dispose();
 });

@@ -84,6 +84,7 @@ function parseServerMountPrefixes(workspaceRoot: string): Map<string, string> {
     phase3Router: 'src/server/routes/phase3.ts',
     systemAtlasRouter: 'src/server/routes/systemAtlas.ts',
     architectureRouter: 'src/server/routes/architecture.ts',
+    updatesRouter: 'src/server/routes/updates.ts',
   };
 
   for (const [sym, file] of Object.entries(knownSymbols)) {

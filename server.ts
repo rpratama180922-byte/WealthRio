@@ -147,6 +147,7 @@ async function startServer() {
       { phase2Router, experimentsRouter },
       { phase3Router },
       { securityRouter },
+      { updatesRouter },
       { ensureLivePricesFresh },
       { registerNotificationSocketServer },
       { checkPythonQuantHealth },
@@ -170,6 +171,7 @@ async function startServer() {
       import('./src/server/routes/phase2.ts'),
       import('./src/server/routes/phase3.ts'),
       import('./src/server/routes/security.ts'),
+      import('./src/server/routes/updates.ts'),
       import('./src/services/marketData/syncService.ts'),
       import('./src/server/services/portfolioAlertEngine.ts'),
       import('./src/server/services/pythonQuantRunner.ts'),
@@ -187,6 +189,7 @@ async function startServer() {
 
     apiRouter.use('/', healthRouter);
     apiRouter.use('/security', securityRouter);
+    apiRouter.use('/updates', updatesRouter);
     apiRouter.use('/', rateLimit(360, 60_000));
     apiRouter.use('/v1/intelligence', intelligenceRouter);
     apiRouter.use('/v1/data-center', dataIntelligenceRouter);

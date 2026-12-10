@@ -1915,7 +1915,7 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => {
                   openUpdateCenter('updates');
-                  if (isDesktop) void checkForUpdates();
+                  void checkForUpdates();
                 }}
                 className="wt-btn-primary !h-7.5 !px-2.5 text-[11px]"
                 data-testid="settings-check-updates-btn"

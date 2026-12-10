@@ -542,6 +542,10 @@ if (gotSingleInstanceLock) {
     updaterService = createUpdaterService({
       buildMeta,
       broadcast: broadcastToWindows,
+      onBeforeInstall: () => {
+        isQuitting = true;
+        stopEmbeddedBackend();
+      },
     });
 
     registerIpcHandlers({
