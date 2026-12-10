@@ -1,0 +1,159 @@
+appId: com.wealthrio.desktop
+productName: WealthRio
+copyright: Copyright © 2026 WealthRio
+asar: true
+
+directories:
+  output: release
+  buildResources: build/installer-resources
+
+files:
+  - electron/**/*
+  - dist-electron/server.mjs
+  - dist-electron/build-meta.json
+  - public/icons/**/*
+  - package.json
+  - "!node_modules/**/*"
+  - node_modules/**/*
+  - "!node_modules/playwright/**"
+  - "!node_modules/playwright-core/**"
+  - "!node_modules/axe-core/**"
+  - "!node_modules/typescript/**"
+  - "!node_modules/tsx/**"
+  - "!node_modules/vite/**"
+  - "!node_modules/@vitejs/**"
+  - "!node_modules/@tailwindcss/**"
+  - "!node_modules/tailwindcss/**"
+  - "!node_modules/autoprefixer/**"
+  - "!node_modules/esbuild/**"
+  - "!node_modules/@esbuild/**"
+  - "!node_modules/concurrently/**"
+  - "!node_modules/wait-on/**"
+  - "!node_modules/electron-builder/**"
+  - "!node_modules/electron-winstaller/**"
+  - "!node_modules/app-builder-bin/**"
+  - "!node_modules/mermaid/**"
+  - "!node_modules/@mermaid-js/**"
+  - "!node_modules/echarts/**"
+  - "!node_modules/zrender/**"
+  - "!node_modules/plotly.js-dist-min/**"
+  - "!node_modules/recharts/**"
+  - "!node_modules/lightweight-charts/**"
+  - "!node_modules/lucide-react/**"
+  - "!node_modules/jspdf/**"
+  - "!node_modules/jspdf-autotable/**"
+  - "!node_modules/html2canvas/**"
+  - "!node_modules/d3/**"
+  - "!node_modules/d3-*/**"
+  - "!node_modules/cytoscape*/**"
+  - "!node_modules/katex/**"
+  - "!node_modules/motion/**"
+  - "!node_modules/framer-motion/**"
+  - "!node_modules/firebase/**"
+  - "!node_modules/@firebase/**"
+  - "!node_modules/react/**"
+  - "!node_modules/react-dom/**"
+  - "!node_modules/react-is/**"
+  - "!node_modules/react-router/**"
+  - "!node_modules/react-router-dom/**"
+  - "!node_modules/drizzle-kit/**"
+  - "!node_modules/@rolldown/**"
+  - "!node_modules/@typescript/**"
+  - "!node_modules/@types/**"
+  - "!node_modules/lightningcss*/**"
+  - "!**/*.map"
+  - "!**/*.test.*"
+  - "!**/.env*"
+  - "!**/.data/**"
+  - "!**/docs/**"
+  - "!**/public/assets/aistudio/**"
+
+extraResources:
+  - from: dist
+    to: dist
+    filter:
+      - "**/*"
+      - "!assets/aistudio/**"
+  - from: python
+    to: python
+    filter:
+      - "*.py"
+      - "requirements.txt"
+      - "!test_*.py"
+  - from: public/icons
+    to: icons
+    filter:
+      - "*.png"
+      - "*.ico"
+  - from: firebase-applet-config.json
+    to: firebase-applet-config.json
+  - from: metadata.json
+    to: metadata.json
+
+publish:
+  provider: github
+  owner: shoesre7-wq
+  repo: WealthRio
+  releaseType: release
+
+win:
+  icon: build/installer-resources/icon.ico
+  artifactName: "${productName}-Setup-${version}-${arch}.${ext}"
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: WealthRio
+  installerIcon: build/installer-resources/icon.ico
+  uninstallerIcon: build/installer-resources/icon.ico
+  installerHeaderIcon: build/installer-resources/icon.ico
+  deleteAppDataOnUninstall: false
+  include: build/installer-resources/installer.nsh
+
+portable:
+  artifactName: "${productName}-Portable-${version}-${arch}.${ext}"
+
+mac:
+  icon: build/installer-resources/icon.icns
+  category: public.app-category.finance
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+
+dmg:
+  title: "${productName} ${version}"
+  icon: build/installer-resources/icon.icns
+
+linux:
+  icon: build/installer-resources/icon.png
+  category: Finance
+  maintainer: WealthRio <support@wealthrio.local>
+  synopsis: Institutional IDX Portfolio & Quantitative Intelligence Desktop Terminal
+  syncDesktopName: true
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64

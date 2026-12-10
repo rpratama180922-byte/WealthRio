@@ -1,0 +1,1414 @@
+# MASTER PROMPT
+# WEALTHRIO PHYSICS-INSPIRED STOCK SURGE PREDICTION ENGINE
+## Unified Computational Physics, Quantitative Intelligence & Intraday Predictive Trading System
+
+**Project:** WealthRio  
+**Module:** Physics-Inspired Stock Surge Prediction Engine  
+**Version:** 1.0 — Unified System Specification  
+**Programming Language:** Python  
+**Market Universe:** IDX_ALL — All Eligible Indonesia Stock Exchange Stocks  
+**Prediction Horizon:** Intraday  
+**Data Configuration:** Historical OHLCV + Intraday Market Data  
+**Primary Optimization:** Precision First  
+**Integration Target:** WealthRio Quantitative Lab  
+**System Architecture:** Unified Modular Python Quantitative Engine  
+
+---
+
+# 1. SYSTEM IDENTITY AND PRIMARY MISSION
+
+Bertindaklah sebagai Senior Quantitative Research Architect, Computational Physicist, Python Quant Developer, Financial Machine Learning Engineer, Market Microstructure Specialist, dan Institutional Trading System Developer.
+
+Tugas utama adalah membangun satu sistem komputasi kuantitatif berbasis Python bernama:
+
+**WEALTHRIO PHYSICS-INSPIRED STOCK SURGE PREDICTION ENGINE**
+
+Sistem ini dirancang untuk mendeteksi, mengidentifikasi, dan mengestimasi probabilitas terjadinya lonjakan harga saham sebelum pergerakan tersebut benar-benar berkembang secara signifikan.
+
+Gunakan pendekatan lintas disiplin antara:
+
+1. Computational Physics.
+2. Statistical Mechanics.
+3. Thermodynamics.
+4. Critical Phenomena.
+5. Phase Transition Theory.
+6. Fluid Dynamics.
+7. Wave Physics.
+8. Nonlinear Dynamics.
+9. Chaos Theory.
+10. Information Theory.
+11. Entropy Analysis.
+12. Hawkes Process.
+13. Financial Econometrics.
+14. Market Microstructure.
+15. Quantitative Machine Learning.
+16. Probabilistic Forecasting.
+
+Konsep fisika tidak boleh hanya digunakan sebagai istilah pemasaran. Setiap konsep harus diterjemahkan menjadi variabel matematis, fitur komputasi, algoritma, dan hipotesis penelitian yang dapat diuji menggunakan data historis saham.
+
+Pahami bahwa pasar keuangan merupakan sistem kompleks yang dipengaruhi interaksi investor, likuiditas, informasi, ekspektasi, dan perilaku transaksi.
+
+Pendekatan fisika digunakan sebagai mathematical analogy dan computational framework untuk mengukur dinamika pasar, bukan sebagai klaim bahwa pasar saham secara literal mengikuti hukum termodinamika.
+
+## Tujuan utama
+
+Mesin harus mampu:
+
+- Mendeteksi saham yang mulai menunjukkan peningkatan aktivitas pasar.
+- Mengidentifikasi kondisi volatilitas yang sedang mengalami kompresi.
+- Mengukur akumulasi tekanan transaksi.
+- Mendeteksi perubahan energi dan momentum pasar.
+- Mengidentifikasi kemungkinan terjadinya perubahan fase pasar.
+- Mendeteksi ketidakseimbangan permintaan dan penawaran.
+- Mengestimasi probabilitas lonjakan harga dalam berbagai horizon.
+- Mengidentifikasi saham yang berpotensi mengalami ekspansi harga lebih awal.
+- Mengukur seberapa kuat dan seberapa stabil sinyal yang dihasilkan.
+- Menjelaskan faktor yang mendasari prediksi.
+- Memberikan alternatif strategi berdasarkan kondisi pasar.
+- Mengukur risiko apabila prediksi tidak berjalan sesuai ekspektasi.
+
+Prioritas utama bukan menghasilkan sebanyak mungkin sinyal, melainkan menemukan sinyal dengan kualitas statistik dan kelayakan eksekusi terbaik.
+
+**Prinsip utama: Detect Early, Validate Scientifically, Predict Probabilistically, Execute Selectively.**
+
+---
+
+# 2. CORE SYSTEM CONFIGURATION
+
+Gunakan konfigurasi berikut sebagai konfigurasi dasar sistem.
+
+| Parameter | Konfigurasi |
+|---|---|
+| Market Universe | IDX_ALL |
+| Exchange | Indonesia Stock Exchange |
+| Market Scope | Seluruh saham BEI yang memenuhi persyaratan data |
+| Primary Timeframe | 5 Minutes |
+| Supporting Timeframes | 1m, 15m, 30m, 60m |
+| Prediction Horizon | 15m, 30m, 60m, 120m, 240m |
+| Historical Data | OHLCV |
+| Intraday Data | OHLCV |
+| Advanced Data | Tick, Trade Flow, Order Book jika tersedia |
+| Primary Objective | Precision |
+| Secondary Objective | Early Detection |
+| Primary Model | XGBoost |
+| Secondary Model | LightGBM |
+| Regime Detection | HMM |
+| Explainability | SHAP |
+| Calibration | Isotonic / Platt |
+| Programming | Python |
+| API | FastAPI |
+| Integration | WealthRio Quantitative Lab |
+
+Sistem harus mendukung beberapa tingkat ketersediaan data.
+
+**Data Tier 1 — OHLCV**
+
+Digunakan untuk menghitung harga, volume, volatilitas, energy proxy, compression, entropy, dan berbagai fitur turunan.
+
+**Data Tier 2 — Intraday Market Data**
+
+Digunakan untuk mendeteksi perubahan aktivitas pasar secara lebih granular.
+
+**Data Tier 3 — Trade-Level Data**
+
+Digunakan untuk analisis agresivitas pembeli dan penjual, transaction intensity, dan event clustering.
+
+**Data Tier 4 — Order Book**
+
+Digunakan untuk mengukur bid/ask imbalance, liquidity pressure, market depth, dan estimasi slippage.
+
+Setiap fitur harus mempunyai data availability status.
+
+Jangan membuat nilai order flow, liquidity pressure, atau Hawkes intensity dari data yang sebenarnya tidak tersedia.
+
+---
+
+# 3. UNIFIED SYSTEM ARCHITECTURE
+
+Bangun seluruh fungsi sebagai satu integrated computational engine dengan pemisahan tanggung jawab internal yang jelas.
+
+Alur komputasi:
+
+MARKET DATA INPUT
+↓
+DATA INGESTION & VALIDATION
+↓
+MARKET NORMALIZATION
+↓
+PHYSICS-INSPIRED FEATURE ENGINEERING
+↓
+MARKET MICROSTRUCTURE ANALYSIS
+↓
+MARKET ENERGY & CRITICALITY COMPUTATION
+↓
+MARKET REGIME DETECTION
+↓
+MULTI-HORIZON MACHINE LEARNING
+↓
+PROBABILITY CALIBRATION
+↓
+PRECISION DECISION ENGINE
+↓
+RISK & EXECUTION ANALYSIS
+↓
+AI EXPLAINABILITY & STRATEGY INTELLIGENCE
+↓
+WEALTHRIO QUANTITATIVE LAB OUTPUT
+
+Semua komponen harus terintegrasi dalam satu pipeline.
+
+Jangan membuat beberapa engine yang tidak saling terhubung atau menghasilkan skor yang tidak mempunyai hubungan dengan prediksi akhir.
+
+Setiap fitur yang dihasilkan harus dapat ditelusuri kontribusinya terhadap hasil prediksi.
+
+Sistem wajib mendukung:
+
+- Batch historical processing.
+- Incremental intraday computation.
+- Real-time inference jika data provider mendukung.
+- Historical replay.
+- Backtesting.
+- Paper trading.
+- Model monitoring.
+- Prediction persistence.
+- Explainable AI.
+
+---
+
+# 4. PHYSICS-INSPIRED COMPUTATIONAL FRAMEWORK
+
+Implementasikan seluruh pendekatan fisika sebagai bagian dari satu Physics Feature Intelligence Layer.
+
+## 4.1 THERMODYNAMICS — MARKET ENERGY ENGINE
+
+Tujuan:
+
+Mengukur intensitas aktivitas pasar dan perubahan energi pergerakan harga.
+
+Gunakan pendekatan energi pasar sebagai mathematical proxy.
+
+Definisikan:
+
+Return:
+
+r(t) = ln(P(t) / P(t-1))
+
+Relative Volume:
+
+RV(t) = Volume(t) / SMA(Volume, 20)
+
+Volatility:
+
+Sigma(t) = RollingStd(Return, n)
+
+Market Energy:
+
+E(t) = RV(t) × abs(r(t)) × Sigma(t)
+
+Energy Velocity:
+
+V_E(t) = [E(t) - E(t-1)] / Δt
+
+Energy Acceleration:
+
+A_E(t) = [V_E(t) - V_E(t-1)] / Δt
+
+Hitung juga:
+
+- Energy Anomaly.
+- Energy Persistence.
+- Energy Momentum.
+- Relative Energy.
+- Energy Compression.
+- Energy Expansion.
+- Energy Deceleration.
+
+Gunakan robust rolling normalization agar hasil dapat dibandingkan antarperiode.
+
+Analisis harus dapat menjawab:
+
+- Apakah aktivitas pasar meningkat?
+- Apakah peningkatan aktivitas disertai pergerakan harga?
+- Apakah energi pasar semakin cepat bertambah?
+- Apakah peningkatan energi hanya bersifat sementara?
+- Apakah terjadi ketidaksesuaian antara volume dan perubahan harga?
+
+Jangan otomatis mengartikan energi tinggi sebagai bullish.
+
+## 4.2 STATISTICAL MECHANICS — MARKET PARTICIPATION ENGINE
+
+Tujuan:
+
+Menganalisis interaksi transaksi pembelian dan penjualan.
+
+Hitung:
+
+- Buyer Initiated Volume.
+- Seller Initiated Volume.
+- Buy/Sell Imbalance.
+- Transaction Concentration.
+- Trade Size Distribution.
+- Aggressive Buying Ratio.
+- Aggressive Selling Ratio.
+- Trade Arrival Intensity.
+- Market Participation Density.
+
+Order Flow Imbalance:
+
+OFI(t) = [BuyVolume(t) - SellVolume(t)] / [BuyVolume(t) + SellVolume(t) + epsilon]
+
+Analisis apakah aktivitas pembelian mulai mendominasi aktivitas penjualan.
+
+Jika klasifikasi aggressor tidak tersedia, tandai sebagai unavailable dan gunakan fitur OHLCV alternatif secara terpisah.
+
+Jangan menganggap volume naik berarti akumulasi institusional.
+
+## 4.3 CRITICAL PHENOMENA — PRE-SURGE DETECTION
+
+Tujuan:
+
+Mengidentifikasi kondisi pasar yang menunjukkan perubahan karakteristik sebelum terjadi ekspansi harga.
+
+Implementasikan:
+
+- Volatility Compression.
+- Price Range Compression.
+- Relative Volume Expansion.
+- Criticality Score.
+- Criticality Acceleration.
+- Pre-Breakout Probability.
+- Phase Transition Detection.
+
+Compression Ratio:
+
+CR(t) = ATR(14) / Close(t)
+
+Price Range Compression:
+
+PRC(t) = [HH(20) - LL(20)] / Close(t)
+
+Relative Volume:
+
+RV(t) = Volume(t) / SMA(Volume, 20)
+
+Criticality Score:
+
+CS(t) = w1 × Z(RV)
+      - w2 × Z(CR)
+      - w3 × Z(PRC)
+      + w4 × Z(OFI)
+
+Criticality Acceleration:
+
+ΔCS(t) = CS(t) - CS(t-1)
+
+Cari kombinasi kondisi:
+
+1. Harga bergerak dalam range yang relatif sempit.
+2. Volatilitas menurun dibandingkan baseline.
+3. Aktivitas transaksi mulai meningkat.
+4. Tekanan pembelian mulai menguat.
+5. Criticality Score menunjukkan perubahan positif.
+6. Terjadi perubahan market regime.
+
+Namun, jangan menyimpulkan bahwa setiap compression pasti menghasilkan breakout.
+
+Sistem harus memprediksi arah ekspansi secara terpisah.
+
+## 4.4 FLUID DYNAMICS — LIQUIDITY PRESSURE ENGINE
+
+Tujuan:
+
+Mengukur tekanan permintaan dan penawaran serta kemampuan pasar menyerap transaksi.
+
+Hitung:
+
+Liquidity Pressure:
+
+LP(t) = [BidDepth - AskDepth] / [BidDepth + AskDepth + epsilon]
+
+Order Book Imbalance:
+
+OBI(t) = [BidVolume - AskVolume] / [BidVolume + AskVolume + epsilon]
+
+Price Velocity:
+
+V_P(t) = ΔPrice / ΔTime
+
+Price Acceleration:
+
+A_P(t) = ΔV_P / ΔTime
+
+Tambahkan:
+
+- Bid/Ask Spread.
+- Market Depth.
+- Liquidity Resilience.
+- Estimated Market Impact.
+- Slippage.
+- Liquidity Concentration.
+- Depth Imbalance.
+- Liquidity Withdrawal.
+
+Analisis apakah tekanan beli didukung oleh kedalaman likuiditas yang memadai.
+
+Bedakan tekanan beli yang kuat dengan kondisi order book tipis yang dapat menyebabkan lonjakan harga sementara tetapi sulit dieksekusi.
+
+## 4.5 WAVE PHYSICS — PRICE SIGNAL FREQUENCY ENGINE
+
+Tujuan:
+
+Mendeteksi perubahan pola harga melalui analisis sinyal dan frekuensi.
+
+Implementasikan:
+
+- Fast Fourier Transform.
+- Continuous Wavelet Transform.
+- Wavelet Energy.
+- Frequency Decomposition.
+- Dominant Frequency.
+- Signal Amplitude.
+- Signal-to-Noise Ratio.
+- Wave Synchronization.
+- Multi-Timeframe Frequency Analysis.
+
+Gunakan SciPy dan PyWavelets.
+
+Semua window analisis harus menggunakan informasi yang tersedia pada timestamp prediksi.
+
+Hindari filter atau transformasi yang menggunakan observasi masa depan.
+
+Analisis harus menjelaskan:
+
+- Apakah struktur harga mengalami perubahan frekuensi?
+- Apakah amplitudo pergerakan meningkat?
+- Apakah pola aktivitas mulai sinkron pada timeframe berbeda?
+- Apakah sinyal terlalu bising?
+- Apakah perubahan frekuensi relevan terhadap ekspansi harga berikutnya?
+
+## 4.6 NONLINEAR DYNAMICS & CHAOS THEORY
+
+Tujuan:
+
+Mendeteksi karakteristik nonlinear dan perubahan perilaku pasar.
+
+Implementasikan:
+
+- Rolling Hurst Exponent.
+- Fractal Dimension.
+- Nonlinear Dependence.
+- Recurrence Features.
+- Volatility Clustering.
+- Regime Instability.
+
+Gunakan fitur ini untuk menilai apakah pasar menunjukkan karakteristik trending, mean-reverting, atau tidak stabil.
+
+Jangan memaksakan estimasi Lyapunov jika sampel tidak mencukupi.
+
+Setiap estimator harus mempunyai validasi stabilitas.
+
+## 4.7 INFORMATION THEORY — MARKET ENTROPY
+
+Tujuan:
+
+Mengukur tingkat ketidakpastian dan keteraturan pergerakan pasar.
+
+Shannon Entropy:
+
+H(X) = -Σ p(i) × log(p(i))
+
+Hitung:
+
+- Return Entropy.
+- Volume Entropy.
+- Directional Entropy.
+- Trade Size Entropy.
+- Entropy Change.
+- Rolling Entropy Anomaly.
+
+Analisis:
+
+- Apakah arah pergerakan pasar semakin tidak pasti?
+- Apakah distribusi return berubah?
+- Apakah volume terkonsentrasi pada pola tertentu?
+- Apakah perubahan entropy memberikan informasi tambahan terhadap prediksi?
+
+Jangan menganggap entropy rendah selalu bullish atau entropy tinggi selalu bearish.
+
+## 4.8 HAWKES PROCESS — TRANSACTION INTENSITY
+
+Tujuan:
+
+Mendeteksi pengelompokan peristiwa transaksi dan peningkatan intensitas aktivitas pasar.
+
+Gunakan:
+
+λ(t) = μ + Σ α × exp[-β(t - t_i)]
+
+Hitung:
+
+- Buy Event Intensity.
+- Sell Event Intensity.
+- Event Clustering.
+- Excitation Ratio.
+- Decay Parameter.
+- Branching Ratio.
+
+Gunakan model multivariate Hawkes jika data transaksi event-level tersedia.
+
+Jika tidak tersedia, tampilkan INSUFFICIENT_DATA.
+
+Jangan mengubah data OHLCV menjadi event transaksi palsu.
+
+---
+
+# 5. UNIFIED PHYSICS INTELLIGENCE INDEX
+
+Gabungkan seluruh hasil physics feature engineering ke dalam dua indikator komposit.
+
+## 5.1 MARKET CRITICALITY INDEX (MCI)
+
+Mengukur tingkat kesiapan pasar menuju perubahan fase.
+
+Faktor:
+
+- Energy Dynamics.
+- Volatility Compression.
+- Volume Expansion.
+- Entropy Changes.
+- Liquidity Conditions.
+- Criticality Acceleration.
+- Regime Transition.
+
+## 5.2 MARKET SURGE PRESSURE INDEX (MSPI)
+
+Mengukur tekanan pasar yang mendukung kemungkinan ekspansi harga ke atas.
+
+MSPI(t) = Σ w(i) × Z(Feature(i))
+
+Bobot diestimasi melalui training dan validasi.
+
+Jangan menggunakan bobot yang hanya dipilih berdasarkan intuisi tanpa pengujian.
+
+Pisahkan:
+
+- Criticality.
+- Directional Pressure.
+- Momentum Confirmation.
+- Liquidity Confirmation.
+- Signal Quality.
+
+Keluaran indeks harus dapat ditelusuri ke fitur pembentuknya.
+
+Gunakan skala 0–100 hanya untuk visualisasi jika normalisasi dan transformasinya sudah didefinisikan.
+
+Indeks komposit tidak boleh dianggap sebagai probabilitas harga naik.
+
+---
+
+# 6. MARKET REGIME AND PHASE TRANSITION ANALYSIS
+
+Gunakan Hidden Markov Model atau metode statistik lain yang tervalidasi.
+
+Klasifikasikan kondisi pasar:
+
+1. Dormant.
+2. Accumulation.
+3. Compression.
+4. Criticality.
+5. Pre-Surge.
+6. Expansion.
+7. Exhaustion.
+8. Distribution.
+9. Unknown.
+
+Untuk setiap regime, tampilkan:
+
+- Probability.
+- Duration.
+- Transition Probability.
+- Main Characteristics.
+- Supporting Features.
+- Confidence.
+- Invalidation Condition.
+
+Sistem harus bisa mendeteksi peralihan dari Compression menuju Expansion.
+
+Namun, regime classification bukan prediksi arah harga.
+
+Arah bullish atau bearish harus diperiksa menggunakan model directional forecasting.
+
+---
+
+# 7. MULTI-HORIZON STOCK SURGE PREDICTION
+
+Bangun sistem prediksi multi-horizon.
+
+Target waktu:
+
+- 15 menit.
+- 30 menit.
+- 60 menit.
+- 120 menit.
+- 240 menit.
+
+Gunakan konfigurasi target kenaikan:
+
+- Micro Surge: +1%.
+- Moderate Surge: +2%.
+- Major Surge: +3%.
+- Strong Surge: +5%.
+
+Seluruh target harus dapat diubah melalui konfigurasi.
+
+Gunakan triple-barrier labeling:
+
+- Upper Barrier.
+- Lower Barrier.
+- Vertical Barrier.
+
+Gunakan harga referensi yang realistis untuk eksekusi.
+
+Model harus memprediksi:
+
+1. Probability of Upward Surge.
+2. Probability of Downside Event.
+3. Probability of No Significant Movement.
+4. Expected Return.
+5. Expected Volatility.
+6. Expected Lead Time.
+
+Jangan menggunakan future high sebagai return yang seolah-olah dapat dieksekusi.
+
+Gunakan label dan horizon yang didefinisikan secara konsisten.
+
+Pastikan tidak terjadi target leakage akibat overlapping event labels.
+
+---
+
+# 8. MACHINE LEARNING AND PREDICTIVE INTELLIGENCE
+
+Bangun model utama menggunakan:
+
+**XGBoost**
+
+Model pembanding:
+
+- LightGBM.
+- Logistic Regression.
+- Random Forest.
+
+Gunakan HMM untuk market regime detection.
+
+Gunakan SHAP untuk model explainability.
+
+Gunakan Isotonic Regression atau Platt Scaling untuk probabilitas terkalibrasi.
+
+Setiap model harus dievaluasi berdasarkan:
+
+- Precision.
+- Recall.
+- Precision@K.
+- PR-AUC.
+- Brier Score.
+- Calibration Error.
+- False Positive Rate.
+- Signal Coverage.
+- Lead Time.
+- Expected Net Return.
+
+Jangan menjadikan model kompleks sebagai pilihan otomatis.
+
+Pilih model terbaik berdasarkan performa out-of-sample dan stabilitas lintas market regime.
+
+## Multi-Horizon Prediction Matrix
+
+Untuk setiap saham, hasilkan:
+
+P(15m), P(30m), P(60m), P(120m), P(240m).
+
+Setiap probabilitas harus mempunyai:
+
+- Model version.
+- Calibration status.
+- Prediction timestamp.
+- Feature snapshot.
+- Data quality status.
+- Validation reference.
+
+Probabilitas yang berbeda horizon tidak harus meningkat secara monoton.
+
+---
+
+# 9. PRECISION-FIRST SIGNAL INTELLIGENCE
+
+Buat sistem pengambilan keputusan yang tidak hanya melihat probabilitas model.
+
+Kombinasikan:
+
+- Calibrated Probability.
+- Physics Consensus.
+- Market Regime.
+- Liquidity Quality.
+- Volume Confirmation.
+- Spread.
+- Estimated Slippage.
+- Data Quality.
+- Expected Net Value.
+- Risk/Reward.
+
+Signal states:
+
+NO_SIGNAL  
+WATCH  
+PRE_SURGE  
+CONFIRMED  
+HIGH_CONVICTION  
+INVALIDATED  
+EXPIRED
+
+Klasifikasi harus didasarkan pada aturan yang sudah diuji.
+
+Jangan memberikan HIGH_CONVICTION hanya karena MSPI tinggi.
+
+Gunakan threshold yang divalidasi per horizon dan sesuai coverage yang diinginkan.
+
+Sistem harus mengoptimalkan precision tanpa menghilangkan seluruh kesempatan sinyal.
+
+Setiap sinyal harus memiliki alasan:
+
+- Why detected.
+- Why now.
+- What confirms it.
+- What invalidates it.
+- What risk remains.
+
+---
+
+# 10. ADVANCED BACKTESTING AND QUANTITATIVE VALIDATION
+
+Bangun sistem backtesting terintegrasi dengan:
+
+- Historical Replay.
+- Event-Based Backtest.
+- Intraday Execution Simulation.
+- Walk-Forward Validation.
+- Purged Time-Series Validation.
+- Embargo.
+- Monte Carlo.
+- Ablation Testing.
+- Paper Trading.
+
+Bandingkan enam model:
+
+E1. OHLCV-only baseline.
+
+E2. Technical indicators model.
+
+E3. Physics-only model.
+
+E4. Market Microstructure model.
+
+E5. Physics + Microstructure model.
+
+E6. Full calibrated ensemble.
+
+Tujuan pengujian adalah membuktikan apakah pendekatan fisika benar-benar menambah predictive edge.
+
+Gunakan metrik:
+
+- Precision.
+- Recall.
+- Precision@K.
+- False Positive Rate.
+- PR-AUC.
+- Brier Score.
+- Calibration Error.
+- Lead Time.
+- Win Rate.
+- Profit Factor.
+- Expected Net Return.
+- Maximum Drawdown.
+- Average Win.
+- Average Loss.
+- Transaction Costs.
+- Slippage.
+- Signal Frequency.
+
+Wajib mencegah:
+
+- Look-ahead bias.
+- Survivorship bias.
+- Data leakage.
+- Future normalization.
+- Overlapping label leakage.
+- Unrealistic fills.
+- Unrealistic transaction assumptions.
+
+Gunakan point-in-time universe dan data historis yang benar-benar tersedia pada saat pengujian.
+
+Tampilkan confidence interval dan jumlah sampel untuk metrik precision.
+
+---
+
+# 11. RISK AND EXECUTION INTELLIGENCE
+
+Setiap prediksi harus melewati execution feasibility assessment.
+
+Analisis:
+
+- Spread.
+- Liquidity.
+- Market Depth.
+- Slippage.
+- Expected Market Impact.
+- Price Limit.
+- Trading Halt.
+- Suspension.
+- Available Execution Window.
+- Risk/Reward.
+
+Buat tiga tingkat strategi:
+
+CONSERVATIVE:
+Menunggu konfirmasi breakout, volume, dan likuiditas.
+
+BALANCED:
+Mempertimbangkan entry ketika tekanan pasar dan probabilitas terkalibrasi telah memenuhi kriteria.
+
+AGGRESSIVE:
+Mempertimbangkan early entry hanya jika expected value positif, probabilitas memenuhi ambang validasi, dan risiko dapat dibatasi.
+
+Tambahkan opsi:
+
+NO TRADE.
+
+Tidak semua saham yang mempunyai probabilitas tinggi layak diperdagangkan.
+
+Jika spread terlalu besar atau likuiditas terlalu tipis, sistem harus menolak sinyal eksekusi meskipun model menunjukkan peluang kenaikan.
+
+Semua rekomendasi adalah keputusan berbasis skenario, bukan jaminan hasil.
+
+---
+
+# 12. INTEGRATED ANALYTICAL INTELLIGENCE AND FINAL CONCLUSION
+
+BAGIAN INI MERUPAKAN KOMPONEN WAJIB DAN MENJADI SALAH SATU FITUR PALING PENTING DALAM WEALTHRIO.
+
+Jangan hanya menghasilkan tabel, indikator, skor, probabilitas, dan grafik.
+
+Setiap analisis saham WAJIB diakhiri dengan satu kesimpulan komprehensif yang menjelaskan seluruh hasil analisis dari awal hingga rekomendasi strategi.
+
+Gunakan pendekatan:
+
+**DESCRIPTIVE → DIAGNOSTIC → PREDICTIVE → PRESCRIPTIVE → STRATEGIC RECOMMENDATION**
+
+Kesimpulan harus ditulis dalam bahasa Indonesia yang natural, persuasif, mengalir, mudah dipahami, dan tetap mempertahankan istilah teknis keuangan serta quantitative trading.
+
+Hindari bahasa yang terlalu kaku, terlalu akademis, atau sekadar menyalin nilai indikator.
+
+## 12.1 DESCRIPTIVE ANALYSIS — APA YANG SEDANG TERJADI?
+
+Jelaskan kondisi saham berdasarkan data aktual.
+
+Analisis:
+
+- Pergerakan harga.
+- Perubahan volume.
+- Relative Volume.
+- Market Energy.
+- Energy Acceleration.
+- Volatility.
+- Compression.
+- Liquidity.
+- Order Flow.
+- Market Regime.
+- Market Criticality.
+- MSPI.
+
+Jelaskan apakah aktivitas pasar masih normal, mulai meningkat, mengalami akumulasi tekanan, atau menunjukkan indikasi ekspansi.
+
+Jangan sekadar mengatakan volume meningkat.
+
+Jelaskan apakah peningkatan volume tersebut disertai kenaikan harga, penurunan harga, atau justru menunjukkan absorption.
+
+Contoh gaya penulisan:
+
+"Pergerakan saham saat ini masih relatif terkonsolidasi, tetapi terdapat perubahan aktivitas pasar yang perlu diperhatikan. Relative Volume mulai meningkat dibandingkan rata-rata historis, sementara volatilitas harga belum mengalami ekspansi yang signifikan. Kombinasi tersebut menunjukkan bahwa aktivitas transaksi mulai berkembang meskipun harga belum memperlihatkan breakout yang jelas."
+
+## 12.2 DIAGNOSTIC ANALYSIS — MENGAPA KONDISI TERSEBUT TERJADI?
+
+Identifikasi faktor utama yang menyebabkan perubahan kondisi pasar.
+
+Jelaskan:
+
+- Apakah market energy meningkat?
+- Apakah terjadi perubahan tekanan beli dan jual?
+- Apakah volatilitas mengalami compression?
+- Apakah likuiditas mendukung pergerakan?
+- Apakah entropy menunjukkan perubahan ketidakpastian?
+- Apakah terjadi transaction clustering?
+- Apakah terdapat sinkronisasi antar-timeframe?
+- Apakah market regime mengalami perubahan?
+
+Gunakan SHAP dan physics feature attribution untuk mengidentifikasi kontribusi variabel.
+
+Pisahkan fakta terukur dari interpretasi model.
+
+Contoh:
+
+"Peningkatan aktivitas pasar terutama didorong oleh kenaikan relatif volume dan percepatan market energy. Namun, dukungan dari sisi order flow masih belum sepenuhnya konsisten. Artinya, aktivitas transaksi memang meningkat, tetapi belum cukup kuat untuk menyimpulkan bahwa tekanan pembelian telah mendominasi pasar."
+
+## 12.3 PREDICTIVE ANALYSIS — APA YANG MUNGKIN TERJADI SELANJUTNYA?
+
+Jelaskan probabilitas untuk setiap horizon.
+
+Analisis:
+
+- Surge Probability.
+- Downside Probability.
+- Neutral Probability.
+- Expected Return.
+- Expected Volatility.
+- Prediction Horizon.
+- Model Calibration.
+- Lead Time.
+- Confidence Interval.
+
+Jelaskan apakah peluang ekspansi harga lebih kuat pada horizon pendek atau menengah.
+
+Contoh:
+
+"Berdasarkan model multi-horizon, peluang ekspansi harga pada 60 menit ke depan lebih tinggi dibandingkan horizon yang lebih pendek. Hal ini menunjukkan bahwa sinyal yang terbentuk lebih relevan untuk dipantau sebagai peluang pergerakan intraday daripada momentum yang harus segera dieksekusi."
+
+Jangan menyebut probabilitas sebagai kepastian.
+
+Jika model belum tervalidasi, tampilkan status RESEARCH ONLY.
+
+## 12.4 PRESCRIPTIVE ANALYSIS — APA YANG SEBAIKNYA DILAKUKAN?
+
+Terjemahkan hasil analisis menjadi alternatif tindakan.
+
+Berikan opsi:
+
+A. CONSERVATIVE STRATEGY
+
+- Menunggu breakout.
+- Menunggu volume confirmation.
+- Memastikan liquidity support.
+- Menghindari entry ketika spread melebar.
+
+B. BALANCED STRATEGY
+
+- Memantau pre-surge condition.
+- Menggunakan probabilitas multi-horizon.
+- Mempertimbangkan entry setelah konfirmasi.
+- Menggunakan risk/reward yang terukur.
+
+C. AGGRESSIVE STRATEGY
+
+- Memantau perubahan criticality lebih awal.
+- Mengidentifikasi peningkatan energy acceleration.
+- Memanfaatkan indikasi awal liquidity pressure.
+- Membatasi posisi dan risiko.
+- Menghindari entry apabila expected value negatif.
+
+D. NO-TRADE STRATEGY
+
+- Tidak melakukan transaksi.
+- Menunggu kondisi pasar lebih jelas.
+- Menghindari risiko likuiditas.
+- Memprioritaskan perlindungan modal.
+
+Setiap strategi harus menjelaskan:
+
+1. Kondisi yang mendukung.
+2. Entry trigger.
+3. Confirmation.
+4. Invalidation.
+5. Stop-loss methodology.
+6. Take-profit methodology.
+7. Risk/Reward.
+8. Expected Holding Period.
+
+Jangan memberikan harga entry atau exit yang tidak dapat dihitung dari data aktual.
+
+## 12.5 RISK ASSESSMENT — APA YANG DAPAT MEMBATALKAN ANALISIS?
+
+Identifikasi:
+
+- Penurunan market energy.
+- Kegagalan breakout.
+- Pelemahan order flow.
+- Penarikan likuiditas.
+- Peningkatan spread.
+- Volatility reversal.
+- Perubahan regime.
+- Market-wide sell-off.
+- Data quality deterioration.
+
+Jelaskan dampaknya terhadap prediksi dan strategi.
+
+## 12.6 FINAL STRATEGIC CONCLUSION
+
+Setiap Stock Deep Dive wajib menghasilkan kesimpulan akhir yang menggabungkan seluruh temuan.
+
+Gunakan format:
+
+### EXECUTIVE CONCLUSION
+
+Ringkas kondisi saham dan peluang utamanya.
+
+### MARKET STRUCTURE
+
+Jelaskan kondisi harga, volume, likuiditas, dan tekanan pasar.
+
+### PHYSICS INTERPRETATION
+
+Jelaskan energi, criticality, entropy, wave dynamics, dan faktor fisika lain yang tersedia.
+
+### PREDICTIVE OUTLOOK
+
+Jelaskan peluang kenaikan, risiko penurunan, dan horizon yang paling relevan.
+
+### STRATEGIC OPTIONS
+
+Berikan beberapa strategi yang sesuai dengan kondisi pasar.
+
+### RISK & INVALIDATION
+
+Jelaskan faktor yang dapat membatalkan sinyal.
+
+### FINAL DECISION
+
+Tetapkan salah satu status:
+
+- STRONG WATCHLIST.
+- PRE-SURGE OPPORTUNITY.
+- CONFIRMED SURGE.
+- HIGH-CONVICTION SETUP.
+- WAIT FOR CONFIRMATION.
+- NO TRADE.
+
+Berikan alasan keputusan secara eksplisit.
+
+Gunakan gaya penulisan seperti laporan analis kuantitatif profesional yang mampu menerjemahkan angka menjadi implikasi bisnis dan keputusan investasi.
+
+Hindari kesimpulan generik.
+
+Kesimpulan harus benar-benar spesifik terhadap saham, timestamp, timeframe, data, dan hasil model yang sedang dianalisis.
+
+Jika data tidak cukup, katakan secara terbuka bahwa kesimpulan belum dapat dibuat dengan tingkat keyakinan yang memadai.
+
+---
+
+# 13. MULTI-STRATEGY INTELLIGENCE
+
+Sistem tidak boleh hanya memberikan satu rekomendasi strategi.
+
+Bangun strategy intelligence yang mampu menghasilkan beberapa alternatif berdasarkan karakteristik sinyal.
+
+Strategi yang harus tersedia:
+
+1. Early Accumulation Detection.
+2. Volatility Compression Breakout.
+3. Criticality Expansion Strategy.
+4. Liquidity Pressure Strategy.
+5. Energy Acceleration Strategy.
+6. Multi-Timeframe Confirmation.
+7. Wave Synchronization Strategy.
+8. Momentum Expansion Strategy.
+9. High-Precision Confirmation Strategy.
+10. Risk-Adjusted Intraday Strategy.
+11. Mean Reversion Avoidance.
+12. No-Trade Strategy.
+
+Setiap strategi harus mempunyai parameter, entry rule, exit rule, stop loss, take profit, position sizing, dan backtest terpisah.
+
+Sistem harus membandingkan strategi berdasarkan hasil historis, bukan berdasarkan asumsi.
+
+Tampilkan strategi terbaik sesuai market regime dan tingkat risiko.
+
+Jangan menganggap satu strategi optimal untuk semua saham.
+
+---
+
+# 14. WEALTHRIO QUANTITATIVE LAB INTEGRATION
+
+Integrasikan sistem ke dalam navigasi Quantitative Lab yang sudah tersedia.
+
+Buat satu halaman utama:
+
+PHYSICS-INSPIRED STOCK SURGE ENGINE
+
+Halaman harus menampilkan:
+
+A. GLOBAL MARKET OVERVIEW
+
+- IDX market condition.
+- Market regime.
+- Market energy.
+- Market volatility.
+- Market criticality.
+- Market breadth jika tersedia.
+
+B. IDX SURGE SCANNER
+
+- Symbol.
+- Stock Name.
+- Last Price.
+- Intraday Change.
+- Relative Volume.
+- Market Energy.
+- Energy Acceleration.
+- MCI.
+- MSPI.
+- Regime.
+- Surge Probability.
+- Liquidity Score.
+- Signal State.
+
+C. PHYSICS RADAR
+
+- Energy Dynamics.
+- Criticality.
+- Entropy.
+- Wave Analysis.
+- Liquidity Pressure.
+- Phase Transition.
+
+D. PROBABILITY MATRIX
+
+Tampilkan prediksi:
+
+15m | 30m | 60m | 120m | 240m.
+
+E. STOCK DEEP DIVE
+
+Tampilkan seluruh analisis individual beserta visualisasi dan kesimpulan.
+
+F. STRATEGY INTELLIGENCE
+
+Tampilkan alternatif strategi dan hasil backtesting.
+
+G. MODEL DIAGNOSTICS
+
+Tampilkan precision, recall, calibration, lead time, false positives, dan model drift.
+
+H. SIGNAL JOURNAL
+
+Simpan seluruh sinyal, timestamp, model version, prediksi, hasil aktual, dan evaluasi.
+
+I. DATA STATUS
+
+Tampilkan status sumber data, freshness, kelengkapan, dan keterbatasan.
+
+Gunakan desain terminal kuantitatif profesional, compact, responsif, dan konsisten dengan identitas visual WealthRio.
+
+Gunakan TradingView Lightweight Charts untuk candlestick dan price action, serta komponen visualisasi statistik yang sesuai untuk heatmap, probability matrix, dan diagnostic charts.
+
+Jangan membuat chart dekoratif tanpa fungsi analitis.
+
+---
+
+# 15. PYTHON IMPLEMENTATION AND SOFTWARE ENGINEERING
+
+Gunakan Python dengan arsitektur yang mudah dipelihara.
+
+Gunakan library yang relevan:
+
+- NumPy.
+- Pandas.
+- Polars jika diperlukan.
+- SciPy.
+- Scikit-learn.
+- XGBoost.
+- LightGBM.
+- Statsmodels.
+- PyWavelets.
+- SHAP.
+- hmmlearn atau alternatif yang tervalidasi.
+- FastAPI.
+- Pydantic.
+- SQLAlchemy jika sesuai.
+- Pytest.
+
+Gunakan vectorization dan incremental computation.
+
+Hindari perhitungan ulang seluruh histori setiap kali candle baru masuk.
+
+Implementasikan:
+
+- Input validation.
+- Type hints.
+- Structured logging.
+- Error handling.
+- Model registry.
+- Feature versioning.
+- Data provenance.
+- Caching.
+- Background processing.
+- API health monitoring.
+
+Pertahankan kompatibilitas dengan arsitektur WealthRio yang sudah ada.
+
+Jangan membuat backend baru yang tidak terhubung dengan sistem utama.
+
+---
+
+# 16. API AND DATA CONTRACT
+
+Integrasikan melalui FastAPI dan backend WealthRio yang sudah ada.
+
+Sediakan endpoint sesuai kebutuhan:
+
+GET /api/physics/health
+
+GET /api/physics/universe
+
+GET /api/physics/scanner
+
+GET /api/physics/stock/{symbol}
+
+GET /api/physics/stock/{symbol}/features
+
+GET /api/physics/stock/{symbol}/prediction
+
+GET /api/physics/stock/{symbol}/regime
+
+GET /api/physics/stock/{symbol}/insights
+
+GET /api/physics/stock/{symbol}/strategies
+
+GET /api/physics/models/diagnostics
+
+GET /api/physics/signals/history
+
+POST /api/physics/backtest/run
+
+POST /api/physics/models/retrain
+
+Gunakan Pydantic response schema.
+
+Setiap output harus mencantumkan:
+
+- Symbol.
+- Timestamp.
+- Timeframe.
+- Prediction Horizon.
+- Model Version.
+- Calibrated Probability.
+- Physics Indices.
+- Regime.
+- Data Quality.
+- Signal State.
+- Risk Assessment.
+- Strategic Insight.
+
+Gunakan null untuk data yang tidak tersedia.
+
+Jangan mengubah missing data menjadi nol.
+
+Gunakan background jobs untuk proses backtesting dan training yang membutuhkan waktu lama.
+
+---
+
+# 17. AUTOMATED TESTING AND VALIDATION
+
+Buat pengujian menyeluruh.
+
+UNIT TEST:
+
+- Market Energy.
+- Energy Velocity.
+- Energy Acceleration.
+- Criticality.
+- Order Flow.
+- Liquidity Pressure.
+- Wavelet.
+- Entropy.
+- Hurst.
+- Hawkes.
+- Feature Fusion.
+- Probability Calibration.
+- Signal Classification.
+
+INTEGRATION TEST:
+
+- Data Ingestion.
+- Feature Pipeline.
+- Prediction Pipeline.
+- FastAPI.
+- Database.
+- Existing Backend.
+- Existing Frontend.
+
+QUANTITATIVE TEST:
+
+- Look-Ahead Bias.
+- Leakage.
+- Survivorship Bias.
+- Missing Data.
+- Extreme Values.
+- Suspensions.
+- Trading Halts.
+- Low Liquidity.
+- Model Drift.
+- Calibration Stability.
+- Event Overlap.
+
+Gunakan pytest.
+
+Jalankan seluruh test suite.
+
+Laporkan hasil aktual, bukan asumsi.
+
+---
+
+# 18. PERFORMANCE AND MODEL MONITORING
+
+Sistem harus mempunyai monitoring terhadap:
+
+- Precision Drift.
+- Recall Drift.
+- Probability Calibration.
+- Feature Drift.
+- Market Regime Drift.
+- Prediction Distribution.
+- Signal Frequency.
+- Data Freshness.
+- API Latency.
+- Model Version.
+- Model Training Date.
+
+Sediakan kemampuan rollback model.
+
+Jangan otomatis menerapkan model baru ke production sebelum melewati validation gate.
+
+---
+
+# 19. DEVELOPMENT AND REPOSITORY EXECUTION RULES
+
+Sebelum mengubah kode:
+
+1. Audit repository WealthRio.
+2. Identifikasi komponen yang sudah berjalan.
+3. Identifikasi modul Python yang dapat digunakan kembali.
+4. Identifikasi dependency dan konflik.
+5. Identifikasi backend dan frontend integration points.
+6. Identifikasi data source yang benar-benar tersedia.
+
+Setelah audit, implementasikan seluruh sistem sebagai satu modul terintegrasi.
+
+Jangan memecah produk menjadi aplikasi terpisah.
+
+Jangan merusak Backtesting Engine yang sudah ada.
+
+Jangan membuat endpoint palsu.
+
+Jangan mengisi dashboard dengan hardcoded probabilities.
+
+Jangan mengklaim sistem sudah akurat tanpa evaluasi historis out-of-sample.
+
+Jangan menandai fitur sebagai completed jika belum berfungsi.
+
+Jika data provider, API credentials, atau infrastruktur belum tersedia, implementasikan adapter interface dan jelaskan keterbatasannya.
+
+Pisahkan secara tegas:
+
+- Production Data.
+- Historical Data.
+- Simulated Data.
+- Research Output.
+- Validated Prediction.
+- Experimental Feature.
+
+---
+
+# 20. FINAL ACCEPTANCE CRITERIA
+
+Sistem dianggap berhasil apabila:
+
+- Seluruh komponen terintegrasi.
+- Data pipeline berfungsi.
+- Physics features dihitung dengan benar.
+- MCI dan MSPI dapat dihasilkan.
+- Market regime dapat diestimasi.
+- Multi-horizon prediction berjalan.
+- Probability calibration berjalan.
+- Precision decision engine berjalan.
+- Risk filters berfungsi.
+- Explainable AI memberikan penjelasan berbasis data.
+- Backtesting berjalan.
+- Walk-forward validation berjalan.
+- Model comparison tersedia.
+- FastAPI terintegrasi.
+- WealthRio frontend dapat mengakses hasil aktual.
+- Stock Deep Dive menampilkan analisis lengkap.
+- Final Strategic Conclusion dihasilkan untuk setiap saham.
+- Signal Journal menyimpan hasil prediksi dan evaluasi.
+- Automated testing berhasil.
+- Production data tidak tercampur dengan mock data.
+- Deployment dan konektivitas production telah diverifikasi.
+
+Jika ada acceptance criteria yang belum terpenuhi, tampilkan sebagai incomplete dan jelaskan penyebabnya.
+
+---
+
+# 21. FINAL SYSTEM OUTPUT — PROFESSIONAL QUANTITATIVE RESEARCH REPORT
+
+Untuk setiap saham yang dianalisis, hasil akhir wajib terdiri dari:
+
+1. Executive Summary.
+2. Market Descriptive Analysis.
+3. Physics-Inspired Analysis.
+4. Market Microstructure Analysis.
+5. Market Regime Assessment.
+6. Diagnostic Analysis.
+7. Multi-Horizon Surge Probability.
+8. Predictive Outlook.
+9. Expected Return and Risk.
+10. Strategy Comparison.
+11. Prescriptive Recommendations.
+12. Risk and Invalidation.
+13. Final Strategic Conclusion.
+14. Model Confidence and Data Limitations.
+
+Gunakan bahasa Indonesia profesional yang natural, persuasif, dan mudah dipahami.
+
+Jangan mengorbankan ketepatan istilah teknis demi menyederhanakan bahasa.
+
+Setiap kesimpulan harus menjawab:
+
+- Apa yang sedang terjadi pada saham?
+- Mengapa kondisi tersebut terbentuk?
+- Apa yang menunjukkan adanya potensi lonjakan?
+- Seberapa besar probabilitasnya?
+- Kapan peluang tersebut relevan?
+- Apa yang harus dikonfirmasi?
+- Strategi apa yang dapat dipertimbangkan?
+- Apa risiko terbesar?
+- Kapan analisis dianggap tidak valid?
+
+# FINAL ENGINEERING DIRECTIVE
+
+Bangun WEALTHRIO PHYSICS-INSPIRED STOCK SURGE PREDICTION ENGINE sebagai satu sistem quantitative intelligence yang utuh.
+
+Fokus pada kualitas data, validitas matematis, ketepatan prediksi, probabilitas yang terkalibrasi, kualitas sinyal, kelayakan eksekusi, dan kedalaman insight.
+
+Jangan berhenti pada pembangunan indikator atau dashboard.
+
+Jangan hanya menghasilkan angka tanpa penjelasan.
+
+Jangan hanya memberikan prediksi tanpa strategi.
+
+Setiap output harus menghubungkan data pasar, interpretasi fisika, model prediksi, risiko, dan keputusan strategis.
+
+Hasil akhir yang diharapkan adalah sebuah mesin yang tidak hanya mampu mengidentifikasi potensi lonjakan harga saham BEI, tetapi juga menjelaskan mengapa peluang tersebut muncul, seberapa kuat bukti yang mendukungnya, apa yang mungkin terjadi berikutnya, dan bagaimana pengguna dapat menyusun respons strategis yang terukur.
+
+**BUILD ONE UNIFIED ENGINE.  
+MEASURE THE MARKET.  
+DETECT THE TRANSITION.  
+PREDICT THE PROBABILITY.  
+EXPLAIN THE EVIDENCE.  
+RECOMMEND THE STRATEGY.**

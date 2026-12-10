@@ -1,0 +1,638 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  /* ==========================================================================
+     OpenUI5 / SAP Fiori Horizon Design System Tokens
+     Morning Horizon (Light) & Evening Horizon (Dark)
+     ========================================================================== */
+  :root {
+    --wt-bg: #F5F6F7;
+    --wt-navy: #FFFFFF;
+    --wt-surface: #FFFFFF;
+    --wt-panel: #FFFFFF;
+    --wt-elevated: #EFF1F2;
+    --wt-blue: #0064D9;
+    --wt-blue-fill: #0070F2;
+    --wt-blue-hover: #0057C2;
+    --wt-blue-soft: #EBF5FF;
+    --wt-cyan: #046C7A;
+    --wt-positive: #256F3A;
+    --wt-negative: #AA0808;
+    --wt-warning: #C35500;
+    --wt-neutral: #556B82;
+    --wt-text: #1D2D3E;
+    --wt-muted: #556B82;
+    --wt-border: #D9E0E6;
+    --wt-border-strong: #BCC6D0;
+
+    /* OpenUI5 Horizon Card & Shell Surfaces */
+    --wt-glass-bg: #FFFFFF;
+    --wt-glass-strong: #FFFFFF;
+    --wt-glass-rail: #FFFFFF;
+    --wt-glass-border: #D9E0E6;
+    --wt-glass-highlight: rgba(255, 255, 255, 0.9);
+    --wt-glass-shadow: 0 0 2px rgba(34, 53, 72, 0.14), 0 2px 8px rgba(34, 53, 72, 0.06);
+    --ui5-shell-shadow: 0 1px 0 #D9E0E6, 0 2px 6px rgba(34, 53, 72, 0.05);
+    --ui5-card-shadow-hover: 0 0 2px rgba(34, 53, 72, 0.16), 0 6px 16px rgba(34, 53, 72, 0.09);
+    --wt-ambient-a: rgba(0, 112, 242, 0.03);
+    --wt-ambient-b: rgba(4, 108, 122, 0.02);
+    --wt-ambient-c: rgba(37, 111, 58, 0.02);
+    --wt-grain-opacity: 0;
+
+    /* Global Density & Typography Scale Tokens (SAP Fiori Compact/Cozy) */
+    --density-scale: 0.92;
+    --font-scale: 1;
+    --spacing-unit: 0.25rem;
+    --card-padding: 0.875rem;
+    --section-header-py: 0.625rem;
+    --table-row-height: 2.25rem;
+    --table-cell-px: 0.75rem;
+    --table-cell-py: 0.4375rem;
+    --control-height: 2rem;
+    --panel-radius: 0.75rem;
+    color-scheme: light;
+  }
+
+  .dark {
+    --wt-bg: #12171C;
+    --wt-navy: #1D232A;
+    --wt-surface: #1D232A;
+    --wt-panel: #1D232A;
+    --wt-elevated: #232B33;
+    --wt-blue: #4DB1FF;
+    --wt-blue-fill: #0070F2;
+    --wt-blue-hover: #1B90FF;
+    --wt-blue-soft: rgba(0, 112, 242, 0.18);
+    --wt-cyan: #4DC6D6;
+    --wt-positive: #36C987;
+    --wt-negative: #FF6B72;
+    --wt-warning: #F5B04D;
+    --wt-neutral: #A9B4BE;
+    --wt-text: #EAECEE;
+    --wt-muted: #A9B4BE;
+    --wt-border: #2E3742;
+    --wt-border-strong: #414E5D;
+
+    --wt-glass-bg: #1D232A;
+    --wt-glass-strong: #1D232A;
+    --wt-glass-rail: #1D232A;
+    --wt-glass-border: #2E3742;
+    --wt-glass-highlight: rgba(255, 255, 255, 0.03);
+    --wt-glass-shadow: 0 0 2px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
+    --ui5-shell-shadow: 0 1px 0 #2E3742, 0 2px 8px rgba(0, 0, 0, 0.35);
+    --ui5-card-shadow-hover: 0 0 2px rgba(77, 177, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.38);
+    --wt-ambient-a: rgba(0, 112, 242, 0.05);
+    --wt-ambient-b: rgba(77, 198, 214, 0.03);
+    --wt-ambient-c: rgba(54, 201, 135, 0.025);
+    --wt-grain-opacity: 0;
+    color-scheme: dark;
+  }
+
+  html[data-density="compact"] {
+    --density-scale: 0.86;
+    --spacing-unit: 0.25rem;
+    --card-padding: 0.75rem;
+    --section-header-py: 0.5rem;
+    --table-row-height: 2rem;
+    --table-cell-px: 0.625rem;
+    --table-cell-py: 0.35rem;
+    --control-height: 1.875rem;
+  }
+
+  html[data-density="default"] {
+    --density-scale: 1;
+    --spacing-unit: 0.3125rem;
+    --card-padding: 0.9375rem;
+    --section-header-py: 0.6875rem;
+    --table-row-height: 2.375rem;
+    --table-cell-px: 0.75rem;
+    --table-cell-py: 0.5rem;
+    --control-height: 2.0625rem;
+  }
+
+  html[data-density="comfortable"] {
+    --density-scale: 1.12;
+    --spacing-unit: 0.375rem;
+    --card-padding: 1.1875rem;
+    --section-header-py: 0.8125rem;
+    --table-row-height: 2.75rem;
+    --table-cell-px: 0.875rem;
+    --table-cell-py: 0.6875rem;
+    --control-height: 2.25rem;
+  }
+
+  html[data-font-scale="small"] {
+    --font-scale: 0.92;
+    font-size: 14.5px;
+  }
+
+  html[data-font-scale="medium"] {
+    --font-scale: 1;
+    font-size: 15.5px;
+  }
+
+  html[data-font-scale="large"] {
+    --font-scale: 1.08;
+    font-size: 17px;
+  }
+
+  html {
+    font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--wt-bg);
+    color: var(--wt-text);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--wt-bg);
+    color: var(--wt-text);
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  button,
+  [role="button"],
+  a[href],
+  select {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+@layer utilities {
+  /* Crisp proportional tabular numerals for IDR amounts, KPIs, and financial tables (overrides Tailwind .font-mono when paired with .tabular-nums) */
+  .tabular-nums,
+  .font-mono.tabular-nums {
+    font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    letter-spacing: -0.01em;
+  }
+
+  /* Pure monospace reserved strictly for ticker symbols, codes, and formulas */
+  .font-mono:not(.tabular-nums) {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .wt-dvh-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .wt-ambient-canvas {
+    position: relative;
+    background-color: var(--wt-bg);
+  }
+
+  .wt-grain-overlay {
+    display: none;
+  }
+
+  html[data-surface="terminal"] .wt-glass,
+  html[data-surface="terminal"] .wt-bento-tile,
+  .wt-fx-matte .wt-glass,
+  .wt-fx-matte .wt-bento-tile {
+    background-color: var(--wt-surface);
+    border-color: var(--wt-border);
+    box-shadow: var(--wt-glass-shadow);
+  }
+
+  html[data-surface="terminal"] .wt-glass-strong,
+  .wt-fx-matte .wt-glass-strong {
+    background-color: var(--wt-navy);
+    border-color: var(--wt-border-strong);
+    box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.28);
+  }
+
+  html[data-surface="terminal"] .wt-glass-rail,
+  .wt-fx-matte .wt-glass-rail {
+    background-color: var(--wt-navy);
+    border-color: var(--wt-border);
+  }
+
+  html[data-motion="reduced"] *,
+  html[data-motion="reduced"] *::before,
+  html[data-motion="reduced"] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .wt-reference-dashboard {
+    --wt-card-radius: var(--panel-radius);
+  }
+
+  .wt-reference-dashboard > section,
+  .wt-reference-dashboard section {
+    border-radius: var(--wt-card-radius);
+  }
+
+  .wt-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .wt-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (max-height: 620px) {
+    .wt-sticky-header {
+      position: relative !important;
+    }
+  }
+
+  .wt-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .wt-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wt-sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background-color: var(--wt-surface);
+  }
+
+  thead .wt-sticky-col {
+    background-color: var(--wt-elevated);
+    z-index: 11;
+  }
+
+  .wt-table-row:hover .wt-sticky-col {
+    background-color: var(--wt-elevated);
+  }
+
+  .wt-panel-pad {
+    padding: var(--card-padding);
+  }
+
+  .wt-section-head {
+    padding-left: var(--card-padding);
+    padding-right: var(--card-padding);
+    padding-top: var(--section-header-py);
+    padding-bottom: var(--section-header-py);
+  }
+}
+
+@layer components {
+  /* OpenUI5 / SAP Fiori ShellBar */
+  .ui5-shellbar {
+    background-color: var(--wt-navy);
+    box-shadow: var(--ui5-shell-shadow);
+  }
+
+  /* OpenUI5 / SAP Fiori Dynamic Page Object Header */
+  .ui5-dynamic-header {
+    background-color: var(--wt-surface);
+    border: 1px solid var(--wt-border);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--wt-glass-shadow);
+  }
+
+  /* OpenUI5 / SAP Fiori IconTabBar */
+  .ui5-tabbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--wt-border);
+  }
+
+  .ui5-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.875rem;
+    font-size: calc(0.78rem * var(--font-scale));
+    font-weight: 500;
+    color: var(--wt-muted);
+    white-space: nowrap;
+    transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui5-tab:hover {
+    color: var(--wt-text);
+  }
+
+  .ui5-tab-active {
+    color: var(--wt-blue);
+    font-weight: 600;
+  }
+
+  .ui5-tab-active::after {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--wt-blue-fill);
+  }
+
+  .dark .ui5-tab-active::after {
+    background-color: var(--wt-blue);
+  }
+
+  /* OpenUI5 SideNavigation Active Indicator */
+  .ui5-sidenav-item-active {
+    position: relative;
+    background-color: var(--wt-blue-soft);
+    color: var(--wt-blue);
+    font-weight: 600;
+  }
+
+  .ui5-sidenav-item-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background-color: var(--wt-blue-fill);
+  }
+
+  .dark .ui5-sidenav-item-active::before {
+    background-color: var(--wt-blue);
+  }
+
+  /* OpenUI5 Integration Card Surfaces */
+  .wt-surface {
+    background-color: var(--wt-surface);
+    border: 1px solid var(--wt-border);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--wt-glass-shadow);
+  }
+
+  .wt-glass {
+    background-color: var(--wt-surface);
+    border: 1px solid var(--wt-border);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--wt-glass-shadow);
+    transition: box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wt-glass-strong {
+    background-color: var(--wt-navy);
+    border: 1px solid var(--wt-border-strong);
+    border-radius: var(--panel-radius);
+    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.25);
+  }
+
+  .wt-glass-rail {
+    background-color: var(--wt-navy);
+  }
+
+  .wt-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: calc(var(--spacing-unit) * 3);
+  }
+
+  @media (min-width: 768px) {
+    .wt-bento-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .wt-bento-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: calc(var(--spacing-unit) * 3.5);
+    }
+  }
+
+  .wt-bento-tile {
+    background-color: var(--wt-surface);
+    border: 1px solid var(--wt-border);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--wt-glass-shadow);
+    transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wt-bento-tile:hover {
+    border-color: var(--wt-border-strong);
+    box-shadow: var(--ui5-card-shadow-hover);
+  }
+
+  /* OpenUI5 Horizon Form Controls (crisp bottom accent cue) */
+  .wt-input,
+  .wt-select {
+    height: var(--control-height);
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+    font-size: calc(0.75rem * var(--font-scale));
+    line-height: 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--wt-surface);
+    border: 1px solid var(--wt-border-strong);
+    border-bottom-color: color-mix(in srgb, var(--wt-muted) 65%, var(--wt-border-strong));
+    color: var(--wt-text);
+    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wt-input:hover,
+  .wt-select:hover {
+    border-color: var(--wt-blue);
+    background-color: var(--wt-surface);
+  }
+
+  .wt-input:focus-visible,
+  .wt-select:focus-visible {
+    outline: none;
+    border-color: var(--wt-blue);
+    box-shadow: inset 0 -2px 0 0 var(--wt-blue), 0 0 0 2px color-mix(in srgb, var(--wt-blue) 18%, transparent);
+  }
+
+  /* OpenUI5 Horizon Emphasized Button */
+  .wt-btn-primary {
+    height: var(--control-height);
+    padding: 0 0.875rem;
+    border-radius: 0.5rem;
+    background-color: var(--wt-blue-fill);
+    border: 1px solid var(--wt-blue-fill);
+    color: #FFFFFF;
+    font-size: calc(0.75rem * var(--font-scale));
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0, 112, 242, 0.25);
+    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wt-btn-primary:hover:not(:disabled) {
+    background-color: var(--wt-blue-hover);
+    border-color: var(--wt-blue-hover);
+    box-shadow: 0 2px 6px rgba(0, 112, 242, 0.32);
+  }
+
+  .wt-btn-primary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--wt-surface), 0 0 0 4px var(--wt-blue);
+  }
+
+  .wt-btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* OpenUI5 Horizon Default Button */
+  .wt-btn-secondary {
+    height: var(--control-height);
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--wt-border-strong);
+    background-color: var(--wt-surface);
+    color: var(--wt-text);
+    font-size: calc(0.75rem * var(--font-scale));
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wt-btn-secondary:hover:not(:disabled) {
+    background-color: var(--wt-elevated);
+    border-color: var(--wt-blue);
+    color: var(--wt-blue);
+  }
+
+  .wt-btn-secondary:focus-visible {
+    outline: none;
+    border-color: var(--wt-blue);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wt-blue) 20%, transparent);
+  }
+
+  .wt-btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* OpenUI5 Horizon SegmentedButton */
+  .wt-segmented {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0.15rem;
+    border-radius: 0.5rem;
+    background-color: var(--wt-elevated);
+    border: 1px solid var(--wt-border);
+    gap: 0.15rem;
+  }
+
+  .wt-segmented::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* OpenUI5 Analytical Table */
+  .wt-table-head {
+    background-color: var(--wt-elevated);
+    border-bottom: 1px solid var(--wt-border);
+    color: var(--wt-muted);
+    font-size: calc(10.5px * var(--font-scale));
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .wt-table-head th {
+    padding-top: var(--table-cell-py);
+    padding-bottom: var(--table-cell-py);
+  }
+
+  .wt-table-row {
+    height: var(--table-row-height);
+    border-bottom: 1px solid var(--wt-border);
+    transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wt-table-row td {
+    padding-top: var(--table-cell-py);
+    padding-bottom: var(--table-cell-py);
+  }
+
+  .wt-table-row:last-child {
+    border-bottom: none;
+  }
+
+  .wt-table-row:hover {
+    background-color: color-mix(in srgb, var(--wt-blue-soft) 55%, var(--wt-elevated));
+  }
+
+  @media (max-width: 639px) {
+    .wt-btn-primary,
+    .wt-btn-secondary,
+    .wt-input,
+    .wt-select {
+      min-height: 2.5rem;
+    }
+  }
+}
+
+/* OpenUI5 clean subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(85, 107, 130, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(85, 107, 130, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #1D2D3E !important;
+  }
+}

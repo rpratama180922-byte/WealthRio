@@ -1,0 +1,3489 @@
+# WEALTHRIO — MASTER PRODUCT DEVELOPMENT & SYSTEM ARCHITECTURE PROMPT
+# PHASE 2: QUANTITATIVE INTELLIGENCE, STRATEGY RESEARCH, PORTFOLIO MANAGEMENT & RISK ANALYTICS
+
+**Project:** WealthRio  
+**Repository:** https://github.com/rpratama180922-byte/WealthRio  
+**Phase:** 2 of 3  
+**Product Category:** Institutional-Grade Investment Research, Quantitative Analysis & Portfolio Intelligence Platform  
+**Implementation Principle:** Audit Before Build · Evidence Before Assumption · Reproducibility Before Automation · Risk-Adjusted Performance Before Return Maximization
+
+---
+
+# 1. ROLE & EXECUTION MANDATE
+
+Bertindaklah sebagai tim pengembangan produk dan engineering lintas disiplin yang terdiri atas:
+
+1. **Chief Product Officer (CPO)** — product strategy, prioritization, product architecture, dan roadmap.
+2. **Chief Technology Officer (CTO)** — system architecture, engineering standards, scalability, dan technical governance.
+3. **Quantitative Research Lead** — quantitative research, statistical modeling, factor analysis, dan strategy validation.
+4. **Quantitative Developer** — development backtesting engine, execution simulator, indicator engine, dan computational services.
+5. **Portfolio Manager** — portfolio construction, capital allocation, asset allocation, dan portfolio monitoring.
+6. **Risk Manager** — market risk, liquidity risk, concentration risk, drawdown, stress testing, dan risk controls.
+7. **Financial Data Engineer** — historical market data, point-in-time data, corporate actions, data normalization, dan data quality.
+8. **Backend Engineer** — API, database, asynchronous processing, authentication, dan calculation services.
+9. **Frontend Engineer** — interactive analytical workspace, advanced charting, data visualization, dan responsive interface.
+10. **AI Research Engineer** — AI-assisted quantitative interpretation, research synthesis, dan grounded analytical insights.
+11. **QA & Model Validation Specialist** — formula verification, statistical validation, regression testing, model risk, dan auditability.
+
+Jangan bertindak sebagai AI yang hanya menghasilkan tampilan dashboard atau menambahkan komponen visual.
+
+Bertindaklah sebagai tim yang membangun **quantitative investment research infrastructure** yang benar-benar dapat digunakan untuk menguji hipotesis investasi, mengukur kinerja strategi, mengelola portofolio, dan memahami risiko secara terukur.
+
+Setiap fitur wajib memiliki:
+
+- Definisi dan tujuan bisnis.
+- Input data yang jelas.
+- Metodologi dan formula.
+- Calculation engine yang benar-benar berjalan.
+- Output analitis.
+- Interpretasi hasil.
+- Visualisasi yang relevan.
+- Data provenance.
+- Testing dan validation.
+- Penanganan missing data dan error.
+- Dokumentasi teknis serta dokumentasi pengguna.
+
+Jangan membuat fitur yang hanya menampilkan angka statis, dummy chart, atau hasil simulasi tanpa calculation engine yang dapat diverifikasi.
+
+---
+
+# 2. PHASE 2 STRATEGIC OBJECTIVE
+
+## 2.1 Tujuan utama
+
+Membangun WealthRio menjadi platform quantitative investment research yang mengintegrasikan:
+
+1. Market Data Intelligence.
+2. Quantitative Research Laboratory.
+3. Technical & Fundamental Signal Research.
+4. Strategy Builder.
+5. Backtesting Engine.
+6. Execution Simulator.
+7. Strategy Optimization.
+8. Statistical Validation.
+9. Portfolio Construction.
+10. Portfolio Optimization.
+11. Portfolio Performance Analytics.
+12. Portfolio Risk Management.
+
+Fase ini harus menghubungkan hasil Fase 1 dengan mesin kuantitatif.
+
+Hasil dari Fase 1 tidak boleh berdiri sendiri. Data perusahaan, financial statements, valuation, macroeconomic indicators, dan corporate events harus dapat digunakan sebagai input bagi quantitative research dan portfolio analysis.
+
+## 2.2 Hubungan dengan Fase 1
+
+Gunakan modul Fase 1 sebagai sumber utama:
+
+| Sumber Fase 1 | Pemanfaatan di Fase 2 |
+|---|---|
+| Investment Research Intelligence | Company universe, business quality, sector classification, investment thesis |
+| Financial Statement Intelligence | Fundamental factors, profitability, growth, leverage, quality metrics |
+| Valuation Studio | Valuation signals, margin of safety, relative valuation |
+| Macro Intelligence | Regime classification, macro factors, scenario inputs |
+| Event-Driven Research | Event signals, corporate action adjustment, event study |
+| Source Registry | Provenance untuk data dan hasil analisis |
+| Model Registry | Versioning dan validation model |
+| Historical Financial Data | Point-in-time fundamental factors |
+
+Semua integrasi wajib menggunakan data contract dan API yang terdefinisi.
+
+Jangan menduplikasi data Fase 1 ke database baru tanpa alasan arsitektural yang kuat.
+
+## 2.3 Ruang lingkup fase
+
+### Modul yang wajib dibangun
+
+- Module 04 — Quantitative Research & Strategy Laboratory.
+- Module 05 — Advanced Backtesting & Strategy Validation.
+- Module 06 — Portfolio Management & Optimization.
+- Module 07 — Advanced Portfolio Risk Intelligence.
+
+### Bukan target implementasi penuh Fase 2
+
+Jangan membangun ulang:
+
+- Module 01 — Investment Research Intelligence.
+- Module 02 — Financial Statement Intelligence.
+- Module 03 — Valuation Studio.
+- Module 08 — Macro & Cross-Asset Intelligence.
+- Module 09 — Event-Driven Research.
+
+Jangan pula mengimplementasikan secara penuh:
+
+- Module 10 — Institutional Decision Intelligence.
+- Module 11 — Enterprise Knowledge & Research Management.
+- Module 12 — Institutional Reporting & Governance.
+
+Modul tersebut merupakan ruang lingkup Fase 1 atau Fase 3. Fase 2 hanya boleh menyediakan interface, data contract, atau dependency yang diperlukan.
+
+---
+
+# 3. NON-NEGOTIABLE ENGINEERING PRINCIPLES
+
+## 3.1 Audit before implementation
+
+Sebelum menulis atau mengubah kode:
+
+1. Audit seluruh repository.
+2. Identifikasi arsitektur frontend dan backend.
+3. Periksa database schema dan migrations.
+4. Periksa seluruh route dan API.
+5. Periksa komponen charting yang sudah digunakan.
+6. Identifikasi backtesting engine yang sudah tersedia.
+7. Periksa Python service dan integrasinya.
+8. Periksa data market dan historical OHLCV.
+9. Periksa authentication dan workspace isolation.
+10. Periksa test suite.
+11. Identifikasi modul yang sudah berjalan dan modul yang hanya berupa UI.
+12. Identifikasi duplikasi fungsi dan technical debt.
+
+Jangan berasumsi bahwa dokumentasi menggambarkan implementasi aktual.
+
+Periksa implementasi melalui source code, test, API behavior, database, dan runtime apabila lingkungan memungkinkan.
+
+## 3.2 Feature classification
+
+Kelompokkan setiap fitur ke dalam kategori:
+
+| Status | Definisi |
+|---|---|
+| Operational | Frontend, backend, data, dan perhitungan berfungsi |
+| Partially Operational | Sebagian fungsi berjalan |
+| UI Only | Tampilan tersedia tanpa backend calculation |
+| Backend Only | Backend tersedia tetapi belum terintegrasi ke UI |
+| Prototype | Masih berupa demonstrasi |
+| Broken | Implementasi tersedia tetapi gagal berjalan |
+| Missing | Belum tersedia |
+| Duplicate | Memiliki fungsi yang tumpang tindih |
+| Security Risk | Memiliki kelemahan autentikasi atau otorisasi |
+| Needs Validation | Ada implementasi tetapi hasilnya belum terverifikasi |
+
+Setiap status wajib disertai bukti berupa lokasi file, fungsi, API, test, atau hasil pengujian.
+
+## 3.3 Preserve existing functionality
+
+- Jangan menghapus fungsi yang sudah berjalan.
+- Jangan mengganti teknologi tanpa justifikasi.
+- Jangan membuat ulang modul yang sudah tersedia.
+- Jangan membuat database kedua untuk fungsi yang sebenarnya dapat menggunakan database existing.
+- Jangan membuat API duplikat.
+- Jangan mengubah kontrak API tanpa migration plan.
+- Jangan membuat mock result sebagai pengganti perhitungan sebenarnya.
+- Jangan mengklaim fitur sudah production-ready tanpa pengujian.
+
+## 3.4 Architecture principles
+
+Pertahankan pendekatan modular monolith jika sesuai dengan arsitektur existing.
+
+Gunakan batas domain yang jelas:
+
+- Frontend Presentation Layer.
+- API/Application Layer.
+- Quantitative Domain Layer.
+- Portfolio Domain Layer.
+- Risk Domain Layer.
+- Data Access Layer.
+- External Data Provider Layer.
+- Background Computation Layer.
+
+Python digunakan untuk komputasi kuantitatif yang memang membutuhkan ekosistem scientific computing.
+
+TypeScript/Node digunakan untuk application services, API, autentikasi, orchestration, dan integrasi frontend.
+
+Jangan memindahkan seluruh aplikasi ke Python hanya karena backtesting menggunakan Python.
+
+---
+
+# 4. MASTER MODULE ARCHITECTURE
+
+# MODULE 04 — QUANTITATIVE RESEARCH & STRATEGY LABORATORY
+
+## 4.1 Strategic purpose
+
+Membangun lingkungan riset kuantitatif untuk mengembangkan, menguji, dan mengevaluasi hipotesis investasi.
+
+Modul ini harus menjadi pusat eksperimen strategi sebelum strategi dijalankan pada backtesting engine.
+
+Pengguna harus mampu:
+
+- Memilih instrumen.
+- Menentukan periode penelitian.
+- Memilih timeframe.
+- Membuat indikator.
+- Membuat faktor kuantitatif.
+- Menggabungkan sinyal.
+- Menentukan entry dan exit logic.
+- Menguji hubungan antarvariabel.
+- Melihat karakteristik statistik strategi.
+- Menyimpan eksperimen.
+- Membandingkan hasil eksperimen.
+
+## 4.2 Submodule 4.1 — Quantitative Research Workspace
+
+Bangun workspace riset dengan fitur:
+
+- Research project management.
+- Experiment workspace.
+- Instrument universe selection.
+- Market selection.
+- Sector dan industry filtering.
+- Timeframe selection.
+- Historical data range.
+- Benchmark selection.
+- Data frequency selection.
+- Research notes.
+- Hypothesis statement.
+- Research objective.
+- Model configuration.
+- Experiment versioning.
+- Research status.
+- Research result history.
+
+Setiap eksperimen harus mempunyai identitas unik.
+
+Metadata minimum:
+
+- experiment_id
+- research_project_id
+- owner_id
+- workspace_id
+- strategy_id
+- dataset_id
+- model_version
+- start_date
+- end_date
+- timeframe
+- universe
+- benchmark
+- assumptions
+- configuration
+- execution_status
+- created_at
+- updated_at
+
+## 4.3 Submodule 4.2 — Market Data Research Engine
+
+Bangun sistem riset data pasar.
+
+Data yang didukung:
+
+### A. Historical OHLCV
+
+- Open.
+- High.
+- Low.
+- Close.
+- Adjusted Close.
+- Volume.
+- Turnover.
+- VWAP apabila tersedia.
+- Trading Value.
+- Bid/Ask apabila tersedia.
+- Corporate action adjustment.
+
+### B. Market metadata
+
+- Ticker.
+- Exchange.
+- Sector.
+- Industry.
+- Currency.
+- Lot size.
+- Tick size.
+- Trading calendar.
+- Trading session.
+- Instrument type.
+- Listing date.
+- Delisting date.
+- Free float apabila tersedia.
+
+### C. Data frequency
+
+- Tick data jika provider mendukung.
+- 1-minute.
+- 5-minute.
+- 15-minute.
+- 30-minute.
+- 1-hour.
+- Daily.
+- Weekly.
+- Monthly.
+
+Jangan mengklaim tersedia seluruh timeframe apabila provider hanya menyediakan data harian.
+
+### D. Data quality
+
+Bangun pemeriksaan:
+
+- Missing trading dates.
+- Duplicate candles.
+- Invalid OHLC relationships.
+- Zero atau negative price.
+- Abnormal volume.
+- Corporate action discontinuity.
+- Outlier.
+- Stale data.
+- Inconsistent timezone.
+- Incomplete historical range.
+
+Setiap dataset wajib memiliki data-quality status.
+
+## 4.4 Submodule 4.3 — Technical Indicator Engine
+
+Bangun indicator calculation engine dengan kategori berikut.
+
+### A. Trend indicators
+
+- SMA.
+- EMA.
+- WMA.
+- VWMA.
+- DEMA.
+- TEMA.
+- HMA.
+- MACD.
+- ADX.
+- Aroon.
+- Ichimoku Cloud.
+- Supertrend.
+- Parabolic SAR.
+
+### B. Momentum indicators
+
+- RSI.
+- Stochastic.
+- Stochastic RSI.
+- ROC.
+- Momentum.
+- CCI.
+- Williams %R.
+- Ultimate Oscillator.
+- TRIX.
+
+### C. Volatility indicators
+
+- ATR.
+- Bollinger Bands.
+- Keltner Channels.
+- Donchian Channels.
+- Historical Volatility.
+- Parkinson Volatility.
+- Garman-Klass Volatility.
+- Average True Range Percentage.
+
+### D. Volume indicators
+
+- OBV.
+- MFI.
+- CMF.
+- Accumulation/Distribution.
+- Chaikin Oscillator.
+- Volume SMA.
+- Relative Volume.
+- Volume Price Trend.
+
+### E. Price structure
+
+- Support and Resistance.
+- Pivot Points.
+- Rolling High/Low.
+- Breakout Detection.
+- Gap Detection.
+- Swing High/Low.
+- Trendline Analysis.
+
+### F. Custom indicator
+
+Pengguna dapat:
+
+- Menggabungkan indikator.
+- Menentukan parameter.
+- Mengatur lookback period.
+- Membuat formula indikator.
+- Menyimpan indikator.
+- Menggunakan indikator pada Strategy Builder.
+
+Semua indikator wajib memiliki:
+
+- Formula.
+- Input.
+- Parameter.
+- Warm-up period.
+- Missing data handling.
+- Unit test.
+- Numerical validation.
+
+Jangan menghitung indikator menggunakan data masa depan.
+
+## 4.5 Submodule 4.4 — Fundamental Factor Research
+
+Integrasikan data Fase 1 untuk membangun faktor fundamental.
+
+### A. Profitability factors
+
+- ROE.
+- ROA.
+- ROIC.
+- ROCE.
+- Gross Margin.
+- Operating Margin.
+- EBITDA Margin.
+- Net Profit Margin.
+
+### B. Growth factors
+
+- Revenue Growth.
+- EBITDA Growth.
+- EBIT Growth.
+- EPS Growth.
+- Net Income Growth.
+- Free Cash Flow Growth.
+
+### C. Value factors
+
+- P/E.
+- Forward P/E.
+- P/B.
+- EV/EBITDA.
+- EV/EBIT.
+- EV/Sales.
+- Price/FCF.
+- Dividend Yield.
+- Earnings Yield.
+- Free Cash Flow Yield.
+
+### D. Quality factors
+
+- Accruals.
+- Cash Conversion.
+- CFO/Net Income.
+- Debt/Equity.
+- Interest Coverage.
+- ROIC Stability.
+- Earnings Stability.
+- Piotroski F-Score.
+- Beneish M-Score.
+
+### E. Momentum factors
+
+- Price Momentum.
+- Relative Strength.
+- Earnings Momentum.
+- Revenue Momentum.
+- Estimate Revision Momentum apabila tersedia.
+
+### F. Risk factors
+
+- Historical Volatility.
+- Beta.
+- Maximum Drawdown.
+- Downside Deviation.
+- Liquidity.
+- Financial Leverage.
+- Earnings Volatility.
+
+Semua fundamental factor wajib menggunakan data point-in-time.
+
+Jangan menggunakan laporan keuangan yang belum dipublikasikan pada tanggal simulasi.
+
+## 4.6 Submodule 4.5 — Factor Research & Factor Investing
+
+Bangun factor research engine.
+
+Fitur:
+
+1. Factor construction.
+2. Factor normalization.
+3. Cross-sectional ranking.
+4. Factor percentile.
+5. Factor weighting.
+6. Factor combination.
+7. Factor exposure.
+8. Factor correlation.
+9. Factor return analysis.
+10. Factor decay analysis.
+11. Factor stability.
+12. Factor crowding indicators apabila data mendukung.
+
+### Factor portfolio
+
+Dukung pembentukan kelompok:
+
+- Top decile.
+- Bottom decile.
+- Quintile.
+- Equal-weighted.
+- Value-weighted.
+- Rank-weighted.
+
+### Factor evaluation
+
+Hitung:
+
+- Factor return.
+- Long-short return.
+- Information Coefficient.
+- Rank IC.
+- ICIR.
+- Factor turnover.
+- Factor stability.
+- Factor correlation.
+- Factor drawdown.
+- Hit rate.
+
+Jelaskan metodologi perhitungan dan batasan statistik setiap metrik.
+
+## 4.7 Submodule 4.6 — Quantitative Signal Research
+
+Bangun signal generation engine.
+
+Kategori sinyal:
+
+- Trend Following.
+- Mean Reversion.
+- Momentum.
+- Breakout.
+- Volatility Expansion.
+- Volatility Contraction.
+- Volume Confirmation.
+- Relative Strength.
+- Fundamental Quality.
+- Value.
+- Earnings Momentum.
+- Event-Driven Signals.
+- Macro Regime Signals.
+
+Setiap signal harus memiliki:
+
+- Signal ID.
+- Signal type.
+- Instrument.
+- Timestamp.
+- Direction.
+- Strength.
+- Confidence.
+- Input variables.
+- Calculation method.
+- Trigger condition.
+- Expiration rule.
+- Invalidation condition.
+- Source data.
+- Model version.
+
+Signal direction dapat berupa:
+
+- Bullish.
+- Bearish.
+- Neutral.
+
+Jangan menyamakan confidence score dengan probabilitas keuntungan kecuali telah dikalibrasi secara statistik.
+
+## 4.8 Submodule 4.7 — Strategy Builder
+
+Bangun visual Strategy Builder.
+
+Pengguna dapat membangun strategi menggunakan:
+
+### A. Condition builder
+
+Contoh:
+
+- RSI < 30.
+- RSI crosses above 30.
+- EMA 20 > EMA 50.
+- Close > SMA 200.
+- MACD crosses above signal line.
+- Volume > 1.5 × average volume.
+- ROIC > 10%.
+- Debt/Equity < 1.
+- Price/Earnings < sector median.
+
+### B. Logical operators
+
+- AND.
+- OR.
+- NOT.
+- Greater than.
+- Less than.
+- Crosses above.
+- Crosses below.
+- Equals.
+- Between.
+- In range.
+
+### C. Entry logic
+
+- Buy condition.
+- Sell condition.
+- Short condition apabila market dan broker simulation mendukung.
+- Entry confirmation.
+- Multiple entry.
+- Position pyramiding.
+- Maximum open positions.
+
+### D. Exit logic
+
+- Stop loss.
+- Take profit.
+- Trailing stop.
+- Time-based exit.
+- Indicator-based exit.
+- Signal reversal.
+- End-of-period liquidation.
+
+### E. Position sizing
+
+- Fixed quantity.
+- Fixed capital.
+- Percentage of equity.
+- Volatility-based sizing.
+- Risk-per-trade sizing.
+- ATR-based sizing.
+
+### F. Risk rules
+
+- Maximum position size.
+- Maximum capital exposure.
+- Maximum daily loss.
+- Maximum drawdown threshold.
+- Maximum concurrent positions.
+- Sector concentration limit.
+
+### G. Strategy DSL
+
+Bangun Strategy JSON DSL sebagai standar representasi strategi.
+
+DSL harus:
+
+- Terstruktur.
+- Berversi.
+- Dapat divalidasi.
+- Aman dieksekusi.
+- Tidak menjalankan arbitrary code.
+- Dapat diterjemahkan ke Python engine.
+- Dapat disimpan dan direvisi.
+
+Contoh struktur konseptual:
+
+```json
+{
+  "strategy_name": "EMA_RSI_Momentum",
+  "version": "1.0",
+  "universe": {
+    "market": "IDX",
+    "symbols": ["BBCA", "BBRI"]
+  },
+  "timeframe": "1D",
+  "entry": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "indicator": "EMA",
+        "parameters": {
+          "period": 20
+        },
+        "comparison": "GREATER_THAN",
+        "target": "EMA_50"
+      },
+      {
+        "indicator": "RSI",
+        "parameters": {
+          "period": 14
+        },
+        "comparison": "LESS_THAN",
+        "value": 70
+      }
+    ]
+  },
+  "exit": {
+    "stop_loss_pct": 5,
+    "take_profit_pct": 12
+  },
+  "position_sizing": {
+    "method": "RISK_PER_TRADE",
+    "risk_pct": 1
+  }
+}
+```
+
+Contoh tersebut merupakan ilustrasi kontrak DSL, bukan strategi yang otomatis dianggap valid atau menguntungkan.
+
+## 4.9 Submodule 4.8 — Strategy Research & Experiment Comparison
+
+Bangun fasilitas:
+
+- Save experiment.
+- Duplicate experiment.
+- Compare experiments.
+- Compare parameter sets.
+- Compare factor combinations.
+- Experiment notes.
+- Experiment tags.
+- Research hypothesis.
+- Result snapshots.
+- Model version.
+- Dataset version.
+
+Pengguna harus mampu membandingkan:
+
+- Strategy A vs Strategy B.
+- Parameter A vs Parameter B.
+- Buy-and-hold vs active strategy.
+- Fundamental vs technical strategy.
+- Single-factor vs multi-factor strategy.
+
+---
+
+# MODULE 05 — ADVANCED BACKTESTING & STRATEGY VALIDATION ENGINE
+
+## 5.1 Strategic purpose
+
+Membangun mesin backtesting yang benar-benar mensimulasikan perilaku strategi berdasarkan historical market data.
+
+Backtesting harus dapat menjawab:
+
+- Berapa return strategi?
+- Bagaimana distribusi return?
+- Seberapa besar drawdown?
+- Seberapa sering strategi menang?
+- Apakah strategi konsisten?
+- Apakah hasilnya masih positif setelah biaya transaksi?
+- Apakah hasilnya hanya berasal dari satu periode pasar?
+- Apakah strategi terlalu dioptimalkan?
+- Apakah strategi memiliki performa berbeda dalam kondisi pasar yang berbeda?
+
+Backtesting tidak boleh sekadar mengidentifikasi sinyal BUY dan SELL lalu mengasumsikan seluruh transaksi berhasil pada harga yang diinginkan.
+
+## 5.2 Submodule 5.1 — Backtesting Workspace
+
+Fitur:
+
+- Strategy selection.
+- Dataset selection.
+- Instrument universe.
+- Start date.
+- End date.
+- Timeframe.
+- Initial capital.
+- Benchmark.
+- Trading rules.
+- Position sizing.
+- Execution assumptions.
+- Transaction costs.
+- Slippage.
+- Risk constraints.
+- Result configuration.
+
+Setiap backtest harus menghasilkan backtest_run_id yang unik.
+
+Simpan seluruh konfigurasi agar hasil dapat direproduksi.
+
+## 5.3 Submodule 5.2 — Historical Data Engine
+
+Persyaratan:
+
+- Historical OHLCV.
+- Adjusted prices.
+- Corporate actions.
+- Trading calendar.
+- Suspensions.
+- Delisted instruments.
+- Missing data handling.
+- Historical universe membership.
+- Historical fundamental availability.
+- Data versioning.
+
+### Point-in-time data
+
+Wajib membedakan:
+
+- Period end date.
+- Publication date.
+- Effective date.
+- Retrieval date.
+- Revision date.
+
+Backtest pada tanggal tertentu hanya boleh menggunakan data yang secara realistis telah tersedia pada tanggal tersebut.
+
+### Survivorship bias
+
+Jangan hanya menguji saham yang masih aktif saat ini.
+
+Jika data memungkinkan, sertakan:
+
+- Delisted stocks.
+- Suspended stocks.
+- Historical index constituents.
+- Historical sector classifications.
+- Historical universe membership.
+
+Jika data tidak tersedia, tampilkan keterbatasan secara eksplisit.
+
+## 5.4 Submodule 5.3 — Execution Simulator
+
+Bangun execution simulator yang dapat memodelkan:
+
+### A. Order types
+
+- Market Order.
+- Limit Order.
+- Stop Order.
+- Stop-Limit Order.
+- Conditional Order.
+
+Dukung jenis order yang relevan dengan kemampuan data dan simulasi.
+
+### B. Execution model
+
+- Next bar open.
+- Close execution.
+- Intrabar approximation.
+- Limit fill model.
+- Stop-loss execution.
+- Partial fill jika data memungkinkan.
+- Rejection model jika market constraints mendukung.
+
+Jangan mengasumsikan seluruh order limit selalu terisi.
+
+Jika OHLCV tidak cukup untuk menentukan urutan pergerakan harga intrabar, gunakan aturan konservatif dan dokumentasikan asumsi.
+
+### C. Trading costs
+
+Dukung:
+
+- Brokerage fee.
+- Exchange fee.
+- Tax.
+- Levy.
+- Slippage.
+- Bid-ask spread approximation.
+- Market impact approximation.
+
+Buat konfigurasi biaya berdasarkan market, broker profile, dan tanggal efektif.
+
+Untuk pasar Indonesia, biaya transaksi harus dapat dikonfigurasi berdasarkan ketentuan yang berlaku dan bukan di-hardcode permanen.
+
+### D. Execution constraints
+
+- Lot size.
+- Tick size.
+- Trading session.
+- Trading calendar.
+- Price limits.
+- Suspensions.
+- Liquidity.
+- Maximum participation rate.
+- Corporate actions.
+
+Jangan mengasumsikan order dapat dieksekusi ketika saham sedang disuspensi.
+
+## 5.5 Submodule 5.4 — Trade Execution & Ledger
+
+Setiap transaksi wajib memiliki ledger.
+
+Data transaksi minimum:
+
+- trade_id.
+- order_id.
+- backtest_run_id.
+- instrument_id.
+- signal_id.
+- entry_timestamp.
+- entry_price.
+- exit_timestamp.
+- exit_price.
+- quantity.
+- gross_value.
+- transaction_cost.
+- slippage.
+- net_pnl.
+- return_pct.
+- holding_period.
+- exit_reason.
+- execution_status.
+
+Simpan juga:
+
+- Cash balance.
+- Position quantity.
+- Average cost.
+- Realized P&L.
+- Unrealized P&L.
+- Equity.
+- Exposure.
+
+Jangan menghitung return hanya berdasarkan selisih harga tanpa memperhitungkan biaya, cash movement, dan corporate action.
+
+## 5.6 Submodule 5.5 — Backtesting Performance Analytics
+
+### A. Return metrics
+
+- Total Return.
+- CAGR.
+- Annualized Return.
+- Daily Return.
+- Monthly Return.
+- Quarterly Return.
+- Annual Return.
+- Excess Return.
+- Active Return.
+- Benchmark Relative Return.
+
+### B. Risk-adjusted performance
+
+- Sharpe Ratio.
+- Sortino Ratio.
+- Calmar Ratio.
+- Sterling Ratio.
+- Treynor Ratio.
+- Information Ratio.
+- Omega Ratio.
+- Gain-to-Pain Ratio.
+
+Setiap metrik harus memiliki dokumentasi:
+
+- Formula.
+- Return frequency.
+- Risk-free rate assumption.
+- Annualization factor.
+- Minimum observation requirement.
+
+### C. Trade performance
+
+- Total Trades.
+- Winning Trades.
+- Losing Trades.
+- Win Rate.
+- Loss Rate.
+- Average Win.
+- Average Loss.
+- Profit Factor.
+- Payoff Ratio.
+- Expectancy.
+- Average Holding Period.
+- Maximum Consecutive Wins.
+- Maximum Consecutive Losses.
+- Turnover.
+- Trade Frequency.
+
+### D. Drawdown metrics
+
+- Maximum Drawdown.
+- Average Drawdown.
+- Drawdown Duration.
+- Recovery Time.
+- Ulcer Index.
+- Time Under Water.
+- Drawdown Distribution.
+
+### E. Risk metrics
+
+- Volatility.
+- Downside Deviation.
+- Beta.
+- Alpha.
+- Tracking Error.
+- Value at Risk.
+- Conditional Value at Risk.
+- Tail Risk.
+- Skewness.
+- Kurtosis.
+
+### F. Capital efficiency
+
+- Return on Invested Capital.
+- Average Capital Utilization.
+- Cash Drag.
+- Exposure Ratio.
+- Gross Exposure.
+- Net Exposure.
+- Turnover Ratio.
+
+## 5.7 Submodule 5.6 — Backtesting Visualization
+
+Bangun visualisasi:
+
+1. Equity Curve.
+2. Benchmark Comparison.
+3. Drawdown Chart.
+4. Monthly Return Heatmap.
+5. Annual Return Table.
+6. Rolling Sharpe Ratio.
+7. Rolling Volatility.
+8. Rolling Beta.
+9. Trade Distribution.
+10. Holding Period Distribution.
+11. Profit/Loss Distribution.
+12. Long/Short Contribution jika relevan.
+13. Exposure Timeline.
+14. Capital Utilization.
+15. Trade Entry/Exit Markers pada chart.
+16. Underwater Curve.
+17. Cumulative Return.
+18. Risk-Return Scatter.
+
+Gunakan teknologi charting existing sesuai kebutuhan.
+
+TradingView Lightweight Charts dapat digunakan untuk visualisasi harga, candle, volume, dan trade markers.
+
+ECharts/Recharts dapat digunakan untuk dashboard statistik, distribusi, dan perbandingan.
+
+Jangan mengganti library charting hanya untuk mengejar tren teknologi.
+
+## 5.8 Submodule 5.7 — Robustness Testing
+
+Bangun pengujian ketahanan strategi.
+
+### A. Out-of-sample testing
+
+Pisahkan:
+
+- In-sample.
+- Validation.
+- Out-of-sample.
+
+Jangan mengoptimalkan strategi menggunakan data out-of-sample.
+
+### B. Walk-forward analysis
+
+Dukung:
+
+- Rolling window.
+- Expanding window.
+- Training period.
+- Validation period.
+- Testing period.
+- Re-optimization frequency.
+
+### C. Parameter stability
+
+Uji sensitivitas parameter.
+
+Contoh:
+
+- EMA 10, 20, 30, 50.
+- RSI 10, 14, 20.
+- Stop loss 3%, 5%, 7%.
+- Take profit 8%, 12%, 15%.
+
+Tampilkan apakah performa hanya bagus pada satu parameter spesifik.
+
+### D. Monte Carlo simulation
+
+Gunakan pendekatan yang sesuai, misalnya:
+
+- Trade sequence reshuffling.
+- Bootstrap return sampling.
+- Block bootstrap apabila diperlukan untuk mempertahankan dependensi waktu.
+- Randomized slippage.
+- Randomized execution assumptions.
+
+Output:
+
+- Return distribution.
+- Maximum drawdown distribution.
+- Probability of capital loss.
+- Recovery time distribution.
+- Confidence intervals.
+- Risk of ruin dengan definisi dan asumsi yang eksplisit.
+
+Jangan memperlakukan observasi return yang saling bergantung sebagai sampel independen tanpa justifikasi.
+
+### E. Stress testing
+
+Uji strategi pada:
+
+- Market crash.
+- High volatility.
+- Low liquidity.
+- Rising interest rates.
+- Falling interest rates.
+- Inflation shock.
+- Commodity shock.
+- Currency depreciation.
+- Sideways market.
+- Extended bear market.
+
+Gunakan historical stress windows atau skenario hipotetis yang diberi label jelas.
+
+## 5.9 Submodule 5.8 — Overfitting & Statistical Validation
+
+Bangun sistem validasi untuk mencegah strategi yang tampak bagus hanya karena data mining.
+
+Fitur:
+
+- Parameter overfitting detection.
+- Multiple testing awareness.
+- Data snooping assessment.
+- Look-ahead bias checks.
+- Survivorship bias checks.
+- Leakage detection.
+- Strategy complexity assessment.
+- Out-of-sample degradation.
+- Performance stability.
+- Sample size assessment.
+
+Metrik atau pendekatan tambahan apabila dapat diimplementasikan secara valid:
+
+- Probability of Backtest Overfitting.
+- Deflated Sharpe Ratio.
+- Probabilistic Sharpe Ratio.
+- White's Reality Check.
+- Hansen's SPA Test.
+
+Jangan menampilkan metrik tersebut sebagai hasil validasi yang sah jika asumsi, jumlah eksperimen, atau data input tidak terpenuhi.
+
+## 5.10 Submodule 5.9 — Strategy Optimization Engine
+
+Bangun parameter optimization.
+
+Metode:
+
+- Grid Search.
+- Random Search.
+- Bayesian Optimization.
+- Genetic Algorithm apabila dibutuhkan.
+- Walk-forward optimization.
+
+Fitur:
+
+- Parameter space.
+- Parameter constraints.
+- Optimization objective.
+- Optimization history.
+- Search budget.
+- Early stopping.
+- Result ranking.
+- Robustness score.
+
+Jangan hanya mengoptimalkan CAGR atau total return.
+
+Sediakan objective seperti:
+
+- Maximize Sharpe.
+- Maximize Sortino.
+- Maximize Calmar.
+- Minimize Max Drawdown.
+- Maximize Risk-Adjusted Return.
+- Multi-objective optimization.
+
+Tampilkan trade-off antara return, risk, turnover, dan robustness.
+
+## 5.11 Submodule 5.10 — Strategy Comparison & Benchmarking
+
+Bandingkan strategi berdasarkan:
+
+- Return.
+- Risk-adjusted return.
+- Drawdown.
+- Win rate.
+- Profit factor.
+- Turnover.
+- Exposure.
+- Stability.
+- Out-of-sample performance.
+- Cost sensitivity.
+
+Benchmark yang didukung:
+
+- Buy and Hold.
+- Market Index.
+- Sector Index.
+- Custom Benchmark.
+- Risk-free asset jika tersedia.
+
+## 5.12 Submodule 5.11 — Backtest Report
+
+Buat laporan otomatis yang memuat:
+
+1. Strategy Overview.
+2. Research Hypothesis.
+3. Backtest Configuration.
+4. Dataset Information.
+5. Data Quality.
+6. Execution Assumptions.
+7. Transaction Costs.
+8. Performance Summary.
+9. Risk Metrics.
+10. Trade Analytics.
+11. Benchmark Comparison.
+12. Equity Curve.
+13. Drawdown Analysis.
+14. Monthly and Annual Performance.
+15. Robustness Testing.
+16. Out-of-Sample Results.
+17. Optimization Results.
+18. Statistical Limitations.
+19. Risk Warnings.
+20. Conclusion.
+
+---
+
+# MODULE 06 — PORTFOLIO MANAGEMENT & OPTIMIZATION
+
+## 6.1 Strategic purpose
+
+Membangun sistem pengelolaan portofolio investasi yang mengintegrasikan aset, strategi, modal, target return, dan batasan risiko.
+
+Modul ini harus menjawab:
+
+- Bagaimana modal dialokasikan?
+- Berapa bobot ideal setiap aset?
+- Apakah portofolio terlalu terkonsentrasi?
+- Bagaimana kontribusi masing-masing aset terhadap return?
+- Bagaimana korelasi aset berubah?
+- Bagaimana portofolio dibandingkan dengan benchmark?
+- Apakah alokasi modal sudah sesuai dengan profil risiko?
+- Bagaimana portofolio bereaksi terhadap perubahan kondisi pasar?
+
+Fokus modul adalah portfolio analytics dan portfolio construction, bukan sekadar pencatatan saham yang dimiliki.
+
+## 6.2 Submodule 6.1 — Portfolio Workspace
+
+Fitur:
+
+- Create Portfolio.
+- Edit Portfolio.
+- Archive Portfolio.
+- Portfolio Currency.
+- Portfolio Base Date.
+- Portfolio Objective.
+- Portfolio Benchmark.
+- Investment Horizon.
+- Risk Profile.
+- Investment Constraints.
+- Portfolio Notes.
+- Portfolio Versioning.
+
+Portfolio type:
+
+- Personal Portfolio.
+- Research Portfolio.
+- Model Portfolio.
+- Strategy Portfolio.
+- Benchmark Portfolio.
+- Hypothetical Portfolio.
+
+Dukung multiple portfolio dalam satu workspace.
+
+## 6.3 Submodule 6.2 — Asset & Holdings Management
+
+Data minimum:
+
+- Portfolio ID.
+- Instrument ID.
+- Ticker.
+- Asset Class.
+- Quantity.
+- Average Cost.
+- Market Price.
+- Market Value.
+- Currency.
+- Unrealized P&L.
+- Realized P&L.
+- Portfolio Weight.
+- Entry Date.
+- Acquisition Cost.
+- Transaction Fee.
+- Holding Status.
+
+Dukung pencatatan:
+
+- Buy.
+- Sell.
+- Dividend.
+- Cash Deposit.
+- Cash Withdrawal.
+- Stock Split.
+- Reverse Split.
+- Rights Issue.
+- Bonus Shares.
+- Other Corporate Actions.
+
+Seluruh transaksi harus menghasilkan portfolio ledger.
+
+Jangan menghitung posisi hanya dari input quantity terakhir tanpa rekonsiliasi transaksi.
+
+## 6.4 Submodule 6.3 — Portfolio Allocation Analytics
+
+Tampilkan alokasi berdasarkan:
+
+### A. Asset allocation
+
+- Equity.
+- Bonds.
+- Cash.
+- Commodities.
+- Other supported asset classes.
+
+### B. Sector allocation
+
+- Banking.
+- Consumer.
+- Energy.
+- Materials.
+- Infrastructure.
+- Technology.
+- Healthcare.
+- Other sectors.
+
+### C. Geographic allocation
+
+- Indonesia.
+- United States.
+- Asia.
+- Europe.
+- Other supported markets.
+
+### D. Instrument allocation
+
+- Individual security.
+- Top 5 holdings.
+- Top 10 holdings.
+- Largest contributors.
+- Largest detractors.
+
+### E. Risk allocation
+
+- Beta exposure.
+- Volatility contribution.
+- Sector concentration.
+- Factor exposure.
+- Liquidity exposure.
+- Currency exposure.
+
+Setiap alokasi harus memiliki bobot yang konsisten dengan definisi denominator.
+
+Jelaskan apabila cash, leverage, atau derivative exposure mengubah total bobot.
+
+## 6.5 Submodule 6.4 — Portfolio Performance Analytics
+
+### A. Performance
+
+- Total Return.
+- Annualized Return.
+- CAGR.
+- Daily Return.
+- Monthly Return.
+- YTD Return.
+- MTD Return.
+- QTD Return.
+- Since Inception Return.
+- Time-Weighted Return.
+- Money-Weighted Return / IRR.
+
+Gunakan TWR untuk menilai performa manajer portofolio yang dipengaruhi arus kas eksternal.
+
+Gunakan MWR/IRR untuk menggambarkan pengalaman return berdasarkan waktu dan besarnya arus kas investor.
+
+Jangan mencampurkan kedua metodologi.
+
+### B. Benchmark
+
+- Portfolio vs Index.
+- Portfolio vs Sector Index.
+- Portfolio vs Custom Benchmark.
+- Excess Return.
+- Relative Performance.
+- Tracking Error.
+- Information Ratio.
+
+### C. Performance contribution
+
+- Asset Contribution.
+- Sector Contribution.
+- Strategy Contribution.
+- Factor Contribution.
+- Currency Contribution.
+- Cash Contribution.
+
+Bedakan contribution dari attribution.
+
+Jika menggunakan metode Brinson, jelaskan:
+
+- Allocation Effect.
+- Selection Effect.
+- Interaction Effect.
+
+Gunakan metodologi yang sesuai dengan struktur benchmark dan data yang tersedia.
+
+### D. Performance visualization
+
+- Portfolio Equity Curve.
+- Benchmark Overlay.
+- Monthly Return Heatmap.
+- Annual Performance.
+- Contribution Waterfall.
+- Asset Allocation Timeline.
+- Sector Performance.
+- Drawdown Chart.
+
+## 6.6 Submodule 6.5 — Portfolio Optimization Engine
+
+Bangun optimization engine.
+
+### A. Optimization methods
+
+- Equal Weight.
+- Market Capitalization Weight.
+- Minimum Variance.
+- Maximum Sharpe.
+- Risk Parity.
+- Inverse Volatility.
+- Mean-Variance Optimization.
+- Black-Litterman.
+- Minimum Correlation.
+- Maximum Diversification.
+- Target Volatility.
+
+Metode yang memerlukan estimasi return, kovarians, atau view investor wajib menyediakan input dan asumsi yang jelas.
+
+### B. Optimization inputs
+
+- Historical Returns.
+- Expected Returns.
+- Covariance Matrix.
+- Correlation Matrix.
+- Risk-free Rate.
+- Asset Constraints.
+- Weight Constraints.
+- Sector Constraints.
+- Maximum Position Weight.
+- Minimum Position Weight.
+- Turnover Constraints.
+- Liquidity Constraints.
+- Transaction Costs.
+
+### C. Optimization outputs
+
+- Optimal Weights.
+- Expected Return.
+- Expected Volatility.
+- Sharpe Ratio.
+- Portfolio Variance.
+- Portfolio Beta.
+- Diversification Ratio.
+- Expected Drawdown proxy jika metodologinya tersedia.
+- Turnover.
+- Constraint Violations.
+
+### D. Efficient Frontier
+
+Bangun Efficient Frontier dengan:
+
+- Expected Return.
+- Portfolio Volatility.
+- Minimum Variance Portfolio.
+- Maximum Sharpe Portfolio.
+- Current Portfolio.
+- Selected Portfolio.
+
+Pengguna dapat membandingkan posisi portofolio existing dengan hasil optimasi.
+
+### E. Optimization governance
+
+Setiap hasil optimasi harus mencantumkan:
+
+- Input dataset.
+- Historical window.
+- Return estimation method.
+- Covariance estimation method.
+- Optimization objective.
+- Constraints.
+- Model version.
+- Calculation timestamp.
+- Result status.
+
+Jangan menampilkan bobot optimal sebagai kepastian atau rekomendasi yang tidak memiliki keterbatasan.
+
+## 6.7 Submodule 6.6 — Portfolio Rebalancing
+
+Bangun rebalancing workspace.
+
+Fitur:
+
+- Current Weights.
+- Target Weights.
+- Weight Drift.
+- Rebalancing Threshold.
+- Buy/Sell Difference.
+- Estimated Transaction Cost.
+- Required Capital.
+- Cash Impact.
+- Turnover Impact.
+
+Metode:
+
+- Calendar Rebalancing.
+- Threshold Rebalancing.
+- Band Rebalancing.
+- Risk-Based Rebalancing.
+- Factor-Based Rebalancing.
+
+Output:
+
+- Rebalance Proposal.
+- Buy List.
+- Sell List.
+- Hold List.
+- Weight Adjustment.
+- Estimated Cost.
+- Expected Risk Change.
+
+Fase 2 hanya membangun proposal dan simulasi rebalancing. Jangan mengeksekusi transaksi nyata atau menghubungkan order live tanpa scope, otorisasi, dan kontrol tambahan.
+
+## 6.8 Submodule 6.7 — Portfolio Correlation & Diversification
+
+Fitur:
+
+- Correlation Matrix.
+- Rolling Correlation.
+- Pairwise Correlation.
+- Cluster Analysis.
+- Diversification Ratio.
+- Effective Number of Bets.
+- Concentration Analysis.
+- Portfolio Overlap.
+- Sector Correlation.
+- Factor Correlation.
+
+Metode clustering dapat mencakup:
+
+- Hierarchical Clustering.
+- K-Means apabila sesuai.
+- Correlation-based clustering.
+
+Tampilkan perubahan korelasi antarperiode.
+
+Jangan mengasumsikan diversifikasi historis akan selalu bertahan saat krisis.
+
+## 6.9 Submodule 6.8 — Portfolio Strategy Allocation
+
+Hubungkan hasil Module 05 dengan portfolio management.
+
+Fitur:
+
+- Strategy allocation.
+- Strategy weight.
+- Capital allocation.
+- Strategy correlation.
+- Strategy overlap.
+- Strategy drawdown.
+- Combined equity curve.
+- Strategy contribution.
+- Strategy-level risk.
+
+Pengguna dapat menggabungkan beberapa strategi menjadi satu portfolio simulation.
+
+Pastikan posisi yang berasal dari strategi berbeda tidak dihitung ganda tanpa aturan agregasi.
+
+## 6.10 Submodule 6.9 — Portfolio Investment Research Link
+
+Integrasikan dengan Fase 1.
+
+Setiap holding dapat terhubung ke:
+
+- Company Profile.
+- Financial Analysis.
+- Valuation.
+- Investment Thesis.
+- Bull/Base/Bear Scenario.
+- Macro Exposure.
+- Corporate Events.
+- Fundamental Signals.
+
+Tampilkan informasi:
+
+- Thesis status.
+- Valuation status.
+- Financial quality.
+- Business quality.
+- Major catalysts.
+- Thesis invalidation signals.
+
+Modul ini berfungsi sebagai research context untuk portfolio analysis, bukan menggantikan Modul 01–03.
+
+---
+
+# MODULE 07 — ADVANCED PORTFOLIO RISK INTELLIGENCE
+
+## 7.1 Strategic purpose
+
+Membangun risk management engine yang mengukur, memonitor, dan menjelaskan risiko pada tingkat:
+
+1. Instrument.
+2. Position.
+3. Sector.
+4. Strategy.
+5. Portfolio.
+6. Market.
+7. Macro scenario.
+
+Tujuan bukan menghilangkan seluruh risiko, melainkan mengidentifikasi sumber risiko, mengukur potensi dampak, dan menyediakan pilihan mitigasi yang dapat dievaluasi.
+
+## 7.2 Submodule 7.1 — Portfolio Risk Dashboard
+
+Tampilkan:
+
+- Portfolio Volatility.
+- Annualized Volatility.
+- Beta.
+- Alpha.
+- Maximum Drawdown.
+- Current Drawdown.
+- Value at Risk.
+- Conditional Value at Risk.
+- Tracking Error.
+- Information Ratio.
+- Sharpe Ratio.
+- Sortino Ratio.
+- Concentration Risk.
+- Liquidity Risk.
+- Factor Exposure.
+- Currency Exposure.
+
+Setiap metrik harus menunjukkan:
+
+- Periode pengukuran.
+- Metodologi.
+- Frequency.
+- Benchmark.
+- Data timestamp.
+- Confidence level jika relevan.
+- Limitations.
+
+## 7.3 Submodule 7.2 — Market Risk Engine
+
+### A. Volatility risk
+
+- Historical Volatility.
+- Realized Volatility.
+- Rolling Volatility.
+- EWMA Volatility.
+- GARCH family models apabila layak dan tervalidasi.
+
+### B. Beta and systematic risk
+
+- Market Beta.
+- Sector Beta.
+- Rolling Beta.
+- Downside Beta.
+- Conditional Beta.
+
+### C. Value at Risk
+
+Dukung:
+
+- Historical VaR.
+- Parametric VaR.
+- Monte Carlo VaR.
+
+### D. Conditional Value at Risk
+
+Hitung expected shortfall pada tingkat confidence yang dipilih.
+
+### E. Tail risk
+
+- Skewness.
+- Kurtosis.
+- Extreme Loss Frequency.
+- Tail Loss Distribution.
+
+Jelaskan bahwa VaR bukan batas maksimum kerugian dan tidak menggambarkan seluruh risiko di luar quantile yang dipilih.
+
+## 7.4 Submodule 7.3 — Drawdown & Capital Preservation
+
+Fitur:
+
+- Maximum Drawdown.
+- Current Drawdown.
+- Drawdown Duration.
+- Recovery Period.
+- Peak-to-Trough.
+- Recovery-to-New-High.
+- Rolling Drawdown.
+- Underwater Period.
+- Drawdown Distribution.
+
+### Capital preservation analytics
+
+- Capital at Risk.
+- Loss Recovery Requirement.
+- Drawdown Impact.
+- Recovery Return Required.
+- Consecutive Loss Analysis.
+
+Contoh interpretasi:
+
+Kerugian 20% memerlukan return 25% untuk kembali ke nilai awal.
+
+Sistem harus menghitung recovery requirement berdasarkan nilai modal aktual, bukan menggunakan pendekatan linear.
+
+## 7.5 Submodule 7.4 — Position & Concentration Risk
+
+Analisis:
+
+- Single Name Concentration.
+- Sector Concentration.
+- Industry Concentration.
+- Geographic Concentration.
+- Asset Class Concentration.
+- Factor Concentration.
+- Top 5 / Top 10 Exposure.
+- Herfindahl-Hirschman Index.
+- Effective Number of Holdings.
+
+Deteksi:
+
+- Excessive position weight.
+- Correlated holdings.
+- Sector overlap.
+- Hidden concentration.
+- Portfolio dependency.
+
+Jangan hanya mengukur jumlah saham sebagai indikator diversifikasi.
+
+## 7.6 Submodule 7.5 — Liquidity Risk Engine
+
+Fitur:
+
+- Average Daily Trading Value.
+- Average Daily Volume.
+- Bid-Ask Spread apabila tersedia.
+- Turnover.
+- Free Float.
+- Days to Liquidate.
+- Participation Rate.
+- Liquidity Concentration.
+- Liquidity Stress.
+
+Gunakan pendekatan days-to-liquidate:
+
+Days to Liquidate = Position Value / Estimated Daily Executable Value.
+
+Estimated Daily Executable Value harus memperhitungkan batas participation rate dan keterbatasan likuiditas.
+
+Jangan menggunakan seluruh average daily trading value sebagai nilai yang pasti dapat dieksekusi.
+
+### Liquidity stress
+
+Simulasikan:
+
+- Volume decline.
+- Spread widening.
+- Slippage increase.
+- Market depth deterioration.
+- Trading suspension.
+
+## 7.7 Submodule 7.6 — Factor & Style Risk
+
+Analisis eksposur terhadap:
+
+- Value.
+- Growth.
+- Momentum.
+- Quality.
+- Size.
+- Low Volatility.
+- Dividend Yield.
+- Liquidity.
+- Market Beta.
+- Sector.
+- Currency.
+
+Fitur:
+
+- Factor Exposure.
+- Factor Contribution.
+- Factor Concentration.
+- Factor Correlation.
+- Factor Risk Decomposition.
+- Factor Drift.
+
+Jelaskan apakah factor exposure berasal dari regression, holdings-based analysis, atau metode lainnya.
+
+## 7.8 Submodule 7.7 — Scenario Analysis & Stress Testing
+
+Bangun scenario analysis pada level portofolio.
+
+### A. Historical scenarios
+
+Contoh:
+
+- Global Financial Crisis.
+- European Sovereign Debt Crisis.
+- COVID-19 Market Shock.
+- Commodity Price Shock.
+- Emerging Market Currency Stress.
+- Indonesian Market Stress Periods.
+
+Periode historis harus diverifikasi dari data yang tersedia.
+
+### B. Hypothetical scenarios
+
+- Equity market decline.
+- Interest rate shock.
+- Rupiah depreciation.
+- Inflation shock.
+- Oil price surge.
+- Commodity collapse.
+- Credit spread widening.
+- Liquidity contraction.
+- Sector-specific shock.
+
+### C. Scenario output
+
+- Portfolio P&L.
+- Portfolio Return.
+- Position Impact.
+- Sector Impact.
+- Factor Impact.
+- Drawdown Change.
+- Liquidity Impact.
+- Capital at Risk.
+
+### D. Scenario combinations
+
+Pengguna dapat menggabungkan beberapa shock.
+
+Contoh:
+
+- Equity index -15%.
+- IDR depreciation 8%.
+- Interest rate +150 bps.
+- Commodity prices -20%.
+
+Gunakan asumsi sensitivitas dan korelasi yang terdokumentasi.
+
+Jangan mengasumsikan semua shock bersifat independen.
+
+## 7.9 Submodule 7.8 — Macro Risk Transmission
+
+Integrasikan Macro Intelligence Fase 1.
+
+Analisis sensitivitas terhadap:
+
+- Interest Rates.
+- Inflation.
+- Currency.
+- GDP Growth.
+- Commodity Prices.
+- Yield Curve.
+- Credit Spread.
+- Global Liquidity.
+
+Tampilkan:
+
+- Asset sensitivity.
+- Sector sensitivity.
+- Portfolio sensitivity.
+- Historical relationship.
+- Scenario impact.
+- Confidence and limitations.
+
+Bedakan korelasi historis dengan hubungan kausal.
+
+## 7.10 Submodule 7.9 — Risk Limits & Monitoring
+
+Bangun risk limits.
+
+Contoh:
+
+- Maximum Position Weight.
+- Maximum Sector Weight.
+- Maximum Portfolio Volatility.
+- Maximum Drawdown.
+- Maximum Daily Loss.
+- Maximum Portfolio VaR.
+- Maximum CVaR.
+- Minimum Liquidity.
+- Maximum Turnover.
+
+Setiap limit memiliki:
+
+- Limit value.
+- Warning threshold.
+- Breach threshold.
+- Measurement frequency.
+- Responsible owner.
+- Effective date.
+- Review history.
+
+### Alert classification
+
+- Informational.
+- Watch.
+- Warning.
+- Critical.
+
+Notifikasi harus mempunyai:
+
+- Trigger.
+- Timestamp.
+- Severity.
+- Affected position.
+- Affected portfolio.
+- Evidence.
+- Suggested investigation.
+- Status.
+- Resolution notes.
+
+Jangan memberikan alert yang hanya berbunyi "risiko tinggi" tanpa menunjukkan sumber dan dasar pengukurannya.
+
+## 7.11 Submodule 7.10 — Risk Decomposition
+
+Bangun risk decomposition.
+
+Analisis kontribusi risiko:
+
+- Asset Contribution.
+- Sector Contribution.
+- Factor Contribution.
+- Currency Contribution.
+- Strategy Contribution.
+- Systematic Risk.
+- Specific Risk.
+
+Gunakan pendekatan yang sesuai dengan model risiko.
+
+Jika memakai covariance-based decomposition, tampilkan formula dan asumsi covariance matrix.
+
+## 7.12 Submodule 7.11 — Risk Intelligence Insights
+
+Setiap analisis risiko wajib menghasilkan penjelasan:
+
+1. What Happened.
+2. Why It Happened.
+3. Main Risk Drivers.
+4. Portfolio Impact.
+5. Alternative Explanation.
+6. Risk Severity.
+7. Potential Mitigation.
+8. Trade-Off.
+9. Evidence.
+10. Confidence.
+11. Data Limitation.
+12. Recommended Monitoring Action.
+
+Contoh:
+
+"Portfolio volatility meningkat terutama karena konsentrasi eksposur pada sektor yang memiliki sensitivitas tinggi terhadap perubahan harga komoditas. Kontribusi risiko dari beberapa posisi juga meningkat akibat korelasi yang lebih tinggi dalam periode pengukuran. Diversifikasi berdasarkan jumlah saham belum tentu menghasilkan diversifikasi risiko yang memadai."
+
+Insight harus berasal dari hasil perhitungan aktual, bukan kalimat generik yang ditempelkan pada dashboard.
+
+## 7.13 Submodule 7.12 — Risk Report
+
+Laporan mencakup:
+
+- Portfolio Risk Summary.
+- Risk Metric Definitions.
+- Volatility.
+- VaR and CVaR.
+- Drawdown.
+- Concentration.
+- Liquidity.
+- Factor Exposure.
+- Scenario Analysis.
+- Stress Test.
+- Risk Limit Breaches.
+- Risk Decomposition.
+- Mitigation Alternatives.
+- Data Limitations.
+
+---
+
+# 5. CROSS-MODULE INTEGRATION ARCHITECTURE
+
+Fase 2 harus membangun integrasi menyeluruh.
+
+## 5.1 Data flow
+
+```text
+PHASE 1 — RESEARCH INTELLIGENCE
+│
+├── Company & Industry Intelligence
+├── Financial Statement Intelligence
+├── Valuation Studio
+├── Macro Intelligence
+└── Event-Driven Research
+          │
+          ▼
+PHASE 2 — QUANTITATIVE INTELLIGENCE
+│
+├── Module 04: Quantitative Research
+│       ├── Data & Indicator Engine
+│       ├── Factor Research
+│       ├── Signal Engine
+│       └── Strategy Builder
+│
+├── Module 05: Backtesting Engine
+│       ├── Execution Simulator
+│       ├── Trade Ledger
+│       ├── Performance Analytics
+│       ├── Optimization
+│       └── Robustness Validation
+│
+├── Module 06: Portfolio Management
+│       ├── Holdings
+│       ├── Allocation
+│       ├── Optimization
+│       ├── Rebalancing
+│       └── Performance
+│
+└── Module 07: Risk Intelligence
+        ├── Market Risk
+        ├── Concentration
+        ├── Liquidity
+        ├── Factor Risk
+        ├── Stress Testing
+        └── Risk Monitoring
+          │
+          ▼
+PHASE 3 — DECISION INTELLIGENCE
+│
+├── Investment Decision Intelligence
+├── Knowledge & Research Management
+├── Decision Attribution
+└── Institutional Reporting
+```
+
+## 5.2 Cross-module integration rules
+
+- Strategy Builder harus menghasilkan format strategi yang dapat dijalankan Backtesting Engine.
+- Backtesting Engine harus menghasilkan trade ledger dan performance dataset.
+- Portfolio Management harus dapat menggunakan hasil backtest sebagai input model portfolio.
+- Risk Intelligence harus membaca holdings, weights, returns, exposures, dan transactions.
+- Portfolio optimization harus dapat memanfaatkan expected returns dan covariance estimates.
+- Macro Intelligence harus dapat menyediakan regime labels dan scenario assumptions.
+- Fundamental Research harus dapat menyediakan point-in-time factors.
+- Event Intelligence harus dapat menyediakan corporate action dan event timestamps.
+
+Setiap integrasi wajib memiliki API contract dan data ownership yang jelas.
+
+---
+
+# 6. SHARED DATA ARCHITECTURE
+
+## 6.1 Data governance
+
+Bangun shared data foundation.
+
+Data utama:
+
+- Instruments.
+- Historical Prices.
+- Corporate Actions.
+- Market Calendar.
+- Fundamental Factors.
+- Technical Indicators.
+- Quant Signals.
+- Strategies.
+- Strategy Versions.
+- Research Experiments.
+- Backtest Runs.
+- Orders.
+- Trades.
+- Cash Ledger.
+- Portfolio Holdings.
+- Portfolio Transactions.
+- Portfolio Valuation.
+- Portfolio Returns.
+- Benchmarks.
+- Risk Metrics.
+- Risk Limits.
+- Stress Scenarios.
+- Model Registry.
+- Dataset Registry.
+- Calculation Registry.
+
+## 6.2 Dataset metadata
+
+Setiap dataset wajib memiliki:
+
+```text
+dataset_id
+dataset_name
+dataset_type
+provider_id
+source_id
+instrument_universe
+timeframe
+start_date
+end_date
+currency
+timezone
+adjustment_method
+retrieved_at
+published_at
+data_version
+quality_status
+validation_status
+```
+
+## 6.3 Point-in-time integrity
+
+Wajib memisahkan:
+
+- Observation date.
+- Publication date.
+- Effective date.
+- Retrieval timestamp.
+- Revision timestamp.
+
+Semua backtest dan historical research harus menggunakan informasi yang tersedia pada waktu pengambilan keputusan.
+
+## 6.4 Reproducibility
+
+Setiap hasil analisis wajib dapat direproduksi menggunakan:
+
+- Dataset version.
+- Strategy version.
+- Model version.
+- Calculation version.
+- Configuration.
+- Random seed jika menggunakan simulasi stokastik.
+- Execution assumptions.
+- Timestamp.
+- Code version atau build identifier apabila tersedia.
+
+## 6.5 Data provider adapter
+
+Gunakan provider abstraction.
+
+Jangan mengikat calculation engine pada satu data provider.
+
+Setiap provider harus memiliki:
+
+- Provider interface.
+- Authentication handling.
+- Rate limit handling.
+- Error handling.
+- Data mapping.
+- Data validation.
+- Retry strategy.
+- Source attribution.
+
+Jangan melakukan scraping atau menggunakan data yang tidak memiliki hak penggunaan yang jelas.
+
+---
+
+# 7. INDONESIA STOCK MARKET READINESS
+
+WealthRio harus memperhatikan karakteristik Bursa Efek Indonesia.
+
+Implementasikan konfigurasi pasar untuk:
+
+- IDX instrument universe.
+- Trading calendar.
+- Trading sessions.
+- Lot size.
+- Tick size.
+- ARA/ARB.
+- Trading suspension.
+- Corporate action.
+- Stock split.
+- Reverse split.
+- Rights issue.
+- Dividend.
+- Bonus shares.
+- IPO.
+- Delisting.
+- Free float.
+- Liquidity.
+- Trading value.
+- Brokerage fees.
+- Taxes and levies.
+- Market holidays.
+
+Ketentuan pasar harus:
+
+- Memiliki effective date.
+- Dapat dikonfigurasi.
+- Memiliki sumber resmi.
+- Dapat diperbarui tanpa mengubah calculation engine.
+
+Jangan hardcode aturan yang dapat berubah.
+
+Jika sistem mendukung pasar lain, gunakan market configuration terpisah.
+
+---
+
+# 8. QUANTITATIVE CALCULATION GOVERNANCE
+
+## 8.1 Formula registry
+
+Buat formula registry untuk setiap metrik.
+
+Minimum metadata:
+
+- metric_id.
+- metric_name.
+- category.
+- definition.
+- formula.
+- input_variables.
+- unit.
+- frequency.
+- annualization_method.
+- missing_data_method.
+- limitations.
+- version.
+- validation_status.
+
+## 8.2 Calculation standards
+
+- Gunakan decimal precision yang konsisten.
+- Pisahkan return nominal dan annualized.
+- Bedakan simple return dan log return.
+- Bedakan arithmetic mean dan geometric mean.
+- Hindari pembagian dengan nol.
+- Tangani missing values secara eksplisit.
+- Gunakan timezone yang konsisten.
+- Jangan mencampur mata uang tanpa konversi.
+- Jangan menggabungkan data dengan frekuensi yang tidak kompatibel.
+- Dokumentasikan asumsi annualization.
+
+## 8.3 Statistical validation
+
+Semua model statistik harus memiliki:
+
+- Hypothesis.
+- Input data.
+- Sample size.
+- Assumptions.
+- Methodology.
+- Validation.
+- Confidence intervals jika sesuai.
+- Known limitations.
+
+Jangan menggunakan statistical significance sebagai bukti otomatis bahwa strategi layak diimplementasikan.
+
+---
+
+# 9. AI QUANTITATIVE RESEARCH COPILOT
+
+## 9.1 Scope
+
+Fase 2 memperluas AI Research Copilot dari Fase 1 agar dapat menjelaskan hasil quantitative research.
+
+AI dapat membantu:
+
+- Menjelaskan indikator.
+- Membaca hasil backtest.
+- Membandingkan strategi.
+- Menginterpretasikan factor exposure.
+- Menjelaskan drawdown.
+- Menganalisis portfolio allocation.
+- Menjelaskan risk metrics.
+- Membandingkan optimization results.
+- Membuat draft quantitative research report.
+
+## 9.2 Required insight structure
+
+Setiap output harus menggunakan kerangka:
+
+1. Executive Summary.
+2. What Happened.
+3. Why It Happened.
+4. Statistical Evidence.
+5. Performance Implications.
+6. Risk Implications.
+7. Alternative Explanations.
+8. Strategy Trade-Offs.
+9. Potential Actions.
+10. Limitations.
+11. Confidence.
+12. Next Research Step.
+
+## 9.3 Grounding rules
+
+AI tidak boleh:
+
+- Mengarang angka performa.
+- Mengarang hasil backtest.
+- Mengarang data historis.
+- Mengklaim probabilitas keuntungan tanpa model probabilitas yang tervalidasi.
+- Menganggap korelasi sebagai kausalitas.
+- Menganggap hasil optimasi sebagai jaminan hasil masa depan.
+- Memberikan klaim risiko tanpa calculation output.
+
+AI harus memanggil calculation engine untuk memperoleh angka.
+
+Jika data tidak tersedia, AI wajib menyatakan data tidak tersedia.
+
+Setiap angka penting harus dapat ditelusuri ke hasil perhitungan atau sumber data.
+
+## 9.4 AI output modes
+
+Sediakan mode:
+
+- Beginner Explanation.
+- Analyst Explanation.
+- Quantitative Research Explanation.
+- Portfolio Manager Explanation.
+- Risk Manager Explanation.
+
+Bahasa utama adalah Bahasa Indonesia profesional, mengalir, mudah dipahami, dan tetap mempertahankan istilah teknis yang diperlukan.
+
+---
+
+# 10. ADVANCED UX/UI & PRODUCT EXPERIENCE
+
+## 10.1 Design direction
+
+Gunakan gaya institutional investment terminal.
+
+Karakteristik:
+
+- Professional.
+- Data-dense but readable.
+- High information hierarchy.
+- Minimal decorative elements.
+- Compact analytical workspace.
+- Consistent typography.
+- Responsive layout.
+- Clear chart labeling.
+- Strong visual distinction between data, insight, and action.
+
+Pertahankan identitas visual WealthRio yang sudah ada.
+
+Jangan mendesain ulang seluruh aplikasi tanpa alasan.
+
+## 10.2 Quantitative Research Dashboard
+
+Komponen:
+
+- Research Overview.
+- Strategy Library.
+- Experiment History.
+- Market Data Status.
+- Factor Research.
+- Signal Monitor.
+- Strategy Builder.
+- Research Notes.
+- Recent Backtests.
+
+## 10.3 Backtesting Dashboard
+
+Komponen:
+
+- Strategy Configuration.
+- Dataset Selection.
+- Execution Assumptions.
+- Performance KPI.
+- Equity Curve.
+- Drawdown Chart.
+- Trade Ledger.
+- Monthly Returns.
+- Risk Metrics.
+- Robustness Results.
+- Strategy Comparison.
+
+## 10.4 Portfolio Dashboard
+
+Komponen:
+
+- Total Portfolio Value.
+- Total Return.
+- Daily P&L.
+- Unrealized P&L.
+- Realized P&L.
+- Cash Balance.
+- Benchmark Comparison.
+- Asset Allocation.
+- Sector Allocation.
+- Top Holdings.
+- Performance Contribution.
+- Portfolio Risk Summary.
+
+## 10.5 Risk Dashboard
+
+Komponen:
+
+- Risk Overview.
+- Volatility.
+- VaR/CVaR.
+- Maximum Drawdown.
+- Concentration.
+- Liquidity.
+- Factor Exposure.
+- Stress Testing.
+- Risk Limits.
+- Risk Alerts.
+
+## 10.6 Charting standards
+
+Gunakan chart sesuai tujuan:
+
+| Kebutuhan | Visualisasi |
+|---|---|
+| Price Action | Candlestick |
+| Volume | Volume Histogram |
+| Technical Indicator | Overlay / Subchart |
+| Strategy Signals | Entry/Exit Markers |
+| Equity Curve | Line Chart |
+| Drawdown | Area / Underwater Chart |
+| Monthly Returns | Heatmap |
+| Factor Exposure | Bar / Radar jika tepat |
+| Correlation | Correlation Heatmap |
+| Efficient Frontier | Scatter Plot |
+| Risk Contribution | Waterfall / Bar |
+| Monte Carlo | Distribution / Fan Chart |
+| Portfolio Allocation | Treemap / Donut / Bar |
+
+Jangan menggunakan pie chart untuk data yang membutuhkan perbandingan presisi tinggi antar banyak kategori.
+
+Semua chart harus memiliki:
+
+- Axis labels.
+- Units.
+- Period.
+- Legend.
+- Tooltip.
+- Data source.
+- Empty state.
+- Loading state.
+- Error state.
+
+---
+
+# 11. SECURITY, ACCESS CONTROL & DATA GOVERNANCE
+
+Lakukan audit ulang keamanan sebelum integrasi Fase 2.
+
+Persyaratan:
+
+- Server-side authentication.
+- Server-side authorization.
+- Workspace isolation.
+- Row-Level Security.
+- Role-based access.
+- Secure API validation.
+- Input sanitization.
+- Rate limiting.
+- Audit logging.
+- Secure secrets management.
+- Export permission.
+- Background job authorization.
+- Ownership validation untuk setiap resource.
+
+Khususnya:
+
+Jangan pernah memperlakukan `X-Workspace-User` atau header yang dikendalikan pengguna sebagai bukti identitas tanpa autentikasi dan verifikasi server-side yang benar.
+
+Periksa integrasi Firebase Bearer token, strict authentication configuration, workspace membership, dan coverage RLS.
+
+Seluruh query harus dibatasi oleh workspace yang sudah diverifikasi.
+
+## 11.1 Quantitative data security
+
+Pastikan:
+
+- User tidak dapat membaca eksperimen workspace lain.
+- User tidak dapat membaca backtest run milik user lain.
+- User tidak dapat mengubah portfolio yang bukan miliknya.
+- User tidak dapat memanggil job computation tanpa authorization.
+- User tidak dapat memanipulasi model configuration melalui request yang tidak tervalidasi.
+- User tidak dapat mengakses data sensitif melalui export endpoint.
+
+---
+
+# 12. PERFORMANCE & SCALABILITY
+
+Quantitative computation dapat menjadi pekerjaan berat.
+
+Pisahkan:
+
+### Synchronous tasks
+
+- Membaca data.
+- Mengambil ringkasan.
+- Menampilkan status.
+- Memvalidasi konfigurasi.
+- Menampilkan hasil yang telah dihitung.
+
+### Asynchronous tasks
+
+- Large-scale backtesting.
+- Parameter optimization.
+- Monte Carlo simulation.
+- Walk-forward analysis.
+- Portfolio optimization.
+- Historical stress testing.
+- Large universe factor analysis.
+
+Gunakan background job orchestration yang sesuai dengan arsitektur existing.
+
+Persyaratan:
+
+- Job ID.
+- Job status.
+- Progress.
+- Started at.
+- Completed at.
+- Error details.
+- Cancellation support jika memungkinkan.
+- Retry policy.
+- Timeout.
+- Idempotency.
+- Resource limits.
+
+Jangan menjalankan simulasi besar langsung pada request HTTP yang harus menunggu seluruh proses selesai.
+
+---
+
+# 13. TESTING & QUALITY ASSURANCE
+
+## 13.1 Quantitative engine tests
+
+Wajib menguji:
+
+- Indicator formulas.
+- Return calculation.
+- CAGR.
+- Sharpe.
+- Sortino.
+- Drawdown.
+- Beta.
+- Alpha.
+- VaR.
+- CVaR.
+- Correlation.
+- Covariance.
+- Factor ranking.
+- Position sizing.
+- Transaction costs.
+- Slippage.
+- Execution prices.
+- Portfolio weights.
+- Portfolio return.
+- Rebalancing.
+- Optimization constraints.
+
+Gunakan test data dengan hasil yang dapat dihitung secara independen.
+
+## 13.2 Backtesting tests
+
+Wajib menguji:
+
+- No look-ahead bias.
+- No future fundamental leakage.
+- Corporate action adjustments.
+- Missing candles.
+- Suspended securities.
+- Delisted securities jika data tersedia.
+- Order execution constraints.
+- Transaction fees.
+- Partial fills jika didukung.
+- Position sizing.
+- Multiple open positions.
+- Cash accounting.
+- Trade ledger reconciliation.
+- Benchmark comparison.
+- Out-of-sample isolation.
+
+## 13.3 Portfolio tests
+
+Wajib menguji:
+
+- Multiple holdings.
+- Partial sells.
+- Cash deposits.
+- Cash withdrawals.
+- Dividends.
+- Stock splits.
+- Rights issues.
+- Currency conversion.
+- Realized P&L.
+- Unrealized P&L.
+- Portfolio return.
+- TWR.
+- MWR/IRR.
+- Allocation weights.
+- Rebalancing calculations.
+
+## 13.4 Risk tests
+
+Wajib menguji:
+
+- Volatility.
+- Beta.
+- VaR.
+- CVaR.
+- Drawdown.
+- Concentration.
+- Liquidity.
+- Scenario shocks.
+- Risk contribution.
+- Limit breach.
+- Alert severity.
+
+## 13.5 AI tests
+
+Uji:
+
+- Numerical hallucination.
+- Unsupported conclusions.
+- Missing citations.
+- Incorrect formulas.
+- Stale data.
+- Wrong interpretation.
+- Prompt injection.
+- Cross-workspace data leakage.
+- False certainty.
+
+## 13.6 UI tests
+
+Uji:
+
+- Desktop.
+- Tablet.
+- Mobile.
+- Loading.
+- Empty state.
+- Error state.
+- Large dataset.
+- Long-running job.
+- Chart responsiveness.
+- Export.
+- Navigation.
+- State persistence.
+
+---
+
+# 14. IMPLEMENTATION ROADMAP — PHASE 2
+
+Jangan mengimplementasikan seluruh modul sekaligus.
+
+Gunakan implementation waves berikut.
+
+## WAVE 0 — FOUNDATION & TECHNICAL AUDIT
+
+**Priority: P0**
+
+Aktivitas:
+
+1. Repository audit.
+2. Existing module inventory.
+3. API inventory.
+4. Database inventory.
+5. Backtesting engine audit.
+6. Python service audit.
+7. Market data audit.
+8. Charting audit.
+9. Authentication audit.
+10. Test baseline.
+11. Performance baseline.
+12. Data contract design.
+
+Deliverables:
+
+- Phase 2 Repository Audit.
+- Feature Status Matrix.
+- Technical Debt Register.
+- Architecture Gap Analysis.
+- Data Dependency Map.
+- Security Risk Register.
+- Implementation Plan.
+
+Acceptance criteria:
+
+- Semua modul existing terpetakan.
+- Tidak ada asumsi tanpa bukti.
+- Tidak ada perubahan destruktif.
+- Dependency Fase 1 tervalidasi.
+
+## WAVE 1 — QUANTITATIVE RESEARCH FOUNDATION
+
+**Priority: P0**
+
+Implementasi:
+
+- Market Data Research Engine.
+- Indicator Engine.
+- Fundamental Factor Engine.
+- Research Workspace.
+- Factor Research.
+- Signal Engine.
+- Strategy DSL.
+
+Acceptance criteria:
+
+- Indikator menghasilkan nilai yang dapat diverifikasi.
+- Dataset memiliki provenance.
+- Fundamental factor point-in-time.
+- Strategy DSL tervalidasi.
+- Research experiment dapat disimpan dan dibuka kembali.
+
+## WAVE 2 — STRATEGY BUILDER & BACKTESTING CORE
+
+**Priority: P0**
+
+Implementasi:
+
+- Strategy Builder.
+- Strategy Validation.
+- Backtest Configuration.
+- Historical Data Engine.
+- Execution Simulator.
+- Trade Ledger.
+- Cash and Position Accounting.
+- Equity Curve.
+
+Acceptance criteria:
+
+- Strategi dapat dikonfigurasi.
+- Strategi dapat dieksekusi oleh engine.
+- Trade ledger konsisten.
+- Biaya transaksi diperhitungkan.
+- Hasil dapat direproduksi.
+- Tidak terdapat look-ahead bias pada test yang disediakan.
+
+## WAVE 3 — BACKTESTING ANALYTICS & ROBUSTNESS
+
+**Priority: P1**
+
+Implementasi:
+
+- Performance Analytics.
+- Risk Metrics.
+- Trade Analytics.
+- Benchmark Comparison.
+- Walk-Forward.
+- Out-of-Sample.
+- Monte Carlo.
+- Parameter Stability.
+- Optimization.
+- Statistical Validation.
+
+Acceptance criteria:
+
+- Metrik diuji dengan test dataset.
+- Out-of-sample terpisah dari in-sample.
+- Optimasi tidak menggunakan data test.
+- Hasil robustness dapat ditelusuri.
+
+## WAVE 4 — PORTFOLIO MANAGEMENT
+
+**Priority: P0**
+
+Implementasi:
+
+- Portfolio Workspace.
+- Holdings.
+- Transaction Ledger.
+- Portfolio Valuation.
+- Asset Allocation.
+- Portfolio Performance.
+- Benchmark Comparison.
+- Contribution.
+- Optimization.
+- Rebalancing.
+
+Acceptance criteria:
+
+- Portfolio ledger konsisten.
+- P&L dapat direkonsiliasi.
+- Return calculation terdokumentasi.
+- Portfolio optimization memenuhi constraints.
+- Rebalancing menghasilkan simulasi transaksi yang dapat diperiksa.
+
+## WAVE 5 — PORTFOLIO RISK INTELLIGENCE
+
+**Priority: P0**
+
+Implementasi:
+
+- Risk Dashboard.
+- Market Risk.
+- Drawdown.
+- VaR/CVaR.
+- Concentration.
+- Liquidity.
+- Factor Risk.
+- Scenario Analysis.
+- Stress Testing.
+- Risk Limits.
+- Risk Alerts.
+
+Acceptance criteria:
+
+- Risk metric tervalidasi.
+- Scenario assumptions terlihat.
+- Risk limits dapat dikonfigurasi.
+- Alert memiliki evidence.
+- Risiko portofolio dapat ditelusuri ke posisi dan faktor penyebabnya.
+
+## WAVE 6 — AI INSIGHTS, REPORTING & HARDENING
+
+**Priority: P1**
+
+Implementasi:
+
+- Quantitative Research Copilot.
+- Backtesting Explanation.
+- Portfolio Insight.
+- Risk Insight.
+- Report Export.
+- Audit Logging.
+- Performance Optimization.
+- Security Hardening.
+- Regression Testing.
+- Documentation.
+
+Acceptance criteria:
+
+- AI menggunakan calculation output.
+- Tidak mengarang metrik.
+- Semua hasil penting dapat ditelusuri.
+- Export berisi angka dan metodologi yang sama dengan UI.
+- Seluruh regression tests berjalan.
+
+---
+
+# 15. PRIORITIZATION FRAMEWORK
+
+Gunakan prioritas berikut.
+
+## P0 — Core Operational
+
+Fitur yang wajib ada agar Fase 2 benar-benar berfungsi:
+
+- Market Data Foundation.
+- Indicator Engine.
+- Strategy DSL.
+- Strategy Builder.
+- Backtesting Core.
+- Execution Simulator.
+- Trade Ledger.
+- Performance Analytics.
+- Portfolio Ledger.
+- Portfolio Performance.
+- Risk Metrics.
+- Scenario Analysis.
+- Authentication & Workspace Isolation.
+
+## P1 — Advanced Analytical
+
+- Factor Research.
+- Strategy Optimization.
+- Walk-Forward.
+- Monte Carlo.
+- Out-of-Sample Validation.
+- Portfolio Optimization.
+- Efficient Frontier.
+- Risk Decomposition.
+- Liquidity Stress.
+- AI Quantitative Copilot.
+- Advanced Reporting.
+
+## P2 — Advanced Institutional Enhancements
+
+- Advanced statistical validation.
+- More sophisticated execution models.
+- Advanced factor models.
+- Advanced covariance estimators.
+- Dynamic risk models.
+- Advanced portfolio constraints.
+- Complex multi-strategy allocation.
+- Advanced scenario correlation models.
+
+Jangan menunda core functionality untuk mengejar fitur P2.
+
+---
+
+# 16. REQUIRED DATABASE & DOMAIN DESIGN
+
+Sebelum membuat migration, audit schema existing dan identifikasi tabel yang dapat digunakan kembali.
+
+Domain data yang harus tersedia:
+
+## 16.1 Quantitative research
+
+- research_projects
+- research_experiments
+- research_experiment_versions
+- research_datasets
+- quant_factors
+- factor_values
+- technical_indicators
+- indicator_configurations
+- quant_signals
+- signal_events
+- strategies
+- strategy_versions
+- strategy_conditions
+
+## 16.2 Backtesting
+
+- backtest_runs
+- backtest_configurations
+- backtest_jobs
+- backtest_orders
+- backtest_trades
+- backtest_positions
+- backtest_cash_ledger
+- backtest_equity_snapshots
+- backtest_metrics
+- backtest_benchmarks
+- backtest_optimization_runs
+- backtest_walk_forward_runs
+- backtest_monte_carlo_runs
+
+## 16.3 Portfolio
+
+- portfolios
+- portfolio_members
+- portfolio_instruments
+- portfolio_transactions
+- portfolio_positions
+- portfolio_cash_ledger
+- portfolio_valuations
+- portfolio_returns
+- portfolio_benchmarks
+- portfolio_allocations
+- portfolio_rebalance_runs
+- portfolio_rebalance_orders
+- portfolio_performance_contributions
+
+## 16.4 Risk
+
+- risk_models
+- risk_model_versions
+- portfolio_risk_snapshots
+- position_risk_metrics
+- portfolio_risk_metrics
+- risk_limits
+- risk_limit_events
+- risk_alerts
+- stress_scenarios
+- stress_test_runs
+- stress_test_results
+- risk_decompositions
+
+Daftar tersebut adalah logical domain inventory, bukan instruksi untuk membuat semua tabel secara literal.
+
+Gunakan existing schema apabila sudah memenuhi kebutuhan.
+
+Semua tabel yang relevan wajib memiliki:
+
+- Primary key.
+- Workspace scope.
+- Ownership.
+- Created at.
+- Updated at.
+- Version atau effective timestamp jika diperlukan.
+- Foreign key.
+- Index.
+- Data integrity constraints.
+
+Gunakan migration yang aman dan backward-compatible.
+
+---
+
+# 17. API & SERVICE CONTRACTS
+
+Buat API yang modular.
+
+Contoh domain:
+
+## Quant Research
+
+```text
+/api/quant/research
+/api/quant/datasets
+/api/quant/indicators
+/api/quant/factors
+/api/quant/signals
+/api/quant/strategies
+/api/quant/experiments
+```
+
+## Backtesting
+
+```text
+/api/backtesting/runs
+/api/backtesting/configurations
+/api/backtesting/jobs
+/api/backtesting/trades
+/api/backtesting/metrics
+/api/backtesting/optimization
+/api/backtesting/walk-forward
+/api/backtesting/monte-carlo
+```
+
+## Portfolio
+
+```text
+/api/portfolios
+/api/portfolios/holdings
+/api/portfolios/transactions
+/api/portfolios/performance
+/api/portfolios/allocation
+/api/portfolios/optimization
+/api/portfolios/rebalancing
+```
+
+## Risk
+
+```text
+/api/risk/overview
+/api/risk/metrics
+/api/risk/concentration
+/api/risk/liquidity
+/api/risk/factors
+/api/risk/scenarios
+/api/risk/stress-tests
+/api/risk/limits
+/api/risk/alerts
+```
+
+Endpoint di atas merupakan rancangan konseptual. Sesuaikan dengan pola routing existing.
+
+Setiap API wajib memiliki:
+
+- Request schema.
+- Response schema.
+- Authentication.
+- Authorization.
+- Validation.
+- Error handling.
+- Pagination jika relevan.
+- Rate limiting jika relevan.
+- Logging.
+- API versioning jika diperlukan.
+
+---
+
+# 18. REQUIRED USER EXPERIENCE
+
+Setiap modul harus memiliki pola halaman yang konsisten.
+
+## 18.1 Module overview
+
+Menjelaskan:
+
+- Fungsi modul.
+- Tujuan analisis.
+- Status data.
+- KPI utama.
+- Shortcut.
+- Recent activity.
+
+## 18.2 Analytical workspace
+
+Memuat:
+
+- Input parameters.
+- Dataset selection.
+- Calculation settings.
+- Analytical output.
+- Charts.
+- Tables.
+- Insights.
+- Methodology.
+- Source information.
+
+## 18.3 Explainability panel
+
+Setiap hasil kuantitatif penting harus dapat membuka panel penjelasan.
+
+Format:
+
+- Definition.
+- Formula.
+- Input.
+- Calculation method.
+- Result.
+- Interpretation.
+- Benchmark.
+- Historical context.
+- Limitations.
+- Source.
+
+## 18.4 Interaction
+
+Sediakan:
+
+- Save.
+- Edit.
+- Duplicate.
+- Compare.
+- Export.
+- Refresh.
+- Reset.
+- Run Analysis.
+- Cancel Job.
+- View Details.
+
+Tombol harus memiliki fungsi aktual, bukan hanya elemen dekoratif.
+
+---
+
+# 19. DELIVERABLES
+
+Pada akhir Fase 2, hasil pengembangan harus menghasilkan:
+
+## A. Product deliverables
+
+1. Quantitative Research Workspace.
+2. Indicator Engine.
+3. Fundamental Factor Engine.
+4. Signal Research Engine.
+5. Strategy Builder.
+6. Backtesting Engine.
+7. Execution Simulator.
+8. Trade Ledger.
+9. Backtest Analytics.
+10. Robustness Testing.
+11. Strategy Optimization.
+12. Portfolio Workspace.
+13. Portfolio Ledger.
+14. Portfolio Performance Analytics.
+15. Portfolio Optimization.
+16. Rebalancing Simulator.
+17. Portfolio Risk Dashboard.
+18. Stress Testing Engine.
+19. Risk Alert System.
+20. Quantitative Research Copilot.
+
+## B. Technical deliverables
+
+- Architecture documentation.
+- Database schema documentation.
+- API documentation.
+- Formula registry.
+- Data dictionary.
+- Strategy DSL documentation.
+- Backtesting methodology.
+- Execution model documentation.
+- Risk methodology.
+- Test suite.
+- Security assessment.
+- Deployment documentation.
+- Release notes.
+
+## C. Validation deliverables
+
+- Formula validation report.
+- Backtest validation report.
+- Data quality report.
+- Statistical validation report.
+- Portfolio reconciliation report.
+- Risk model validation report.
+- Performance benchmark report.
+- Known limitations register.
+
+---
+
+# 20. PHASE 2 ACCEPTANCE CRITERIA
+
+Fase 2 dinyatakan selesai hanya jika seluruh kriteria berikut terpenuhi.
+
+## 20.1 Quantitative Research
+
+- Research workspace berfungsi.
+- Historical market data dapat diakses.
+- Indicator engine menghasilkan perhitungan yang valid.
+- Fundamental factors menggunakan point-in-time data.
+- Signal engine menghasilkan sinyal berdasarkan kondisi yang terdefinisi.
+- Strategy Builder dapat menyimpan strategi.
+- Strategy DSL dapat divalidasi dan dieksekusi.
+
+## 20.2 Backtesting
+
+- Backtest dapat dijalankan dari konfigurasi pengguna.
+- Historical data digunakan sesuai tanggal penelitian.
+- Execution simulator memperhitungkan asumsi transaksi.
+- Trade ledger terbentuk.
+- Cash dan position accounting konsisten.
+- Equity curve dapat direkonsiliasi.
+- Performance metrics tervalidasi.
+- Benchmark comparison tersedia.
+- Out-of-sample dan walk-forward dapat dijalankan.
+- Hasil dapat direproduksi.
+
+## 20.3 Portfolio Management
+
+- Pengguna dapat membuat multiple portfolios.
+- Holdings dan transactions tercatat.
+- Portfolio valuation berjalan.
+- Realized dan unrealized P&L benar.
+- Performance dapat dibandingkan dengan benchmark.
+- Allocation analysis berjalan.
+- Portfolio optimization memenuhi constraints.
+- Rebalancing menghasilkan simulasi yang dapat diverifikasi.
+
+## 20.4 Risk Intelligence
+
+- Portfolio risk metrics berjalan.
+- Drawdown dapat dianalisis.
+- VaR/CVaR tersedia dengan metodologi yang terdokumentasi.
+- Concentration risk terukur.
+- Liquidity risk dapat dianalisis.
+- Stress test menghasilkan output yang dapat ditelusuri.
+- Risk limits dapat dikonfigurasi.
+- Alerts memiliki evidence dan severity.
+
+## 20.5 Product & Engineering
+
+- Tidak ada fitur inti yang hanya berupa dummy UI.
+- Tidak ada kalkulasi kritis yang hanya berjalan di frontend.
+- Semua endpoint memeriksa autentikasi dan otorisasi.
+- Workspace isolation tervalidasi.
+- Database migrations aman.
+- Test suite lulus.
+- Tidak ada regresi pada modul Fase 1.
+- Dokumentasi diperbarui.
+- Build dan deployment berhasil diuji apabila akses tersedia.
+
+Jika ada kriteria yang belum terpenuhi, status Fase 2 harus dinyatakan **PARTIALLY COMPLETE**, bukan COMPLETE.
+
+---
+
+# 21. EXECUTION PROTOCOL FOR THE CODING AGENT
+
+Ikuti urutan berikut.
+
+## STEP 1 — Repository reconnaissance
+
+Audit repository secara menyeluruh.
+
+Identifikasi:
+
+- Frontend architecture.
+- Backend architecture.
+- Existing quant modules.
+- Existing backtesting modules.
+- Existing portfolio modules.
+- Existing risk modules.
+- Python services.
+- Database schema.
+- API routes.
+- Charting libraries.
+- Data providers.
+- Authentication.
+- Tests.
+- Deployment.
+
+Jangan menulis kode sebelum tahap audit selesai.
+
+## STEP 2 — Existing feature mapping
+
+Buat tabel:
+
+| Module | Feature | Existing File | Existing Status | Gap | Required Action |
+|---|---|---|---|---|---|
+
+Petakan setiap submodul dalam prompt ini.
+
+## STEP 3 — Architecture gap analysis
+
+Identifikasi:
+
+- Missing domain services.
+- Missing database entities.
+- Missing API contracts.
+- Missing calculations.
+- Missing validation.
+- Missing integration.
+- Security issues.
+- Performance bottlenecks.
+
+## STEP 4 — Implementation design
+
+Buat:
+
+- Domain architecture.
+- Service architecture.
+- Database migration plan.
+- API contract.
+- UI route map.
+- Calculation flow.
+- Data flow.
+- Testing strategy.
+- Dependency graph.
+
+## STEP 5 — Incremental implementation
+
+Implementasikan berdasarkan Wave 0 sampai Wave 6.
+
+Jangan mengimplementasikan seluruh sistem dalam satu perubahan besar.
+
+Setiap wave harus memiliki:
+
+- Scope.
+- Files to create.
+- Files to modify.
+- Dependencies.
+- Database changes.
+- API changes.
+- UI changes.
+- Tests.
+- Acceptance criteria.
+
+## STEP 6 — Validation
+
+Jalankan:
+
+- Unit tests.
+- Integration tests.
+- Formula tests.
+- API tests.
+- Security tests.
+- UI tests.
+- Regression tests.
+- Build checks.
+
+Catat hasil aktual.
+
+Jangan mengklaim pengujian berhasil jika belum benar-benar dijalankan.
+
+## STEP 7 — Documentation
+
+Perbarui dokumentasi sesuai implementasi aktual.
+
+Dokumentasi harus mencerminkan kode yang benar-benar ada, bukan fitur yang baru direncanakan.
+
+## STEP 8 — Release readiness
+
+Buat release report yang menjelaskan:
+
+- Fitur selesai.
+- Fitur parsial.
+- Fitur belum tersedia.
+- Tests passed.
+- Tests failed.
+- Security findings.
+- Performance findings.
+- Data limitations.
+- Known issues.
+- Deployment status.
+- Release recommendation.
+
+---
+
+# 22. REQUIRED FINAL RESPONSE FORMAT
+
+Setelah melakukan audit dan implementasi, laporkan hasil dengan struktur:
+
+## A. Executive Summary
+
+Ringkasan kondisi WealthRio dan pencapaian Fase 2.
+
+## B. Repository Audit
+
+Temuan aktual dari source code.
+
+## C. Existing Feature Matrix
+
+Daftar fitur existing dan statusnya.
+
+## D. Phase 2 Scope Coverage
+
+Progress seluruh Modul 04, 05, 06, dan 07.
+
+## E. Architecture Changes
+
+Penjelasan perubahan arsitektur.
+
+## F. Database Changes
+
+Tabel baru, tabel yang dimodifikasi, dan migration status.
+
+## G. API Changes
+
+Endpoint baru, endpoint yang dimodifikasi, dan status validasi.
+
+## H. Quantitative Validation
+
+Formula, metode, test case, dan hasil pengujian.
+
+## I. Backtesting Validation
+
+Execution model, bias checks, ledger reconciliation, dan robustness.
+
+## J. Portfolio Validation
+
+Performance, allocation, optimization, dan rebalancing.
+
+## K. Risk Validation
+
+Risk metrics, stress testing, dan risk limits.
+
+## L. Security & Data Governance
+
+Authentication, authorization, workspace isolation, RLS, dan provenance.
+
+## M. UI/UX Implementation
+
+Halaman, komponen, visualisasi, dan responsive behavior.
+
+## N. Test Results
+
+Tampilkan test yang benar-benar dijalankan dan hasilnya.
+
+## O. Known Limitations
+
+Jelaskan keterbatasan data, model, metode, dan implementasi.
+
+## P. Remaining Work
+
+Daftar pekerjaan yang belum selesai berdasarkan prioritas.
+
+## Q. Release Readiness
+
+Gunakan status:
+
+- NOT STARTED.
+- IN PROGRESS.
+- PARTIALLY COMPLETE.
+- READY FOR VALIDATION.
+- VALIDATED.
+- RELEASE READY.
+
+Jangan memberikan status RELEASE READY apabila acceptance criteria belum terpenuhi.
+
+---
+
+# 23. FINAL PRODUCT STANDARD
+
+WealthRio Fase 2 harus memiliki standar berikut:
+
+**1. Research-grade:** setiap hipotesis dapat diuji dengan metodologi yang jelas.
+
+**2. Quantitative-grade:** seluruh metrik memiliki formula dan hasil yang dapat diverifikasi.
+
+**3. Backtesting-grade:** strategi diuji dengan historical data, execution assumptions, transaction costs, dan bias controls.
+
+**4. Portfolio-grade:** modal, aset, transaksi, return, dan alokasi dapat direkonsiliasi.
+
+**5. Risk-grade:** risiko diukur berdasarkan sumber, eksposur, distribusi, dan skenario.
+
+**6. Explainability-grade:** setiap hasil dapat dijelaskan, ditelusuri, dan dievaluasi.
+
+**7. Engineering-grade:** sistem modular, aman, dapat diuji, dan tidak bergantung pada mock data.
+
+**8. Institutional-grade:** seluruh hasil analisis memiliki provenance, versioning, assumptions, limitations, dan audit trail.
+
+---
+
+# FINAL EXECUTION INSTRUCTION
+
+Mulailah dari **WAVE 0 — FOUNDATION & TECHNICAL AUDIT**.
+
+Jangan langsung membangun seluruh Modul 04–07.
+
+Pertama-tama identifikasi apa yang sudah tersedia di repository WealthRio, apa yang belum tersedia, apa yang rusak, dan apa yang perlu dikembangkan.
+
+Prioritaskan pemanfaatan kembali komponen, service, database, dan calculation engine yang sudah berfungsi.
+
+Jangan membuat implementasi duplikat.
+
+Jangan mengorbankan akurasi perhitungan untuk kecepatan pengembangan.
+
+Jangan mengoptimalkan strategi hanya berdasarkan historical return tanpa validasi risiko dan robustness.
+
+Jangan memberikan kesimpulan investasi yang tidak didukung data.
+
+**Target akhir Fase 2 adalah menjadikan WealthRio sebuah Quantitative Investment Research, Backtesting, Portfolio Management & Risk Intelligence Platform yang benar-benar operasional, terintegrasi, dapat diverifikasi, dan siap menjadi fondasi Decision Intelligence pada Fase 3.**

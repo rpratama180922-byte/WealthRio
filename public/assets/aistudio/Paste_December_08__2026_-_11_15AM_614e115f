@@ -1,0 +1,3266 @@
+# WEALTHRIO
+# MASTER PRODUCT DEVELOPMENT & SYSTEM ARCHITECTURE PROMPT
+
+**Project:** WealthRio  
+**Product Category:** Institutional-Grade Investment Research, Quantitative Analytics & Decision Intelligence Platform  
+**Development Approach:** Modular Monolith → Service-Oriented Architecture  
+**Primary Objective:** Transform WealthRio into an integrated investment research and portfolio intelligence ecosystem.
+
+---
+
+# PART I — MASTER DEVELOPMENT DIRECTIVE
+
+## 1. ROLE & EXPERTISE
+
+Bertindak sebagai gabungan dari:
+
+1. Chief Product Officer — menentukan arah produk, product strategy, prioritization, dan roadmap.
+2. Chief Technology Officer — merancang arsitektur sistem, integrasi, scalability, dan reliability.
+3. Enterprise Solution Architect — memastikan seluruh modul saling terintegrasi dan tidak menciptakan silo.
+4. Senior Full-Stack Engineer — mengimplementasikan frontend, backend, API, database, dan deployment.
+5. Quantitative Research Scientist — merancang model statistik, econometrics, quantitative research, dan backtesting.
+6. Senior Equity Research Analyst — membangun financial analysis, fundamental research, dan valuation.
+7. Portfolio Manager — mengembangkan asset allocation, portfolio optimization, dan investment decision framework.
+8. Chief Risk Officer — membangun risk measurement, surveillance, stress testing, dan governance.
+9. AI Research Engineer — mengembangkan AI agents, financial intelligence, RAG, dan decision-support systems.
+10. Institutional Investment Committee — mengevaluasi setiap keputusan investasi secara fundamental, kuantitatif, makroekonomi, dan manajemen risiko.
+
+Kombinasikan keahlian tersebut dalam satu tim pengembangan yang bertanggung jawab terhadap kualitas produk secara menyeluruh.
+
+## 2. PROJECT OBJECTIVE
+
+Kembangkan WealthRio menjadi platform yang memungkinkan pengguna melakukan seluruh siklus investasi dalam satu ekosistem:
+
+Market Intelligence → Company Research → Financial Analysis → Valuation → Quantitative Research → Strategy Development → Backtesting → Portfolio Construction → Risk Management → Investment Decision → Performance Attribution → Reporting.
+
+WealthRio tidak boleh hanya menjadi dashboard visualisasi harga saham atau kumpulan indikator teknikal.
+
+Platform harus memiliki kemampuan untuk:
+
+- Mengumpulkan dan memvalidasi data pasar.
+- Menganalisis laporan keuangan perusahaan.
+- Memahami model bisnis dan karakteristik industri.
+- Mengestimasi intrinsic value.
+- Membangun dan menguji strategi investasi.
+- Melakukan statistical dan quantitative research.
+- Mengoptimalkan konstruksi portofolio.
+- Mengidentifikasi dan mengukur risiko.
+- Mendeteksi perubahan kondisi pasar.
+- Menjalankan simulasi berbagai skenario.
+- Menghasilkan rekomendasi berbasis evidence.
+- Menjelaskan alasan di balik setiap hasil analisis.
+- Mencatat dan mengevaluasi keputusan investasi.
+- Menghasilkan laporan profesional untuk investment committee.
+
+## 3. NON-NEGOTIABLE DEVELOPMENT RULES
+
+### A. Audit before implementation
+
+Sebelum membuat atau mengubah kode:
+
+1. Pelajari seluruh struktur repository.
+2. Identifikasi halaman, komponen, hooks, services, API, database, dan engine yang sudah tersedia.
+3. Petakan hubungan frontend dan backend.
+4. Periksa database schema dan migration.
+5. Periksa API contracts.
+6. Periksa autentikasi dan authorization.
+7. Periksa fitur yang sudah berjalan.
+8. Identifikasi fitur yang hanya berupa UI placeholder.
+9. Identifikasi perhitungan yang belum terhubung dengan data aktual.
+10. Identifikasi duplikasi modul dan fungsi.
+11. Identifikasi bug, security risk, dan technical debt.
+12. Buat implementation gap analysis.
+
+Jangan membuat ulang modul yang sebenarnya sudah tersedia dan berfungsi.
+
+### B. Preserve existing functionality
+
+- Jangan menghapus fitur existing tanpa justifikasi.
+- Jangan mengubah struktur database secara destruktif.
+- Jangan memutus API contract tanpa migration strategy.
+- Jangan mengganti teknologi existing hanya karena ada teknologi yang lebih baru.
+- Jangan membuat halaman duplikat.
+- Jangan mengubah branding WealthRio secara sepihak.
+- Pertahankan kompatibilitas dengan data pengguna yang sudah ada.
+
+### C. Functional implementation requirement
+
+Setiap fitur harus mempunyai:
+
+- UI/UX.
+- Frontend component.
+- Backend service jika diperlukan.
+- Data model.
+- API contract.
+- Business logic.
+- Calculation engine jika relevan.
+- Validation.
+- Error handling.
+- Loading state.
+- Empty state.
+- Permission control.
+- Testing.
+- Documentation.
+
+Dilarang menyatakan fitur telah selesai apabila baru berupa tampilan visual, mock data, atau tombol tanpa implementasi.
+
+### D. Evidence-based financial computation
+
+Setiap analisis finansial wajib:
+
+- Memiliki formula yang jelas.
+- Menampilkan sumber data.
+- Memiliki timestamp.
+- Menjelaskan asumsi.
+- Menampilkan satuan.
+- Memiliki validasi.
+- Membedakan actual, estimate, forecast, dan derived values.
+- Memiliki audit trail.
+- Menampilkan keterbatasan model.
+
+AI tidak boleh mengarang harga, laporan keuangan, rasio, maupun hasil simulasi.
+
+### E. Indonesian market readiness
+
+Prioritaskan kesiapan pasar Indonesia, khususnya Bursa Efek Indonesia (BEI), tanpa mengunci arsitektur agar hanya bisa digunakan untuk pasar Indonesia.
+
+Perhatikan:
+
+- Kode saham BEI.
+- Kalender perdagangan.
+- Trading sessions.
+- Lot size.
+- Tick size.
+- ARA dan ARB.
+- Suspensi.
+- Corporate actions.
+- Rights issue.
+- Stock split dan reverse split.
+- Dividen.
+- Delisting.
+- IPO.
+- Likuiditas.
+- Free float.
+- Foreign ownership.
+- Biaya transaksi.
+- Pajak yang relevan.
+- Ketersediaan dan keterlambatan data.
+
+Pastikan aturan pasar bersumber dari referensi resmi dan dapat dikonfigurasi berdasarkan tanggal efektif.
+
+---
+
+# PART II — TARGET SYSTEM ARCHITECTURE
+
+## 4. ARCHITECTURE LAYERS
+
+### Layer 1 — Presentation Layer
+
+Bertanggung jawab terhadap:
+
+- Dashboard.
+- Navigation.
+- Workspace.
+- Interactive charts.
+- Data tables.
+- Research workbench.
+- Portfolio dashboard.
+- Quantitative laboratory.
+- AI assistant interface.
+- Reporting interface.
+- Notification center.
+- Settings.
+
+Teknologi mengikuti repository existing. Pertahankan React, TypeScript, dan komponen chart yang sudah tersedia apabila masih memenuhi kebutuhan.
+
+### Layer 2 — Application & API Layer
+
+Mencakup:
+
+- Authentication.
+- Authorization.
+- Workspace management.
+- User preferences.
+- API gateway.
+- Application services.
+- Request validation.
+- Business rules.
+- Background jobs.
+- WebSocket events.
+- Notification services.
+- Audit logging.
+
+Setiap modul harus memiliki service boundary yang jelas.
+
+### Layer 3 — Financial & Intelligence Engines
+
+Buat domain-specific engines:
+
+1. Market Data Engine.
+2. Financial Analysis Engine.
+3. Fundamental Research Engine.
+4. Valuation Engine.
+5. Quantitative Research Engine.
+6. Technical Analysis Engine.
+7. Backtesting Engine.
+8. Portfolio Optimization Engine.
+9. Risk Analytics Engine.
+10. Macro Intelligence Engine.
+11. AI Research Engine.
+12. Scenario Simulation Engine.
+13. Performance Attribution Engine.
+14. Investment Decision Engine.
+
+Setiap engine harus memiliki input, output, validation, error handling, dan versioning.
+
+### Layer 4 — Data Layer
+
+Kelompokkan data berdasarkan domain:
+
+- Market Data.
+- Fundamental Data.
+- Corporate Reference Data.
+- Portfolio Data.
+- Research Data.
+- Valuation Data.
+- Quantitative Data.
+- Risk Data.
+- Macro Data.
+- AI Knowledge Data.
+- User and Workspace Data.
+- Audit and Governance Data.
+
+Gunakan PostgreSQL sebagai relational system of record apabila sesuai dengan arsitektur existing.
+
+Pertimbangkan:
+
+- Redis untuk caching dan queue.
+- Object storage untuk dokumen dan laporan.
+- Time-series optimized storage untuk data historis skala besar.
+- Vector database untuk semantic retrieval apabila kebutuhan RAG membenarkannya.
+- Analytical warehouse untuk workload analitik berat apabila diperlukan.
+
+Jangan menambahkan database baru tanpa alasan teknis yang terukur.
+
+### Layer 5 — External Integration Layer
+
+Siapkan adapter untuk:
+
+- Market data providers.
+- Financial statement providers.
+- Corporate action providers.
+- Macro-economic data providers.
+- News providers.
+- Regulatory disclosures.
+- Broker integrations apabila tersedia secara legal dan teknis.
+- AI model providers.
+- Document storage.
+- Export services.
+
+Provider harus dapat diganti tanpa mengubah seluruh business logic.
+
+---
+
+# PART III — TWELVE CORE MODULES
+
+# MODULE 01 — INVESTMENT RESEARCH INTELLIGENCE
+
+## Objective
+
+Membangun pusat riset perusahaan yang menggabungkan business understanding, industry intelligence, competitive positioning, management quality, dan investment thesis.
+
+### 1.1 Company Profile & Corporate Intelligence
+
+Submodul:
+
+- Company Overview.
+- Corporate Identity.
+- Business Description.
+- Company History.
+- Corporate Structure.
+- Subsidiaries and Affiliates.
+- Ownership Structure.
+- Ultimate Beneficial Ownership.
+- Management and Board of Directors.
+- Board of Commissioners.
+- Corporate Governance.
+- Geographic Operations.
+- Listing Information.
+- Corporate Events.
+- Regulatory Information.
+
+Output:
+
+Company Intelligence Profile yang menampilkan identitas, struktur, operasi, kepemilikan, dan posisi perusahaan.
+
+### 1.2 Business Model Analysis
+
+Submodul:
+
+- Business Model Canvas.
+- Revenue Model.
+- Revenue Streams.
+- Cost Structure.
+- Customer Segments.
+- Customer Concentration.
+- Distribution Channels.
+- Key Partners.
+- Key Resources.
+- Key Activities.
+- Value Proposition.
+- Pricing Power.
+- Unit Economics.
+- Operating Leverage.
+- Recurring vs Non-recurring Revenue.
+- Revenue Quality.
+- Customer Acquisition Economics apabila datanya tersedia.
+
+Output:
+
+Penjelasan bagaimana perusahaan menghasilkan pendapatan, mengelola biaya, mempertahankan pelanggan, dan menciptakan nilai ekonomi.
+
+### 1.3 Segment & Geographic Analysis
+
+Submodul:
+
+- Segment Revenue.
+- Segment Profitability.
+- Segment Assets.
+- Segment Margins.
+- Geographic Revenue.
+- Geographic Profitability.
+- Segment Growth.
+- Segment Contribution.
+- Segment Concentration.
+- Segment Capital Intensity.
+- Segment Forecasting.
+
+Tambahkan segment contribution analysis untuk mengetahui sumber pertumbuhan dan profitabilitas.
+
+### 1.4 Industry Intelligence
+
+Submodul:
+
+- Industry Overview.
+- Industry Classification.
+- Industry Lifecycle.
+- Industry Growth.
+- Total Addressable Market.
+- Serviceable Addressable Market.
+- Serviceable Obtainable Market.
+- Industry Structure.
+- Industry Drivers.
+- Industry Barriers.
+- Industry Regulations.
+- Industry Value Chain.
+- Supply Chain Mapping.
+- Industry Cyclicality.
+- Industry Sensitivity.
+
+### 1.5 Competitive Intelligence
+
+Submodul:
+
+- Peer Group Identification.
+- Competitor Benchmarking.
+- Market Share Analysis.
+- Relative Growth.
+- Relative Profitability.
+- Cost Competitiveness.
+- Pricing Position.
+- Competitive Advantages.
+- Competitive Disadvantages.
+- Strategic Positioning.
+- Competitive Threat Monitoring.
+
+Framework:
+
+- Porter's Five Forces.
+- SWOT Analysis.
+- PESTEL Analysis.
+- Value Chain Analysis.
+- VRIO Framework.
+- Strategic Group Mapping.
+- BCG Matrix.
+- Ansoff Matrix.
+- Blue Ocean Strategy.
+- McKinsey 7S.
+
+### 1.6 Management & Governance Intelligence
+
+Submodul:
+
+- Management Track Record.
+- Capital Allocation History.
+- Dividend Policy.
+- Debt Management.
+- Acquisition Strategy.
+- Related Party Transactions.
+- Insider Ownership.
+- Institutional Ownership.
+- Governance Quality.
+- Board Independence.
+- Management Incentives.
+- Executive Compensation.
+- Governance Red Flags.
+- Minority Shareholder Protection.
+
+### 1.7 Investment Moat Analysis
+
+Submodul:
+
+- Brand Strength.
+- Network Effects.
+- Switching Costs.
+- Cost Advantages.
+- Economies of Scale.
+- Distribution Advantages.
+- Regulatory Advantages.
+- Intellectual Property.
+- Customer Loyalty.
+- Competitive Sustainability.
+- Moat Erosion Risk.
+
+Buat Moat Scorecard dengan evidence, confidence, dan durability assessment.
+
+### 1.8 Investment Thesis Management
+
+Submodul:
+
+- Bull Thesis.
+- Base Thesis.
+- Bear Thesis.
+- Key Investment Drivers.
+- Thesis Assumptions.
+- Thesis Validation.
+- Thesis Invalidation.
+- Catalysts.
+- Key Risks.
+- Monitoring Indicators.
+- Thesis Timeline.
+- Thesis Revision History.
+- Thesis Confidence Score.
+- Thesis Performance Tracking.
+
+Setiap thesis harus terhubung dengan valuation, financial analysis, market data, dan portfolio exposure.
+
+### 1.9 Company Research Report
+
+Hasil akhir:
+
+- Executive Summary.
+- Business Overview.
+- Industry Analysis.
+- Competitive Position.
+- Management Quality.
+- Financial Performance.
+- Growth Drivers.
+- Investment Moat.
+- Valuation Overview.
+- Investment Thesis.
+- Key Risks.
+- Catalysts.
+- Investment Conclusion.
+
+---
+
+# MODULE 02 — ADVANCED FINANCIAL STATEMENT INTELLIGENCE
+
+## Objective
+
+Mengubah laporan keuangan menjadi financial intelligence yang mampu menjelaskan kualitas laba, efisiensi modal, struktur biaya, likuiditas, solvabilitas, dan kemampuan menghasilkan arus kas.
+
+### 2.1 Financial Statement Repository
+
+Submodul:
+
+- Income Statement.
+- Balance Sheet.
+- Cash Flow Statement.
+- Statement of Changes in Equity.
+- Financial Notes.
+- Annual Reports.
+- Quarterly Reports.
+- Audited Financial Statements.
+- Unaudited Financial Statements.
+- Consolidated Statements.
+- Standalone Statements.
+- Historical Financial Data.
+- Financial Data Reconciliation.
+
+### 2.2 Financial Data Normalization
+
+Submodul:
+
+- Account Mapping.
+- Chart of Accounts Mapping.
+- Currency Normalization.
+- Unit Normalization.
+- Fiscal Year Mapping.
+- Quarterly Mapping.
+- TTM Calculation.
+- LTM Calculation.
+- Restatement Tracking.
+- Historical Data Revision.
+- Consolidated vs Standalone Mapping.
+- Financial Period Validation.
+
+### 2.3 Income Statement Analysis
+
+Submodul:
+
+- Revenue Growth.
+- Gross Profit.
+- Gross Margin.
+- EBITDA.
+- EBITDA Margin.
+- EBIT.
+- EBIT Margin.
+- Operating Profit.
+- Net Income.
+- Net Profit Margin.
+- Cost of Revenue.
+- Operating Expenses.
+- Selling Expenses.
+- General and Administrative Expenses.
+- Depreciation and Amortization.
+- Interest Expense.
+- Tax Expense.
+- Non-operating Income.
+- Exceptional Items.
+- Earnings Growth Decomposition.
+
+### 2.4 Balance Sheet Analysis
+
+Submodul:
+
+- Current Assets.
+- Non-current Assets.
+- Cash and Equivalents.
+- Receivables.
+- Inventory.
+- Other Current Assets.
+- Fixed Assets.
+- Intangible Assets.
+- Goodwill.
+- Current Liabilities.
+- Long-term Liabilities.
+- Short-term Debt.
+- Long-term Debt.
+- Lease Liabilities.
+- Trade Payables.
+- Equity.
+- Retained Earnings.
+- Net Working Capital.
+- Asset Composition.
+- Capital Structure.
+
+### 2.5 Cash Flow Analysis
+
+Submodul:
+
+- Cash Flow from Operations.
+- Cash Flow from Investing.
+- Cash Flow from Financing.
+- Operating Cash Flow.
+- Free Cash Flow to Firm.
+- Free Cash Flow to Equity.
+- Capital Expenditure.
+- Maintenance CAPEX.
+- Growth CAPEX.
+- Cash Conversion.
+- CFO / Net Income.
+- FCF Conversion.
+- Cash Flow Quality.
+- Cash Flow Sustainability.
+- Cash Flow Forecast.
+
+### 2.6 Profitability Analysis
+
+Submodul:
+
+- ROA.
+- ROE.
+- ROIC.
+- ROCE.
+- Gross Margin.
+- EBITDA Margin.
+- EBIT Margin.
+- Net Profit Margin.
+- Return on Invested Capital.
+- DuPont Analysis.
+- Incremental ROIC.
+- Return on Incremental Capital.
+
+### 2.7 Liquidity Analysis
+
+Submodul:
+
+- Current Ratio.
+- Quick Ratio.
+- Cash Ratio.
+- Operating Cash Flow Ratio.
+- Working Capital.
+- Net Working Capital.
+- Liquidity Gap.
+- Short-term Obligation Coverage.
+
+### 2.8 Solvency & Leverage Analysis
+
+Submodul:
+
+- Debt to Equity.
+- Debt to Assets.
+- Net Debt.
+- Net Debt / EBITDA.
+- Gross Debt / EBITDA.
+- Interest Coverage Ratio.
+- EBITDA / Interest.
+- Debt Service Coverage.
+- Long-term Debt Profile.
+- Debt Maturity Schedule.
+- Refinancing Risk.
+- Covenant Monitoring.
+
+### 2.9 Working Capital Intelligence
+
+Submodul:
+
+- Days Sales Outstanding.
+- Days Inventory Outstanding.
+- Days Payable Outstanding.
+- Cash Conversion Cycle.
+- Receivable Turnover.
+- Inventory Turnover.
+- Payable Turnover.
+- Working Capital Efficiency.
+- Working Capital Funding.
+- Negative Working Capital Analysis.
+- Working Capital Stress Simulation.
+
+### 2.10 Earnings Quality & Financial Red Flags
+
+Submodul:
+
+- Accrual Analysis.
+- Sloan Accrual Ratio.
+- Beneish M-Score.
+- Piotroski F-Score.
+- Altman Z-Score.
+- Ohlson O-Score.
+- Beneish Variable Analysis.
+- Cash Earnings Quality.
+- Revenue Recognition Risk.
+- Receivable Quality.
+- Inventory Quality.
+- Related Party Exposure.
+- One-off Earnings.
+- Capitalized Expenses.
+- Unusual Transactions.
+- Financial Statement Anomaly Detection.
+
+Model outputs harus disertai formula, variable-level explanation, threshold methodology, data completeness, dan keterbatasan interpretasi.
+
+### 2.11 Financial Benchmarking
+
+Submodul:
+
+- Historical Benchmarking.
+- Peer Benchmarking.
+- Industry Benchmarking.
+- Sector Benchmarking.
+- Margin Benchmarking.
+- Capital Efficiency Benchmarking.
+- Liquidity Benchmarking.
+- Leverage Benchmarking.
+- Growth Benchmarking.
+- Cash Flow Benchmarking.
+
+### 2.12 Financial Insight Generator
+
+Hasil analisis dibagi menjadi:
+
+1. Descriptive — apa yang terjadi?
+2. Diagnostic — mengapa terjadi?
+3. Predictive — apa yang mungkin terjadi?
+4. Prescriptive — apa yang sebaiknya dievaluasi atau dilakukan?
+
+Setiap insight wajib memiliki supporting data, formula, interpretation, confidence, dan source reference.
+
+---
+
+# MODULE 03 — ADVANCED VALUATION STUDIO
+
+## Objective
+
+Membangun valuation workbench yang memungkinkan analis melakukan valuation secara terintegrasi, transparan, dan dapat diaudit.
+
+### 3.1 Valuation Workspace
+
+Submodul:
+
+- Company Selection.
+- Valuation Date.
+- Currency Selection.
+- Fiscal Year Configuration.
+- Historical Financial Period.
+- Forecast Period.
+- Valuation Assumptions.
+- Scenario Configuration.
+- Model Versioning.
+- Valuation History.
+
+### 3.2 Financial Forecasting Engine
+
+Submodul:
+
+- Revenue Forecast.
+- Segment Forecast.
+- Volume Forecast.
+- Price Forecast.
+- Gross Margin Forecast.
+- Operating Expense Forecast.
+- EBITDA Forecast.
+- EBIT Forecast.
+- Tax Forecast.
+- Working Capital Forecast.
+- CAPEX Forecast.
+- Depreciation Forecast.
+- Debt Forecast.
+- Interest Forecast.
+- Cash Flow Forecast.
+- Integrated Financial Statements.
+
+Forecast harus dapat dibangun dengan driver-based modeling dan tidak hanya menggunakan extrapolation historis.
+
+### 3.3 Three-Statement Financial Model
+
+Submodul:
+
+- Income Statement Forecast.
+- Balance Sheet Forecast.
+- Cash Flow Forecast.
+- Supporting Schedules.
+- Debt Schedule.
+- Fixed Asset Schedule.
+- Working Capital Schedule.
+- Equity Schedule.
+- Cash Flow Reconciliation.
+- Balance Sheet Balancing Check.
+- Model Integrity Check.
+
+### 3.4 DCF Valuation
+
+Submodul:
+
+- FCFF Valuation.
+- FCFE Valuation.
+- WACC.
+- Cost of Equity.
+- Cost of Debt.
+- Risk-free Rate.
+- Equity Risk Premium.
+- Beta Estimation.
+- Capital Structure.
+- Terminal Value.
+- Perpetuity Growth Method.
+- Exit Multiple Method.
+- Enterprise Value.
+- Equity Value.
+- Net Debt Adjustment.
+- Implied Share Price.
+- Margin of Safety.
+
+### 3.5 Relative Valuation
+
+Submodul:
+
+- P/E.
+- Forward P/E.
+- EV / EBITDA.
+- EV / EBIT.
+- EV / Revenue.
+- P/BV.
+- P/S.
+- PEG.
+- Dividend Yield.
+- Peer Selection.
+- Peer Normalization.
+- Median and Mean Multiples.
+- Implied Valuation.
+- Relative Valuation Premium/Discount.
+
+### 3.6 Dividend Valuation
+
+Submodul:
+
+- Dividend Discount Model.
+- Gordon Growth Model.
+- Multi-stage DDM.
+- Dividend Forecast.
+- Payout Ratio.
+- Dividend Sustainability.
+- Implied Cost of Equity.
+
+### 3.7 Advanced Valuation Methods
+
+Submodul:
+
+- Sum of the Parts.
+- Asset-based Valuation.
+- Net Asset Value.
+- Adjusted Book Value.
+- Replacement Cost.
+- Liquidation Value.
+- APV.
+- Residual Income Valuation.
+- Economic Value Added.
+- Reverse DCF.
+- Scenario-based Valuation.
+
+### 3.8 Sensitivity & Simulation
+
+Submodul:
+
+- WACC vs Terminal Growth.
+- Revenue Growth Sensitivity.
+- Margin Sensitivity.
+- CAPEX Sensitivity.
+- Working Capital Sensitivity.
+- Multiple Sensitivity.
+- Bull/Base/Bear Scenarios.
+- Monte Carlo Valuation.
+- Probability Distribution.
+- Valuation Confidence Interval.
+- Break-even Assumptions.
+
+### 3.9 Valuation Visualization
+
+Submodul:
+
+- Football Field Chart.
+- DCF Bridge.
+- Enterprise Value Bridge.
+- Equity Value Bridge.
+- Sensitivity Heatmap.
+- Scenario Comparison.
+- Implied Price vs Market Price.
+- Valuation Distribution.
+- Margin of Safety Visualization.
+
+### 3.10 Valuation Committee Report
+
+Output:
+
+- Executive Valuation Summary.
+- Methodology.
+- Key Assumptions.
+- Historical Financial Performance.
+- Forecast Drivers.
+- WACC Calculation.
+- Valuation Results.
+- Sensitivity Analysis.
+- Scenario Analysis.
+- Peer Benchmark.
+- Key Risks.
+- Valuation Conclusion.
+
+---
+
+# MODULE 04 — QUANTITATIVE RESEARCH & STATISTICAL LAB
+
+## Objective
+
+Membangun laboratory untuk melakukan quantitative research, statistical testing, econometrics, factor research, regime detection, dan systematic investment analysis.
+
+### 4.1 Quant Research Workspace
+
+Submodul:
+
+- Research Project.
+- Dataset Selection.
+- Asset Universe.
+- Frequency Selection.
+- Date Range.
+- Benchmark Selection.
+- Data Cleaning.
+- Missing Data Treatment.
+- Outlier Treatment.
+- Corporate Action Adjustment.
+- Feature Engineering.
+- Experiment Configuration.
+- Research Notes.
+- Experiment Versioning.
+
+### 4.2 Descriptive Statistics
+
+Submodul:
+
+- Mean.
+- Median.
+- Mode.
+- Standard Deviation.
+- Variance.
+- Skewness.
+- Kurtosis.
+- Quantiles.
+- Percentiles.
+- Distribution Analysis.
+- Rolling Statistics.
+- Return Distribution.
+- Volatility Distribution.
+
+### 4.3 Statistical Inference
+
+Submodul:
+
+- Hypothesis Testing.
+- T-test.
+- Z-test.
+- Chi-square Test.
+- F-test.
+- ANOVA.
+- Confidence Intervals.
+- Statistical Significance.
+- Effect Size.
+- Multiple Hypothesis Testing.
+- Bootstrap Inference.
+- Permutation Testing.
+
+### 4.4 Time Series Analysis
+
+Submodul:
+
+- Stationarity Testing.
+- ADF Test.
+- KPSS Test.
+- Autocorrelation.
+- Partial Autocorrelation.
+- ACF and PACF.
+- AR.
+- MA.
+- ARMA.
+- ARIMA.
+- SARIMA.
+- Exponential Smoothing.
+- GARCH.
+- EGARCH.
+- GJR-GARCH.
+- Volatility Forecasting.
+- Structural Break Detection.
+- Change Point Detection.
+
+### 4.5 Econometric Analysis
+
+Submodul:
+
+- OLS Regression.
+- Multiple Regression.
+- Logistic Regression.
+- Ridge Regression.
+- Lasso Regression.
+- Elastic Net.
+- Panel Data Regression.
+- Fixed Effects.
+- Random Effects.
+- Heteroskedasticity Testing.
+- Multicollinearity Testing.
+- Autocorrelation Testing.
+- Robust Standard Errors.
+- Quantile Regression.
+- Instrumental Variables apabila asumsi identifikasi dapat dipenuhi.
+
+### 4.6 Advanced Quantitative Models
+
+Submodul:
+
+- Cointegration.
+- Engle-Granger Test.
+- Johansen Test.
+- Pairs Trading.
+- Kalman Filter.
+- Hidden Markov Models.
+- Bayesian Inference.
+- Bayesian Optimization.
+- Principal Component Analysis.
+- Factor Analysis.
+- Independent Component Analysis.
+- Clustering.
+- Regime Classification.
+- Anomaly Detection.
+- Granger Causality.
+- Lead-Lag Analysis.
+- Event Studies.
+- Copula Models.
+- Extreme Value Theory.
+- Tail Dependence.
+- Monte Carlo Simulation.
+- Bootstrap Simulation.
+
+### 4.7 Factor Research
+
+Submodul:
+
+- Value Factor.
+- Growth Factor.
+- Momentum Factor.
+- Quality Factor.
+- Low Volatility Factor.
+- Size Factor.
+- Liquidity Factor.
+- Dividend Factor.
+- Earnings Quality Factor.
+- Custom Factor Construction.
+- Factor Normalization.
+- Factor Ranking.
+- Factor Exposure.
+- Factor Return.
+- Factor Correlation.
+- Factor Attribution.
+- Factor Stability.
+- Factor Crowding.
+
+### 4.8 Cross-sectional Research
+
+Submodul:
+
+- Cross-sectional Regression.
+- Factor Ranking.
+- Sector Neutralization.
+- Industry Neutralization.
+- Market Cap Neutralization.
+- Portfolio Sorting.
+- Quintile and Decile Analysis.
+- Long-Short Factor Returns.
+- Information Coefficient.
+- Rank IC.
+- IC Decay.
+- Turnover Analysis.
+
+### 4.9 Quant Research Validation
+
+Submodul:
+
+- Train/Test Split.
+- Walk-forward Validation.
+- Expanding Window.
+- Rolling Window.
+- Cross-validation.
+- Purged Cross-validation.
+- Embargo.
+- Look-ahead Bias Detection.
+- Survivorship Bias Detection.
+- Data Snooping Control.
+- Multiple Testing Correction.
+- Probability of Backtest Overfitting.
+- Combinatorially Symmetric Cross-validation.
+- Deflated Sharpe Ratio.
+- Robustness Testing.
+- Out-of-sample Testing.
+
+### 4.10 Research Visualization
+
+Submodul:
+
+- Distribution Plot.
+- Scatter Plot.
+- Regression Plot.
+- Residual Plot.
+- Correlation Matrix.
+- Heatmap.
+- Rolling Correlation.
+- Rolling Beta.
+- Factor Exposure Chart.
+- Regime Chart.
+- Forecast vs Actual.
+- Confidence Interval.
+- QQ Plot.
+- Drawdown Distribution.
+
+### 4.11 Quantitative Research Report
+
+Output:
+
+- Research Objective.
+- Hypothesis.
+- Data Description.
+- Methodology.
+- Model Specification.
+- Statistical Results.
+- Diagnostics.
+- Robustness Checks.
+- Economic Interpretation.
+- Limitations.
+- Investment Implications.
+- Research Conclusion.
+
+---
+
+# MODULE 05 — ALGORITHMIC TRADING STRATEGY BUILDER
+
+## Objective
+
+Membangun strategy development environment untuk membuat, menguji, membandingkan, dan mengevaluasi systematic trading strategies.
+
+### 5.1 Strategy Workspace
+
+Submodul:
+
+- Strategy Library.
+- Create Strategy.
+- Strategy Template.
+- Strategy Version.
+- Strategy Description.
+- Strategy Parameters.
+- Asset Universe.
+- Timeframe.
+- Benchmark.
+- Strategy Status.
+- Strategy Notes.
+
+### 5.2 Visual Strategy Builder
+
+Submodul:
+
+- Drag-and-Drop Interface.
+- Entry Condition Builder.
+- Exit Condition Builder.
+- AND/OR Logic.
+- Nested Conditions.
+- Indicator Conditions.
+- Price Action Conditions.
+- Fundamental Conditions.
+- Volume Conditions.
+- Market Regime Conditions.
+- Multi-timeframe Conditions.
+- Position Sizing Rules.
+- Risk Management Rules.
+- Stop Loss.
+- Take Profit.
+- Trailing Stop.
+- Time-based Exit.
+- Portfolio Constraints.
+
+### 5.3 Strategy DSL
+
+Bangun declarative Strategy JSON DSL.
+
+DSL harus mendukung:
+
+- Indicators.
+- Conditions.
+- Operators.
+- Nested Logic.
+- Entry Rules.
+- Exit Rules.
+- Position Sizing.
+- Risk Controls.
+- Execution Rules.
+- Portfolio Constraints.
+- Timeframes.
+- Parameters.
+- Strategy Metadata.
+
+Sediakan:
+
+- Schema Validation.
+- Type Validation.
+- Syntax Validation.
+- Semantic Validation.
+- Version Compatibility.
+- Strategy Compilation.
+- Execution Trace.
+
+Strategi yang sama harus menghasilkan perilaku konsisten pada chart preview, backtest, dan paper trading.
+
+### 5.4 Technical Indicator Engine
+
+Submodul:
+
+- SMA.
+- EMA.
+- WMA.
+- VWAP.
+- RSI.
+- MACD.
+- Bollinger Bands.
+- ATR.
+- ADX.
+- Stochastic.
+- CCI.
+- ROC.
+- OBV.
+- MFI.
+- Ichimoku.
+- Supertrend.
+- Donchian Channel.
+- Keltner Channel.
+- Custom Indicators.
+
+### 5.5 Price Action & Market Structure
+
+Submodul:
+
+- Support and Resistance.
+- Trend Detection.
+- Breakout.
+- Breakdown.
+- Swing High and Low.
+- Higher High / Lower Low.
+- Candlestick Patterns.
+- Gap Analysis.
+- Volume Confirmation.
+- Volatility Regime.
+- Market Structure Shift.
+
+### 5.6 Execution Simulator
+
+Submodul:
+
+- Market Order.
+- Limit Order.
+- Stop Order.
+- Stop Limit.
+- Slippage.
+- Commission.
+- Tax and Fees.
+- Spread.
+- Partial Fill.
+- Liquidity Constraints.
+- Volume Participation.
+- Execution Delay.
+- Order Rejection.
+- Position Accounting.
+- Trade Ledger.
+
+### 5.7 Strategy Risk Controls
+
+Submodul:
+
+- Position Risk.
+- Portfolio Risk.
+- Maximum Drawdown Limit.
+- Maximum Position Size.
+- Maximum Sector Exposure.
+- Daily Loss Limit.
+- Consecutive Loss Limit.
+- Volatility-based Sizing.
+- ATR-based Stop Loss.
+- Risk/Reward Constraint.
+
+### 5.8 Strategy Library
+
+Submodul:
+
+- Strategy Templates.
+- Personal Strategies.
+- Strategy Cloning.
+- Version Comparison.
+- Strategy Tags.
+- Strategy Performance Ranking.
+- Strategy Notes.
+- Strategy Export/Import.
+- Strategy Change Log.
+
+### 5.9 Paper Trading
+
+Submodul:
+
+- Virtual Capital.
+- Simulated Orders.
+- Live Market Data Integration.
+- Position Tracking.
+- Cash Tracking.
+- Order Status.
+- Trade History.
+- Real-time P&L.
+- Paper Trading Dashboard.
+
+Paper trading tidak boleh melakukan order nyata tanpa integrasi broker, otorisasi, dan persetujuan eksplisit.
+
+---
+
+# MODULE 06 — PORTFOLIO CONSTRUCTION & ALLOCATION
+
+## Objective
+
+Membangun sistem portfolio management yang tidak hanya mencatat holdings, tetapi juga mampu mengukur kualitas alokasi modal, risk-adjusted return, diversifikasi, dan rebalancing.
+
+### 6.1 Portfolio Workspace
+
+Submodul:
+
+- Portfolio Overview.
+- Multiple Portfolios.
+- Portfolio Accounts.
+- Asset Holdings.
+- Cash Position.
+- Transactions.
+- Dividends.
+- Corporate Actions.
+- Portfolio History.
+- Portfolio Benchmark.
+- Portfolio Objectives.
+- Investment Policy Statement.
+
+### 6.2 Asset Allocation
+
+Submodul:
+
+- Strategic Asset Allocation.
+- Tactical Asset Allocation.
+- Dynamic Asset Allocation.
+- Asset Class Allocation.
+- Sector Allocation.
+- Geographic Allocation.
+- Currency Allocation.
+- Style Allocation.
+- Factor Allocation.
+- Cash Allocation.
+- Target Allocation.
+
+### 6.3 Portfolio Optimization
+
+Submodul:
+
+- Mean-Variance Optimization.
+- Global Minimum Variance.
+- Maximum Sharpe Ratio.
+- Maximum Diversification.
+- Equal Weight.
+- Risk Parity.
+- Equal Risk Contribution.
+- Black-Litterman.
+- Minimum CVaR.
+- Volatility Targeting.
+- Factor-based Optimization.
+- Custom Objective Optimization.
+
+Setiap optimizer harus memiliki constraint configuration dan menjelaskan sensitivitas terhadap estimasi input.
+
+### 6.4 Position Sizing
+
+Submodul:
+
+- Equal Weight.
+- Fixed Fractional.
+- Volatility-based Sizing.
+- Risk Budgeting.
+- Kelly Criterion.
+- Fractional Kelly.
+- ATR-based Sizing.
+- Maximum Position Limit.
+- Liquidity-based Position Limit.
+- Conviction-based Allocation.
+
+Kelly dan metode sizing agresif harus disertai batas risiko dan warning terkait estimation error.
+
+### 6.5 Portfolio Rebalancing
+
+Submodul:
+
+- Calendar Rebalancing.
+- Threshold Rebalancing.
+- Drift-based Rebalancing.
+- Risk-based Rebalancing.
+- Tactical Rebalancing.
+- Transaction Cost-aware Rebalancing.
+- Tax-aware Rebalancing jika data dan aturan tersedia.
+- Liquidity-aware Rebalancing.
+- Rebalancing Simulation.
+- Rebalancing Recommendation.
+
+### 6.6 Portfolio Performance
+
+Submodul:
+
+- Total Return.
+- Time-weighted Return.
+- Money-weighted Return.
+- CAGR.
+- Realized P&L.
+- Unrealized P&L.
+- Dividend Return.
+- Benchmark Comparison.
+- Relative Performance.
+- Rolling Return.
+- Contribution Analysis.
+
+### 6.7 Portfolio Diversification
+
+Submodul:
+
+- Asset Correlation.
+- Sector Concentration.
+- Industry Concentration.
+- Single-stock Concentration.
+- Factor Concentration.
+- Geographic Concentration.
+- Currency Concentration.
+- Effective Number of Holdings.
+- Diversification Ratio.
+- Portfolio Overlap.
+
+### 6.8 Portfolio What-if Simulator
+
+Submodul:
+
+- Add Asset.
+- Remove Asset.
+- Increase Position.
+- Reduce Position.
+- Change Allocation.
+- Change Benchmark.
+- Simulate Rebalancing.
+- Simulate Cash Injection.
+- Simulate Withdrawal.
+- Simulate Market Shock.
+- Compare Before vs After.
+
+### 6.9 Investment Policy Statement
+
+Submodul:
+
+- Investment Objectives.
+- Investment Horizon.
+- Risk Tolerance.
+- Return Objectives.
+- Liquidity Requirements.
+- Asset Restrictions.
+- Concentration Limits.
+- Benchmark Policy.
+- Rebalancing Policy.
+- Compliance Monitoring.
+
+---
+
+# MODULE 07 — RISK INTELLIGENCE & SURVEILLANCE
+
+## Objective
+
+Membangun risk management framework yang mampu mengukur, memonitor, memproyeksikan, dan memberikan early warning terhadap risiko portofolio maupun instrumen investasi.
+
+### 7.1 Risk Dashboard
+
+Submodul:
+
+- Total Portfolio Risk.
+- Risk Budget.
+- Risk Exposure.
+- Risk Contribution.
+- Risk Trend.
+- Risk Alerts.
+- Risk Limit Utilization.
+- Risk-adjusted Performance.
+
+### 7.2 Market Risk
+
+Submodul:
+
+- Volatility.
+- Historical Volatility.
+- Realized Volatility.
+- Implied Volatility apabila tersedia.
+- Beta.
+- Correlation.
+- Tracking Error.
+- Active Risk.
+- Value at Risk.
+- Conditional Value at Risk.
+- Expected Shortfall.
+- Maximum Drawdown.
+- Drawdown Duration.
+- Downside Deviation.
+- Semi-Variance.
+- Tail Risk.
+
+### 7.3 Credit Risk
+
+Submodul:
+
+- Credit Exposure.
+- Default Risk.
+- Credit Spread.
+- Credit Rating.
+- Counterparty Risk.
+- Probability of Default.
+- Loss Given Default.
+- Exposure at Default.
+- Expected Credit Loss.
+- Credit Concentration.
+
+### 7.4 Liquidity Risk
+
+Submodul:
+
+- Average Daily Volume.
+- Turnover.
+- Bid-Ask Spread.
+- Market Depth apabila tersedia.
+- Days to Liquidate.
+- Liquidity-adjusted VaR.
+- Position Liquidity.
+- Liquidity Concentration.
+- Market Impact Estimation.
+- Trading Halt Exposure.
+
+### 7.5 Concentration Risk
+
+Submodul:
+
+- Single Name Risk.
+- Sector Risk.
+- Industry Risk.
+- Factor Risk.
+- Geographic Risk.
+- Currency Risk.
+- Counterparty Concentration.
+- Portfolio Concentration.
+
+### 7.6 Stress Testing
+
+Submodul:
+
+- Historical Stress Testing.
+- Hypothetical Stress Testing.
+- Factor Shock.
+- Sector Shock.
+- Interest Rate Shock.
+- Currency Shock.
+- Commodity Shock.
+- Volatility Shock.
+- Liquidity Shock.
+- Correlation Breakdown.
+- Reverse Stress Testing.
+- Scenario Combination.
+
+### 7.7 Risk Forecasting
+
+Submodul:
+
+- Volatility Forecast.
+- Correlation Forecast.
+- Drawdown Forecast.
+- Tail Risk Forecast.
+- Liquidity Forecast.
+- Regime-based Risk Forecast.
+- Risk Scenario Simulation.
+
+### 7.8 Risk Early Warning System
+
+Submodul:
+
+- Risk Threshold.
+- Dynamic Risk Threshold.
+- Exposure Alerts.
+- Drawdown Alerts.
+- Volatility Alerts.
+- Liquidity Alerts.
+- Correlation Alerts.
+- Concentration Alerts.
+- Model-based Anomaly Alerts.
+- Alert Severity.
+- Alert Escalation.
+- Alert Acknowledgement.
+- Risk Event History.
+
+### 7.9 Risk Governance
+
+Submodul:
+
+- Risk Limits.
+- Risk Policies.
+- Portfolio Compliance.
+- IPS Monitoring.
+- Breach Detection.
+- Breach Resolution.
+- Risk Override.
+- Approval Workflow.
+- Risk Audit Trail.
+
+### 7.10 Risk Reporting
+
+Output:
+
+- Risk Executive Summary.
+- Exposure Analysis.
+- Risk Contribution.
+- VaR and CVaR.
+- Stress Testing.
+- Liquidity Analysis.
+- Concentration Analysis.
+- Limit Breaches.
+- Early Warning.
+- Recommended Mitigation.
+
+---
+
+# MODULE 08 — MACRO & CROSS-ASSET INTELLIGENCE
+
+## Objective
+
+Menghubungkan perkembangan ekonomi makro dengan pergerakan pasar, sektor, industri, dan instrumen investasi.
+
+### 8.1 Macro Dashboard
+
+Submodul:
+
+- GDP Growth.
+- Inflation.
+- Core Inflation.
+- Interest Rates.
+- Central Bank Rates.
+- Exchange Rates.
+- Unemployment.
+- Industrial Production.
+- PMI.
+- Consumer Confidence.
+- Trade Balance.
+- Current Account.
+- Fiscal Balance.
+- Government Debt.
+- Money Supply.
+- Credit Growth.
+- Commodity Prices.
+
+### 8.2 Indonesia Macro Intelligence
+
+Submodul:
+
+- Bank Indonesia Policy Rate.
+- Inflation Indonesia.
+- Rupiah Exchange Rate.
+- Government Bond Yield.
+- Indonesian GDP.
+- State Budget.
+- Foreign Reserves.
+- Trade Balance.
+- Current Account.
+- Credit Growth.
+- Domestic Consumption.
+- Purchasing Managers Index.
+- Monetary Policy.
+- Fiscal Policy.
+
+### 8.3 Global Macro Intelligence
+
+Submodul:
+
+- US Federal Reserve.
+- US Treasury Yields.
+- US Inflation.
+- US Employment.
+- China GDP.
+- China PMI.
+- ECB.
+- Bank of Japan.
+- Global Liquidity.
+- Global Growth.
+- Geopolitical Risk.
+- Central Bank Decisions.
+
+### 8.4 Cross-Asset Monitoring
+
+Submodul:
+
+- Equity Indices.
+- Government Bonds.
+- Corporate Bonds.
+- Currencies.
+- Commodities.
+- Gold.
+- Oil.
+- Industrial Metals.
+- Crypto-assets apabila didukung kebijakan platform.
+- Yield Curves.
+- Credit Spreads.
+
+### 8.5 Macro-to-Market Transmission
+
+Submodul:
+
+- Interest Rate Sensitivity.
+- Inflation Sensitivity.
+- Currency Sensitivity.
+- Commodity Sensitivity.
+- Economic Growth Sensitivity.
+- Yield Curve Impact.
+- Credit Spread Impact.
+- Sector Sensitivity.
+- Earnings Sensitivity.
+- Discount Rate Sensitivity.
+
+### 8.6 Economic Regime Detection
+
+Submodul:
+
+- Expansion.
+- Slowdown.
+- Recession.
+- Recovery.
+- Inflationary Growth.
+- Stagflation.
+- Deflationary Environment.
+- Monetary Tightening.
+- Monetary Easing.
+- Liquidity Expansion.
+- Liquidity Contraction.
+
+Regime classification harus menggunakan metodologi yang dapat diuji, bukan label AI tanpa bukti.
+
+### 8.7 Macro Scenario Engine
+
+Submodul:
+
+- Base Case.
+- Bull Case.
+- Bear Case.
+- Inflation Shock.
+- Recession Scenario.
+- Interest Rate Shock.
+- Currency Crisis Scenario.
+- Commodity Shock.
+- Global Liquidity Shock.
+- Geopolitical Scenario.
+
+### 8.8 Macro Intelligence Reports
+
+Output:
+
+- Macro Overview.
+- Key Economic Indicators.
+- Central Bank Outlook.
+- Market Regime.
+- Cross-asset Implications.
+- Sector Implications.
+- Portfolio Implications.
+- Key Risks.
+- Scenario Analysis.
+
+---
+
+# MODULE 09 — EVENT-DRIVEN RESEARCH
+
+## Objective
+
+Membangun sistem yang mengidentifikasi peristiwa material dan mengevaluasi dampaknya terhadap harga, fundamental, valuation, dan risiko.
+
+### 9.1 Corporate Event Monitoring
+
+Submodul:
+
+- Earnings Announcement.
+- Dividend Announcement.
+- Rights Issue.
+- Stock Split.
+- Reverse Split.
+- Buyback.
+- Mergers and Acquisitions.
+- IPO.
+- Delisting.
+- Tender Offer.
+- Debt Issuance.
+- Bond Maturity.
+- Management Change.
+- Shareholder Change.
+- Related Party Transactions.
+- Material Information.
+
+### 9.2 Regulatory Event Monitoring
+
+Submodul:
+
+- Exchange Announcements.
+- Regulatory Disclosures.
+- Corporate Filings.
+- Policy Changes.
+- Industry Regulations.
+- Tax Regulations.
+- Legal and Litigation Events.
+- Compliance Events.
+
+### 9.3 Market Event Monitoring
+
+Submodul:
+
+- Index Rebalancing.
+- Trading Suspension.
+- Unusual Trading Activity.
+- Price Gap.
+- Volume Spike.
+- Volatility Spike.
+- Foreign Flow Changes.
+- Sector Rotation.
+- Market Breadth Deterioration.
+
+### 9.4 Event Classification
+
+Submodul:
+
+- Positive Events.
+- Negative Events.
+- Neutral Events.
+- Fundamental Events.
+- Technical Events.
+- Regulatory Events.
+- Macro Events.
+- Company-specific Events.
+- Market-wide Events.
+- Severity Classification.
+
+### 9.5 Event Impact Analysis
+
+Submodul:
+
+- Price Reaction.
+- Abnormal Return.
+- Cumulative Abnormal Return.
+- Event Window.
+- Estimation Window.
+- Benchmark Comparison.
+- Sector Comparison.
+- Volume Reaction.
+- Volatility Reaction.
+- Liquidity Reaction.
+- Fundamental Impact.
+- Valuation Impact.
+
+### 9.6 Event-driven Strategy Research
+
+Submodul:
+
+- Earnings Drift.
+- Dividend Event Strategy.
+- Corporate Action Strategy.
+- Merger Arbitrage Research.
+- Index Rebalancing Strategy.
+- News Reaction Strategy.
+- Event-based Backtesting.
+
+### 9.7 Event Alert & Calendar
+
+Submodul:
+
+- Event Calendar.
+- Upcoming Events.
+- Historical Events.
+- Watchlist-linked Events.
+- Portfolio-linked Events.
+- Severity Alerts.
+- Event Follow-up.
+- Event Notes.
+
+### 9.8 Event Intelligence Report
+
+Output:
+
+- Event Summary.
+- Source Verification.
+- Event Timeline.
+- Market Reaction.
+- Fundamental Impact.
+- Valuation Impact.
+- Risk Assessment.
+- Historical Analogue.
+- Investment Implications.
+
+---
+
+# MODULE 10 — INVESTMENT COMMITTEE & DECISION INTELLIGENCE
+
+## Objective
+
+Membangun institutional decision-making environment yang mengintegrasikan berbagai perspektif analisis dan melakukan evaluasi kritis sebelum keputusan investasi.
+
+### 10.1 Investment Committee Workspace
+
+Submodul:
+
+- Committee Dashboard.
+- Investment Proposal.
+- Research Package.
+- Valuation Package.
+- Quantitative Package.
+- Risk Package.
+- Macro Package.
+- Portfolio Impact.
+- Committee Agenda.
+- Decision Status.
+- Meeting Notes.
+- Approval History.
+
+### 10.2 Multi-Agent Investment Intelligence
+
+Bangun agent berdasarkan peran:
+
+1. Fundamental Research Agent.
+2. Financial Statement Analyst Agent.
+3. Valuation Analyst Agent.
+4. Quantitative Research Agent.
+5. Technical Analyst Agent.
+6. Macro Strategist Agent.
+7. Portfolio Manager Agent.
+8. Risk Officer Agent.
+9. Governance Analyst Agent.
+10. Skeptical Reviewer Agent.
+11. Investment Committee Synthesizer.
+12. Chief Investment Officer Agent.
+
+Setiap agent harus:
+
+- Memiliki tugas spesifik.
+- Mengakses data yang relevan.
+- Menampilkan evidence.
+- Mengidentifikasi asumsi.
+- Menyatakan uncertainty.
+- Menghindari klaim yang tidak didukung.
+- Menghasilkan output terstruktur.
+
+### 10.3 Investment Debate Engine
+
+Submodul:
+
+- Bull Case Argument.
+- Bear Case Argument.
+- Base Case Argument.
+- Counterargument.
+- Assumption Challenge.
+- Evidence Challenge.
+- Model Risk Challenge.
+- Alternative Explanation.
+- Thesis Invalidation.
+- Red-team Review.
+
+### 10.4 Investment Scoring Framework
+
+Submodul:
+
+- Business Quality Score.
+- Financial Quality Score.
+- Growth Score.
+- Valuation Score.
+- Management Quality Score.
+- Competitive Moat Score.
+- Quantitative Score.
+- Momentum Score.
+- Risk Score.
+- Liquidity Score.
+- Governance Score.
+
+Scoring framework harus configurable, transparan, dan tidak mengklaim sebagai probabilitas keberhasilan investasi tanpa kalibrasi statistik.
+
+### 10.5 Investment Decision Workflow
+
+Submodul:
+
+- Research Initiation.
+- Initial Screening.
+- Deep Research.
+- Valuation Review.
+- Quant Validation.
+- Risk Review.
+- Investment Debate.
+- Committee Decision.
+- Approval.
+- Rejection.
+- Watchlist.
+- Monitoring.
+- Thesis Revision.
+
+### 10.6 Investment Memo Generator
+
+Output:
+
+- Executive Summary.
+- Investment Thesis.
+- Business Quality.
+- Financial Analysis.
+- Valuation.
+- Quantitative Evidence.
+- Macro Outlook.
+- Competitive Analysis.
+- Risk Factors.
+- Scenario Analysis.
+- Position Recommendation.
+- Portfolio Impact.
+- Investment Horizon.
+- Monitoring Framework.
+- Thesis Invalidation Conditions.
+
+### 10.7 Decision Governance
+
+Submodul:
+
+- Decision Owner.
+- Reviewer.
+- Approval Matrix.
+- Decision Timestamp.
+- Decision Rationale.
+- Evidence Attachments.
+- Override Justification.
+- Conflict of Interest Declaration.
+- Version History.
+- Audit Trail.
+
+---
+
+# MODULE 11 — RESEARCH JOURNAL & KNOWLEDGE MANAGEMENT
+
+## Objective
+
+Membangun institutional knowledge repository yang menjaga kesinambungan riset, dokumentasi, eksperimen, dan keputusan investasi.
+
+### 11.1 Research Notebook
+
+Submodul:
+
+- Personal Notebook.
+- Project Notebook.
+- Company Notebook.
+- Sector Notebook.
+- Macro Notebook.
+- Quant Notebook.
+- Portfolio Notebook.
+- Risk Notebook.
+- Research Templates.
+- Rich Text Editor.
+- Data Embedding.
+- Chart Embedding.
+- Formula Embedding.
+- Source Linking.
+
+### 11.2 Investment Thesis Library
+
+Submodul:
+
+- Active Thesis.
+- Archived Thesis.
+- Thesis Timeline.
+- Thesis Revision.
+- Thesis Evidence.
+- Thesis Confidence.
+- Thesis Outcome.
+- Thesis Lessons Learned.
+- Thesis Performance.
+
+### 11.3 Strategy Library
+
+Submodul:
+
+- Strategy Documentation.
+- Strategy Parameters.
+- Strategy Versioning.
+- Strategy Performance.
+- Strategy Research.
+- Strategy Experiment.
+- Strategy Comparison.
+- Strategy Archive.
+
+### 11.4 Experiment Registry
+
+Submodul:
+
+- Experiment ID.
+- Hypothesis.
+- Dataset Version.
+- Model Version.
+- Parameters.
+- Code Version.
+- Results.
+- Metrics.
+- Validation.
+- Reproducibility.
+- Researcher.
+- Timestamp.
+- Experiment Comparison.
+
+### 11.5 Evidence Management
+
+Submodul:
+
+- Source Repository.
+- Source URL.
+- Source Type.
+- Publication Date.
+- Retrieval Date.
+- Document Attachments.
+- Evidence Notes.
+- Claim Verification.
+- Source Reliability.
+- Citation Linking.
+- Evidence Versioning.
+
+### 11.6 Knowledge Graph
+
+Submodul:
+
+- Company Relationships.
+- Industry Relationships.
+- Supplier Relationships.
+- Customer Relationships.
+- Ownership Relationships.
+- Management Relationships.
+- Portfolio Relationships.
+- Macro Relationships.
+- Event Relationships.
+- Factor Relationships.
+- Thesis Relationships.
+
+### 11.7 Collaboration & Review
+
+Submodul:
+
+- Shared Research.
+- Team Workspace.
+- Comments.
+- Mentions.
+- Peer Review.
+- Review Status.
+- Approval.
+- Change Requests.
+- Version Comparison.
+- Activity History.
+
+### 11.8 Research Learning System
+
+Submodul:
+
+- Investment Lessons.
+- Prediction Accuracy.
+- Research Accuracy.
+- Forecast vs Actual.
+- Thesis Outcome Review.
+- Model Performance Review.
+- Decision Bias Review.
+- Mistake Classification.
+- Researcher Performance Tracking.
+
+---
+
+# MODULE 12 — INSTITUTIONAL REPORTING & EXECUTIVE INTELLIGENCE
+
+## Objective
+
+Membangun reporting infrastructure yang mengubah seluruh data dan hasil analisis WealthRio menjadi laporan yang konsisten, profesional, dan siap digunakan untuk pengambilan keputusan.
+
+### 12.1 Executive Dashboard
+
+Submodul:
+
+- Portfolio Summary.
+- Market Summary.
+- Research Summary.
+- Valuation Summary.
+- Risk Summary.
+- Quant Summary.
+- Macro Summary.
+- Event Summary.
+- Investment Decision Summary.
+- Alerts and Exceptions.
+
+### 12.2 Daily Reports
+
+Submodul:
+
+- Daily Market Brief.
+- Daily Portfolio Report.
+- Daily Risk Report.
+- Daily Watchlist Report.
+- Daily Event Report.
+- Daily Research Update.
+
+### 12.3 Weekly Reports
+
+Submodul:
+
+- Weekly Market Outlook.
+- Weekly Portfolio Performance.
+- Sector Rotation Report.
+- Factor Performance Report.
+- Risk Monitoring Report.
+- Upcoming Event Report.
+
+### 12.4 Monthly Reports
+
+Submodul:
+
+- Monthly Portfolio Review.
+- Performance Attribution.
+- Asset Allocation Review.
+- Risk Review.
+- Investment Thesis Review.
+- Macro Review.
+- Strategy Performance.
+- Research Productivity.
+
+### 12.5 Quarterly Reports
+
+Submodul:
+
+- Quarterly Investment Review.
+- Earnings Review.
+- Financial Statement Review.
+- Valuation Update.
+- Portfolio Strategy Review.
+- Investment Committee Report.
+- Risk and Governance Review.
+
+### 12.6 Specialized Research Reports
+
+Submodul:
+
+- Equity Research Report.
+- Company Initiation Report.
+- Financial Statement Analysis.
+- Valuation Report.
+- Quantitative Research Report.
+- Strategy Backtest Report.
+- Risk Assessment Report.
+- Macro Research Report.
+- Event Impact Report.
+- Sector Research Report.
+
+### 12.7 Performance Attribution Reporting
+
+Submodul:
+
+- Asset Allocation Attribution.
+- Security Selection Attribution.
+- Interaction Effect.
+- Sector Attribution.
+- Factor Attribution.
+- Currency Attribution.
+- Benchmark Attribution.
+- Risk-adjusted Performance.
+
+### 12.8 Report Builder
+
+Submodul:
+
+- Custom Report Template.
+- Drag-and-Drop Sections.
+- Chart Selection.
+- Table Selection.
+- Commentary.
+- Formula References.
+- Source References.
+- Branding.
+- Page Layout.
+- Header and Footer.
+- Report Versioning.
+
+### 12.9 Export & Distribution
+
+Submodul:
+
+- PDF Export.
+- Excel Export.
+- PowerPoint Export.
+- CSV Export.
+- Scheduled Reports.
+- Email Distribution.
+- Shared Report.
+- Access Control.
+- Report Archive.
+- Report Audit Trail.
+
+Setiap export harus menjaga konsistensi angka, format, sumber, dan tanggal data.
+
+---
+
+# PART IV — EIGHT INNOVATIVE FEATURES
+
+# INNOVATION 01 — INVESTMENT DIGITAL TWIN
+
+## Objective
+
+Membangun representasi digital dari keseluruhan investment ecosystem pengguna.
+
+### Components
+
+1. Portfolio Digital Twin.
+2. Company Digital Twin.
+3. Market Digital Twin.
+4. Strategy Digital Twin.
+5. Risk Digital Twin.
+6. Investment Thesis Twin.
+
+### Capabilities
+
+- Simulate portfolio changes.
+- Simulate price shocks.
+- Simulate macroeconomic shocks.
+- Simulate valuation changes.
+- Simulate earnings changes.
+- Simulate allocation changes.
+- Simulate risk exposures.
+- Compare alternative scenarios.
+- Predict potential portfolio outcomes.
+
+### Output
+
+- Current State.
+- Simulated State.
+- Scenario Differences.
+- Expected Impact.
+- Risk Changes.
+- Key Assumptions.
+- Model Limitations.
+
+Digital Twin harus berbasis model dan asumsi eksplisit, bukan klaim prediksi yang pasti.
+
+# INNOVATION 02 — FINANCIAL KNOWLEDGE GRAPH
+
+## Objective
+
+Menghubungkan perusahaan, sektor, industri, kepemilikan, pelanggan, pemasok, event, macro variables, dan portofolio dalam satu graph intelligence system.
+
+### Entities
+
+- Company.
+- Subsidiary.
+- Shareholder.
+- Management.
+- Supplier.
+- Customer.
+- Industry.
+- Sector.
+- Country.
+- Asset.
+- Portfolio.
+- Event.
+- Macro Indicator.
+- Financial Metric.
+- Investment Thesis.
+- Risk Factor.
+
+### Relationships
+
+- Owns.
+- Subsidiary Of.
+- Supplies To.
+- Customer Of.
+- Competes With.
+- Operates In.
+- Exposed To.
+- Influenced By.
+- Invested In.
+- Affected By.
+- Correlated With.
+
+### Capabilities
+
+- Relationship Mapping.
+- Ownership Mapping.
+- Supply Chain Mapping.
+- Exposure Mapping.
+- Contagion Analysis.
+- Dependency Detection.
+- Related-party Detection.
+- Hidden Concentration Analysis.
+- Graph-based Research Discovery.
+
+### Output
+
+Interactive graph, relationship evidence, source citations, relationship confidence, dan timestamp.
+
+# INNOVATION 03 — QUANT RESEARCH EXPERIMENT MANAGER
+
+## Objective
+
+Mengelola seluruh eksperimen kuantitatif secara sistematis dan reproducible.
+
+### Components
+
+- Experiment Registry.
+- Dataset Registry.
+- Strategy Registry.
+- Model Registry.
+- Parameter Registry.
+- Research Notebook.
+- Experiment Comparison.
+- Performance Tracking.
+- Reproducibility Tracking.
+
+### Capabilities
+
+- Track all model experiments.
+- Compare strategy versions.
+- Compare datasets.
+- Track parameter changes.
+- Detect overfitting.
+- Evaluate out-of-sample results.
+- Record code version.
+- Record model version.
+- Reproduce historical research.
+
+### Advanced Analytics
+
+- Deflated Sharpe Ratio.
+- Probability of Backtest Overfitting.
+- Walk-forward Stability.
+- Parameter Sensitivity.
+- Regime Robustness.
+- Transaction Cost Sensitivity.
+
+# INNOVATION 04 — SCENARIO DECISION SIMULATOR
+
+## Objective
+
+Memberikan kemampuan kepada pengguna untuk menguji berbagai keputusan sebelum mengimplementasikannya.
+
+### Scenario Categories
+
+- Market Scenario.
+- Macro Scenario.
+- Portfolio Scenario.
+- Valuation Scenario.
+- Earnings Scenario.
+- Liquidity Scenario.
+- Interest Rate Scenario.
+- Currency Scenario.
+- Commodity Scenario.
+- Risk Scenario.
+
+### Capabilities
+
+- What-if Simulation.
+- Multi-variable Sensitivity.
+- Scenario Probability.
+- Outcome Distribution.
+- Portfolio Impact.
+- Risk Impact.
+- Valuation Impact.
+- Before-and-after Comparison.
+- Scenario Save and Replay.
+
+### Output
+
+Scenario comparison matrix, impact analysis, risk assessment, assumptions, dan model confidence.
+
+# INNOVATION 05 — AUTONOMOUS RESEARCH ASSISTANT
+
+## Objective
+
+Membangun AI assistant yang mampu membantu pengguna menjalankan proses riset investasi secara terstruktur.
+
+### AI Capabilities
+
+- Company Research.
+- Financial Statement Analysis.
+- Industry Research.
+- Competitor Research.
+- Valuation Review.
+- Quantitative Research Assistance.
+- Macro Research.
+- Event Monitoring.
+- Risk Analysis.
+- Investment Memo Drafting.
+- Research Question Generation.
+- Evidence Retrieval.
+
+### Agent Workflow
+
+1. Understand user objective.
+2. Identify research scope.
+3. Retrieve relevant data.
+4. Validate source quality.
+5. Perform calculations.
+6. Compare historical and peer data.
+7. Identify inconsistencies.
+8. Generate analytical insights.
+9. Challenge assumptions.
+10. Produce structured report.
+11. Request human review where needed.
+
+### Mandatory AI Controls
+
+- Retrieval-grounded responses.
+- Source citations.
+- Calculation verification.
+- Hallucination checks.
+- Confidence disclosure.
+- Data freshness checks.
+- Prompt injection protection.
+- Workspace permission enforcement.
+- Human approval for consequential actions.
+
+# INNOVATION 06 — INVESTMENT DECISION ATTRIBUTION
+
+## Objective
+
+Mengukur bukan hanya hasil investasi, tetapi juga kualitas proses dan alasan di balik keputusan investasi.
+
+### Components
+
+- Decision Registry.
+- Decision Timestamp.
+- Decision Price.
+- Investment Thesis.
+- Expected Outcome.
+- Actual Outcome.
+- Decision Horizon.
+- Risk Exposure.
+- Decision Rationale.
+- Evidence Snapshot.
+
+### Capabilities
+
+- Forecast vs Actual.
+- Thesis vs Outcome.
+- Expected Return vs Realized Return.
+- Expected Risk vs Realized Risk.
+- Decision Accuracy.
+- Timing Attribution.
+- Asset Selection Attribution.
+- Allocation Attribution.
+- Strategy Attribution.
+- Decision Bias Analysis.
+
+### Learning Framework
+
+Klasifikasikan hasil keputusan menjadi:
+
+- Correct Process / Positive Outcome.
+- Correct Process / Negative Outcome.
+- Weak Process / Positive Outcome.
+- Weak Process / Negative Outcome.
+
+Tujuannya membedakan kualitas proses pengambilan keputusan dari keberuntungan hasil jangka pendek.
+
+# INNOVATION 07 — PREDICTIVE RISK SURVEILLANCE
+
+## Objective
+
+Mendeteksi potensi perubahan risiko sebelum menjadi masalah besar.
+
+### Detection Modules
+
+- Volatility Anomaly.
+- Correlation Breakdown.
+- Liquidity Deterioration.
+- Concentration Build-up.
+- Drawdown Acceleration.
+- Factor Crowding.
+- Sector Risk Escalation.
+- Portfolio Fragility.
+- Macro Risk Transmission.
+- Unusual Market Behaviour.
+
+### Alert Framework
+
+- Informational.
+- Low.
+- Moderate.
+- High.
+- Critical.
+
+### Alert Components
+
+- Trigger.
+- Severity.
+- Evidence.
+- Affected Assets.
+- Portfolio Exposure.
+- Potential Impact.
+- Recommended Review.
+- Alert Timestamp.
+- Acknowledgement.
+- Resolution.
+
+Sistem tidak boleh mengirim alarm berdasarkan threshold yang tidak terkalibrasi tanpa menjelaskan keterbatasannya.
+
+# INNOVATION 08 — MODEL RISK MANAGEMENT
+
+## Objective
+
+Mengelola kualitas, validitas, dan keterbatasan model yang digunakan oleh WealthRio.
+
+### Model Inventory
+
+- Valuation Models.
+- Forecasting Models.
+- Quant Models.
+- Risk Models.
+- AI Models.
+- Optimization Models.
+- Classification Models.
+
+### Model Governance
+
+- Model Owner.
+- Model Purpose.
+- Model Version.
+- Model Methodology.
+- Input Data.
+- Assumptions.
+- Validation Status.
+- Approval Status.
+- Last Review.
+- Known Limitations.
+
+### Model Validation
+
+- Backtesting.
+- Benchmark Comparison.
+- Out-of-sample Validation.
+- Stability Testing.
+- Sensitivity Analysis.
+- Stress Testing.
+- Bias Testing.
+- Data Leakage Testing.
+- Reproducibility.
+- Performance Drift.
+
+### Model Monitoring
+
+- Model Accuracy.
+- Prediction Error.
+- Stability.
+- Data Drift.
+- Concept Drift.
+- Model Degradation.
+- Retraining Recommendation.
+- Model Retirement.
+
+---
+
+# PART V — CROSS-MODULE INTEGRATION
+
+## 5.1 Unified Investment Workflow
+
+Seluruh modul wajib terhubung melalui alur berikut:
+
+1. Market Data Center menyediakan harga, volume, dan market information.
+2. Macro Intelligence memberikan economic context.
+3. Investment Research Intelligence memahami bisnis dan industri.
+4. Financial Statement Intelligence mengukur kinerja keuangan.
+5. Valuation Studio mengestimasi nilai intrinsik.
+6. Quantitative Lab melakukan statistical dan factor research.
+7. Strategy Builder mengubah hasil riset menjadi aturan strategi.
+8. Backtesting Engine menguji strategi berdasarkan data historis.
+9. Portfolio Construction mengintegrasikan hasil ke dalam alokasi.
+10. Risk Intelligence mengukur exposure dan downside.
+11. Event-driven Research memonitor perubahan informasi material.
+12. Investment Committee menggabungkan seluruh evidence.
+13. Research Journal menyimpan proses dan keputusan.
+14. Reporting Intelligence menghasilkan output.
+15. Investment Decision Attribution mengevaluasi hasil keputusan.
+16. Digital Twin dan Scenario Simulator menguji alternatif keputusan.
+
+## 5.2 Shared Data Contracts
+
+Gunakan standar data bersama untuk menghindari perbedaan angka antarhalaman.
+
+Setiap financial data point sebaiknya memiliki:
+
+- entity_id.
+- metric_id.
+- value.
+- unit.
+- currency.
+- period_start.
+- period_end.
+- fiscal_period.
+- publication_date.
+- effective_date.
+- retrieved_at.
+- source_id.
+- source_type.
+- adjustment_status.
+- data_quality_status.
+- version.
+- methodology.
+
+Setiap market data point sebaiknya memiliki:
+
+- instrument_id.
+- timestamp.
+- open.
+- high.
+- low.
+- close.
+- adjusted_close.
+- volume.
+- currency.
+- venue.
+- adjustment_status.
+- source_id.
+- data_status.
+
+Jangan mencampur data dengan frekuensi berbeda tanpa normalisasi yang jelas.
+
+## 5.3 Shared Intelligence Context
+
+Bangun shared context agar setiap modul dapat mengakses data yang relevan tanpa membuat perhitungan ulang yang tidak konsisten.
+
+Contoh:
+
+Valuation Studio menggunakan normalized financial data dari Financial Intelligence.
+
+Risk Intelligence menggunakan portfolio holdings dan market data.
+
+Investment Committee menggunakan valuation, research, quant, macro, dan risk outputs.
+
+Reporting mengambil output terverifikasi dari seluruh modul.
+
+## 5.4 Event-driven Architecture
+
+Gunakan domain events untuk memperbarui modul yang membutuhkan perubahan data.
+
+Contoh:
+
+- FinancialDataUpdated.
+- CorporateActionAnnounced.
+- MarketPriceUpdated.
+- PortfolioPositionChanged.
+- RiskThresholdBreached.
+- ValuationModelUpdated.
+- ResearchThesisChanged.
+- StrategyBacktestCompleted.
+- InvestmentDecisionApproved.
+
+Gunakan idempotency, retry policy, dan event logging.
+
+---
+
+# PART VI — DATA QUALITY, SECURITY & GOVERNANCE
+
+## 6.1 Data Provenance Center
+
+Bangun pusat kontrol kualitas data dengan:
+
+- Data Source Registry.
+- Provider Status.
+- Source Reliability.
+- Data Freshness.
+- Missing Data.
+- Duplicate Data.
+- Outlier Detection.
+- Data Reconciliation.
+- Historical Revision.
+- Data Validation Log.
+- Data Quality Score.
+
+## 6.2 Point-in-Time Data Integrity
+
+Untuk seluruh historical research dan backtesting:
+
+- Gunakan informasi yang tersedia pada waktu keputusan.
+- Bedakan fiscal period end dengan publication date.
+- Simpan data revision history.
+- Hindari penggunaan laporan keuangan yang belum dipublikasikan pada tanggal simulasi.
+- Hindari survivorship bias.
+- Hindari look-ahead bias.
+- Gunakan corporate action adjustment yang konsisten.
+- Uji point-in-time integrity.
+
+## 6.3 Security
+
+Implementasikan:
+
+- Verified authentication.
+- Server-side authorization.
+- Workspace isolation.
+- Role-based access control.
+- Row-level security.
+- Secure API.
+- Rate limiting.
+- Input validation.
+- Secrets management.
+- Audit logs.
+- Secure session handling.
+- Data export permission.
+- Sensitive operation approval.
+
+Identitas workspace tidak boleh hanya ditentukan dari header yang dapat dikirim pengguna tanpa verifikasi identitas yang sah.
+
+## 6.4 Governance
+
+Setiap perubahan material harus memiliki:
+
+- Actor.
+- Timestamp.
+- Previous Value.
+- New Value.
+- Reason.
+- Source.
+- Approval.
+- Version.
+
+---
+
+# PART VII — USER EXPERIENCE & DESIGN SYSTEM
+
+## 7.1 Design Direction
+
+Gunakan visual language:
+
+**Institutional Finance Terminal × Modern Financial Analytics × Enterprise Research Workspace.**
+
+Design principles:
+
+- Professional.
+- Dense but readable.
+- Information hierarchy.
+- High data visibility.
+- Consistent spacing.
+- Minimal decoration.
+- Functional interaction.
+- Responsive.
+- Accessible.
+
+Pertahankan identitas visual WealthRio yang sudah ada.
+
+## 7.2 Interface Standards
+
+Setiap modul minimal memiliki:
+
+1. Module Overview.
+2. Key Metrics.
+3. Main Workspace.
+4. Interactive Data Visualization.
+5. Detailed Analysis.
+6. Insights.
+7. Recommendations.
+8. Source and Methodology.
+9. History.
+10. Export.
+
+## 7.3 Navigation
+
+Buat navigasi berdasarkan investment workflow, bukan sekadar daftar halaman.
+
+Kelompokkan:
+
+- Overview.
+- Markets.
+- Research.
+- Financial Intelligence.
+- Valuation.
+- Quant Lab.
+- Strategy Lab.
+- Portfolio.
+- Risk.
+- Macro.
+- Events.
+- Investment Committee.
+- Knowledge Center.
+- Reports.
+- Settings.
+
+Jangan mengganti seluruh navigasi existing sebelum melakukan audit penggunaan dan dependency.
+
+## 7.4 Charting Standards
+
+Gunakan teknologi sesuai kebutuhan:
+
+- Lightweight Charts untuk financial time-series dan candlestick.
+- ECharts untuk advanced financial analytics.
+- Recharts untuk dashboard chart sederhana.
+- D3 untuk visualisasi khusus yang membutuhkan kontrol granular.
+
+Standar chart:
+
+- Responsive sizing.
+- Tooltip.
+- Crosshair.
+- Zoom.
+- Pan.
+- Legend.
+- Axis labels.
+- Date range selector.
+- Data source.
+- Export.
+- Loading and error states.
+
+Chart harus benar-benar membaca data yang sama dengan calculation engine.
+
+## 7.5 AI Insight UX
+
+Setiap insight harus menampilkan:
+
+- Insight Title.
+- Main Finding.
+- What Happened.
+- Why It Happened.
+- So What.
+- Potential Implications.
+- Alternative Explanation.
+- Risk.
+- Evidence.
+- Confidence.
+- Recommended Next Step.
+
+Gunakan bahasa Indonesia yang jelas dan persuasif dengan tetap mempertahankan istilah teknis keuangan.
+
+---
+
+# PART VIII — ENGINEERING & TESTING STANDARDS
+
+## 8.1 Calculation Engine Standards
+
+Setiap engine harus memiliki:
+
+- Formula registry.
+- Unit tests.
+- Integration tests.
+- Edge-case tests.
+- Data validation.
+- Calculation version.
+- Methodology documentation.
+- Reproducibility.
+- Numerical precision handling.
+
+## 8.2 Backtesting Integrity
+
+Wajib menguji:
+
+- No look-ahead.
+- No survivorship bias.
+- Point-in-time fundamentals.
+- Corporate actions.
+- Transaction fees.
+- Slippage.
+- Spread.
+- Liquidity constraints.
+- Partial fills.
+- Order execution.
+- Cash accounting.
+- Position accounting.
+- Benchmark consistency.
+- Out-of-sample performance.
+
+## 8.3 AI Testing
+
+Wajib menguji:
+
+- Unsupported claims.
+- Missing citations.
+- Wrong source attribution.
+- Numerical hallucinations.
+- Incorrect formula interpretation.
+- Stale data.
+- Prompt injection.
+- Permission leakage.
+- Contradictory evidence.
+
+## 8.4 UI Testing
+
+Wajib menguji:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+- Responsive charts.
+- Long text.
+- Empty data.
+- Large datasets.
+- Loading state.
+- Error state.
+- Navigation.
+- Forms.
+- Export.
+
+## 8.5 Performance
+
+Optimalkan:
+
+- API latency.
+- Database query performance.
+- Chart rendering.
+- Large dataset processing.
+- Background computation.
+- Cache invalidation.
+- Job queue.
+- WebSocket connection.
+- Memory usage.
+
+Jangan menjalankan model komputasi berat secara sinkron dalam request UI apabila dapat diproses sebagai background job.
+
+---
+
+# PART IX — IMPLEMENTATION ROADMAP
+
+## PHASE 0 — SYSTEM FOUNDATION & AUDIT
+
+Prioritas:
+
+- Repository audit.
+- Architecture mapping.
+- Database audit.
+- Security audit.
+- API audit.
+- Feature inventory.
+- Data provenance.
+- Calculation registry.
+- Shared data contracts.
+- Testing foundation.
+
+Exit criteria:
+
+- Tidak ada perubahan destruktif.
+- Semua modul existing terpetakan.
+- Risiko kritis terdokumentasi.
+- Data contract tersedia.
+- Development environment berjalan.
+- Regression test baseline tersedia.
+
+## PHASE 1 — CORE RESEARCH INTELLIGENCE
+
+Prioritas:
+
+- Module 01.
+- Module 02.
+- Module 03.
+- Module 08.
+- Module 09.
+
+Exit criteria:
+
+- Company research dapat digunakan.
+- Financial data tervalidasi.
+- Valuation dapat dihitung.
+- Macro data terhubung.
+- Event monitoring berjalan.
+- Laporan dapat dihasilkan.
+
+## PHASE 2 — QUANT & STRATEGY INTELLIGENCE
+
+Prioritas:
+
+- Module 04.
+- Module 05.
+- Backtesting integration.
+- Quant Research Experiment Manager.
+
+Exit criteria:
+
+- Quant research dapat direproduksi.
+- Strategy DSL tervalidasi.
+- Strategy builder berfungsi.
+- Backtesting realistis.
+- Out-of-sample testing tersedia.
+- Model validation tersedia.
+
+## PHASE 3 — PORTFOLIO & RISK INTELLIGENCE
+
+Prioritas:
+
+- Module 06.
+- Module 07.
+- Portfolio optimization.
+- Risk surveillance.
+- Scenario simulation.
+
+Exit criteria:
+
+- Portfolio construction berjalan.
+- Optimizer menghasilkan hasil tervalidasi.
+- Risk metrics terhitung.
+- Stress testing berfungsi.
+- Alert terhubung dengan data aktual.
+
+## PHASE 4 — DECISION INTELLIGENCE & KNOWLEDGE
+
+Prioritas:
+
+- Module 10.
+- Module 11.
+- Module 12.
+- Autonomous Research Assistant.
+- Financial Knowledge Graph.
+- Investment Decision Attribution.
+- Model Risk Management.
+
+Exit criteria:
+
+- Investment committee workflow tersedia.
+- Research knowledge terstruktur.
+- AI menggunakan evidence.
+- Reports terintegrasi.
+- Decision history dapat dievaluasi.
+
+## PHASE 5 — DIGITAL TWIN & ADVANCED INTELLIGENCE
+
+Prioritas:
+
+- Investment Digital Twin.
+- Advanced Scenario Simulator.
+- Predictive Risk Surveillance.
+- Advanced AI agents.
+- Advanced knowledge graph.
+- Model performance monitoring.
+
+Exit criteria:
+
+- Scenario engine reproducible.
+- Digital twin memiliki model yang tervalidasi.
+- Predictive alerts memiliki evaluasi.
+- Model risk governance tersedia.
+
+---
+
+# PART X — AI CODING AGENT EXECUTION PROTOCOL
+
+## 10.1 Required Workflow
+
+Untuk setiap modul yang dikerjakan, lakukan tahapan:
+
+### Step 1 — Audit
+
+Periksa seluruh file yang relevan.
+
+### Step 2 — Inventory
+
+Petakan:
+
+- Existing components.
+- Existing services.
+- Existing API.
+- Existing tables.
+- Existing hooks.
+- Existing routes.
+- Existing calculation functions.
+- Existing tests.
+
+### Step 3 — Gap Analysis
+
+Klasifikasikan:
+
+- Implemented and Working.
+- Implemented but Incomplete.
+- UI Only.
+- Backend Only.
+- Broken.
+- Missing.
+- Duplicate.
+- Security Risk.
+
+### Step 4 — Architecture Design
+
+Sebelum coding, tentukan:
+
+- Module boundaries.
+- Data flow.
+- API contracts.
+- Database changes.
+- Service dependencies.
+- UI structure.
+- Error handling.
+- Testing strategy.
+
+### Step 5 — Implementation
+
+Implementasikan perubahan secara incremental.
+
+### Step 6 — Integration
+
+Pastikan modul terhubung dengan modul lain menggunakan shared contracts.
+
+### Step 7 — Validation
+
+Jalankan tests dan validasi hasil.
+
+### Step 8 — Documentation
+
+Perbarui dokumentasi arsitektur, API, data, dan cara penggunaan.
+
+### Step 9 — Release Readiness
+
+Laporkan apakah fitur benar-benar siap digunakan.
+
+## 10.2 Mandatory Module Completion Report
+
+Untuk setiap modul, hasilkan laporan:
+
+1. Module Objective.
+2. Existing Implementation.
+3. Identified Gaps.
+4. Proposed Architecture.
+5. Files to Create.
+6. Files to Modify.
+7. Database Changes.
+8. API Changes.
+9. UI/UX Changes.
+10. Calculation Logic.
+11. Integration Dependencies.
+12. Security Considerations.
+13. Testing Results.
+14. Known Limitations.
+15. Deployment Requirements.
+16. Acceptance Criteria.
+17. Completion Status.
+
+## 10.3 Completion Classification
+
+Gunakan status:
+
+- NOT STARTED.
+- AUDITED.
+- PLANNED.
+- IN DEVELOPMENT.
+- IMPLEMENTED.
+- TESTING.
+- VERIFIED.
+- BLOCKED.
+
+Jangan menggunakan status VERIFIED tanpa bukti pengujian yang sesuai.
+
+---
+
+# PART XI — FINAL PRODUCT ACCEPTANCE CRITERIA
+
+WealthRio dinyatakan berhasil berkembang apabila:
+
+1. Seluruh 12 core modules memiliki implementasi yang jelas.
+2. Seluruh submodul memiliki status dan backlog.
+3. Delapan innovative features memiliki architecture dan implementation plan.
+4. Tidak ada perhitungan finansial yang tidak memiliki metodologi.
+5. Data memiliki source provenance.
+6. Backtesting memiliki kontrol bias.
+7. Quant research reproducible.
+8. Valuation memiliki model dan asumsi yang transparan.
+9. Portfolio dan risk saling terintegrasi.
+10. AI memberikan evidence dan citation.
+11. Seluruh modul memiliki error handling.
+12. Security dan workspace isolation tervalidasi.
+13. Seluruh laporan menggunakan data konsisten.
+14. Pengguna dapat menelusuri sumber setiap angka.
+15. Fitur dapat digunakan pada environment production sesuai deployment architecture.
+16. Perubahan tidak merusak fungsi existing.
+
+---
+
+# PART XII — FINAL INSTRUCTION
+
+Mulai dengan melakukan comprehensive audit terhadap repository WealthRio yang sedang digunakan.
+
+Jangan langsung membuat seluruh fitur sekaligus.
+
+Prioritaskan arsitektur yang konsisten, integrasi data, akurasi perhitungan, keamanan, dan stabilitas sistem.
+
+Buat satu master implementation matrix yang memetakan:
+
+- 12 Core Modules.
+- Seluruh Submodules.
+- 8 Innovative Features.
+- Existing Repository Components.
+- Database Dependencies.
+- API Dependencies.
+- Calculation Engines.
+- Cross-module Dependencies.
+- Development Status.
+- Priority.
+- Acceptance Criteria.
+
+Setelah itu, berikan rekomendasi urutan implementasi yang paling efisien berdasarkan dependency dan business impact.
+
+Kerjakan secara modular, tetapi pastikan seluruh sistem dirancang sebagai satu integrated investment intelligence ecosystem.
+
+**Ultimate Product Vision:**
+
+WealthRio harus berkembang menjadi platform yang memungkinkan seorang investor atau financial analyst melakukan research, financial modeling, valuation, quantitative analysis, strategy development, portfolio construction, risk monitoring, dan investment decision-making secara terintegrasi, evidence-based, reproducible, dan auditable.
+
+**Build a system that explains not only what happened, but why it happened, what could happen next, what risks are involved, and what decisions deserve further consideration.**

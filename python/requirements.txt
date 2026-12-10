@@ -1,0 +1,8 @@
+# WealthTerminal Active Python Quant CLI Engine (python/*.py)
+# The active Node -> Python subprocess engine (quant_cli.py, engine_v2.py,
+# analytics_v2.py, indicators.py, data_pipeline.py, dsl_evaluator.py,
+# quant_intelligence.py, backtester.py) uses Python >= 3.10 standard library only
+# (json, math, statistics, datetime, collections, random, csv, bisect, itertools)
+# for zero-overhead startup and deterministic execution in Cloud Run / AI Studio containers.
+#
+# For the optional standalone FastAPI microservice wrapper, see backend_quant/requirements.txt.

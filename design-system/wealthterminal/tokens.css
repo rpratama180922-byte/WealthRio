@@ -1,0 +1,229 @@
+/* ==========================================================================
+   WealthTerminal Design System — 3-Layer Token Architecture (tokens.css)
+   Aligned 1:1 with src/index.css (Layer 1 Primitives -> Layer 2 Semantic -> Layer 3 Component)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   LAYER 1: PRIMITIVE TOKENS (Raw Palette, Spacing, Radius, Typography, Motion)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Fonts */
+  --wt-prim-font-heading: 'Poppins', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --wt-prim-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --wt-prim-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Slate Neutral Scale */
+  --wt-prim-white: #FFFFFF;
+  --wt-prim-slate-50: #F5F7FA;
+  --wt-prim-slate-100: #F1F5F9;
+  --wt-prim-slate-200: #E2E7F0;
+  --wt-prim-slate-300: #CBD5E1;
+  --wt-prim-slate-400: #94A3B8;
+  --wt-prim-slate-500: #64748B;
+  --wt-prim-slate-600: #475569;
+  --wt-prim-slate-800: #273449;
+  --wt-prim-slate-850: #1B273B;
+  --wt-prim-slate-900: #151F30;
+  --wt-prim-slate-950: #111827;
+  --wt-prim-navy-980: #0B1120;
+  --wt-prim-ink-950: #0F172A;
+  --wt-prim-ink-100: #E5E7EB;
+  --wt-prim-border-dark-strong: #364763;
+
+  /* Brand & Semantic Palette */
+  --wt-prim-blue-400: #60A5FA;
+  --wt-prim-blue-600: #2563EB;
+  --wt-prim-blue-700: #1D4ED8;
+  --wt-prim-indigo-400: #8D9BFF;
+  --wt-prim-indigo-500: #4F5FEF;
+  --wt-prim-indigo-700: #3744D6;
+  --wt-prim-cyan-400: #22D3EE;
+  --wt-prim-cyan-600: #0E7490;
+  --wt-prim-green-500: #22C55E;
+  --wt-prim-green-800: #166534;
+  --wt-prim-red-400: #F87171;
+  --wt-prim-red-600: #DC2626;
+  --wt-prim-amber-500: #F59E0B;
+  --wt-prim-amber-600: #D97706;
+
+  /* Spacing & Radius Primitives */
+  --wt-prim-space-1: 0.25rem;
+  --wt-prim-space-2: 0.5rem;
+  --wt-prim-space-3: 0.75rem;
+  --wt-prim-space-4: 1rem;
+  --wt-prim-space-6: 1.5rem;
+  --wt-prim-radius-sm: 0.375rem;
+  --wt-prim-radius-md: 0.5rem;
+  --wt-prim-radius-lg: 0.75rem;
+
+  /* Motion Primitives */
+  --wt-prim-duration-fast: 150ms;
+  --wt-prim-duration-base: 200ms;
+  --wt-prim-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* --------------------------------------------------------------------------
+     LAYER 2: SEMANTIC TOKENS — LIGHT THEME (:root)
+     -------------------------------------------------------------------------- */
+  color-scheme: light;
+  --wt-bg: var(--wt-prim-slate-50);
+  --wt-navy: var(--wt-prim-white);
+  --wt-surface: var(--wt-prim-white);
+  --wt-elevated: var(--wt-prim-slate-100);
+  --wt-blue: var(--wt-prim-blue-600);
+  --wt-blue-fill: var(--wt-prim-blue-600);
+  --wt-blue-hover: var(--wt-prim-blue-700);
+  --wt-accent-text: var(--wt-prim-indigo-700);
+  --wt-accent-solid: var(--wt-prim-indigo-500);
+  --wt-cyan: var(--wt-prim-cyan-600);
+  --wt-positive: var(--wt-prim-green-800);
+  --wt-negative: var(--wt-prim-red-600);
+  --wt-warning: var(--wt-prim-amber-600);
+  --wt-neutral: var(--wt-prim-slate-500);
+  --wt-text: var(--wt-prim-ink-950);
+  --wt-muted: var(--wt-prim-slate-600);
+  --wt-border: var(--wt-prim-slate-200);
+  --wt-border-strong: var(--wt-prim-slate-300);
+
+  /* Glass & Ambient Surfaces */
+  --wt-glass-bg: rgba(255, 255, 255, 0.92);
+  --wt-glass-strong: rgba(255, 255, 255, 0.97);
+  --wt-glass-rail: rgba(255, 255, 255, 0.94);
+  --wt-glass-border: var(--wt-border);
+  --wt-glass-shadow: 0 4px 18px -10px rgba(15, 23, 42, 0.06);
+
+  /* Global Density & Scale Defaults (Institutional Compact Baseline) */
+  --density-scale: 0.86;
+  --font-scale: 1;
+  --spacing-unit: var(--wt-prim-space-1);
+  --card-padding: var(--wt-prim-space-3);
+  --section-header-py: var(--wt-prim-space-2);
+  --table-row-height: 2rem;
+  --table-cell-px: 0.625rem;
+  --table-cell-py: 0.375rem;
+  --control-height: 1.875rem;
+  --panel-radius: var(--wt-prim-radius-md);
+
+  /* --------------------------------------------------------------------------
+     LAYER 3: COMPONENT TOKENS (Strictly Referencing Layer 2 Semantic Tokens)
+     -------------------------------------------------------------------------- */
+  --wt-btn-h: var(--control-height);
+  --wt-btn-radius: var(--wt-prim-radius-sm);
+  --wt-btn-px: 0.75rem;
+  --wt-btn-primary-bg: var(--wt-blue-fill);
+  --wt-btn-primary-bg-hover: var(--wt-blue-hover);
+  --wt-btn-primary-fg: var(--wt-prim-white);
+  --wt-btn-secondary-bg: var(--wt-elevated);
+  --wt-btn-secondary-border: var(--wt-border);
+  --wt-btn-secondary-fg: var(--wt-text);
+
+  --wt-input-h: var(--control-height);
+  --wt-input-bg: var(--wt-elevated);
+  --wt-input-border: var(--wt-border);
+  --wt-input-border-hover: var(--wt-border-strong);
+  --wt-input-border-focus: var(--wt-blue);
+  --wt-input-radius: var(--wt-prim-radius-sm);
+
+  --wt-card-bg: var(--wt-surface);
+  --wt-card-border: var(--wt-border);
+  --wt-card-pad: var(--card-padding);
+  --wt-card-radius: var(--panel-radius);
+
+  --wt-sidebar-w: 15.5rem;
+  --wt-header-h: 3.5rem;
+  --wt-table-head-bg: var(--wt-elevated);
+  --wt-table-row-h: var(--table-row-height);
+  --wt-table-cell-px: var(--table-cell-px);
+  --wt-table-cell-py: var(--table-cell-py);
+}
+
+/* --------------------------------------------------------------------------
+   LAYER 2 OVERRIDES — DARK THEME (.dark / html.dark)
+   -------------------------------------------------------------------------- */
+.dark,
+html.dark {
+  color-scheme: dark;
+  --wt-bg: var(--wt-prim-navy-980);
+  --wt-navy: var(--wt-prim-slate-950);
+  --wt-surface: var(--wt-prim-slate-900);
+  --wt-elevated: var(--wt-prim-slate-850);
+  --wt-blue: var(--wt-prim-blue-400);
+  --wt-blue-fill: var(--wt-prim-blue-600);
+  --wt-blue-hover: var(--wt-prim-blue-700);
+  --wt-accent-text: var(--wt-prim-indigo-400);
+  --wt-accent-solid: var(--wt-prim-indigo-500);
+  --wt-cyan: var(--wt-prim-cyan-400);
+  --wt-positive: var(--wt-prim-green-500);
+  --wt-negative: var(--wt-prim-red-400);
+  --wt-warning: var(--wt-prim-amber-500);
+  --wt-neutral: var(--wt-prim-slate-400);
+  --wt-text: var(--wt-prim-ink-100);
+  --wt-muted: var(--wt-prim-slate-400);
+  --wt-border: var(--wt-prim-slate-800);
+  --wt-border-strong: var(--wt-prim-border-dark-strong);
+
+  --wt-glass-bg: rgba(21, 31, 48, 0.88);
+  --wt-glass-strong: rgba(17, 24, 39, 0.96);
+  --wt-glass-rail: rgba(17, 24, 39, 0.94);
+  --wt-glass-border: var(--wt-border);
+  --wt-glass-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   DENSITY & FONT SCALE VARIANTS (1:1 with src/index.css)
+   -------------------------------------------------------------------------- */
+html[data-density="compact"] {
+  --density-scale: 0.85;
+  --spacing-unit: 0.25rem;
+  --card-padding: 0.625rem;
+  --section-header-py: 0.4375rem;
+  --table-row-height: 1.875rem;
+  --table-cell-px: 0.5625rem;
+  --table-cell-py: 0.3125rem;
+  --control-height: 1.75rem;
+}
+
+html[data-density="default"] {
+  --density-scale: 1;
+  --spacing-unit: 0.3125rem;
+  --card-padding: 0.875rem;
+  --section-header-py: 0.625rem;
+  --table-row-height: 2.375rem;
+  --table-cell-px: 0.75rem;
+  --table-cell-py: 0.5rem;
+  --control-height: 2rem;
+}
+
+html[data-density="comfortable"] {
+  --density-scale: 1.15;
+  --spacing-unit: 0.375rem;
+  --card-padding: 1.125rem;
+  --section-header-py: 0.75rem;
+  --table-row-height: 2.875rem;
+  --table-cell-px: 0.875rem;
+  --table-cell-py: 0.6875rem;
+  --control-height: 2.25rem;
+}
+
+html[data-font-scale="small"] {
+  --font-scale: 0.92;
+  font-size: 14.5px;
+}
+
+html[data-font-scale="medium"] {
+  --font-scale: 1;
+  font-size: 16px;
+}
+
+html[data-font-scale="large"] {
+  --font-scale: 1.08;
+  font-size: 17.2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

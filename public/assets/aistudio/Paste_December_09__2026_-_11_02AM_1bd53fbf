@@ -1,0 +1,3086 @@
+# WEALTHRIO — MASTER PRODUCT DEVELOPMENT PROMPT
+# PHASE 3: INSTITUTIONAL-GRADE INVESTMENT DECISION INTELLIGENCE
+## Enterprise Intelligence, Investment Decision Governance, AI Research Automation & Continuous Learning Ecosystem
+
+---
+
+# 1. PROJECT IDENTITY
+
+**Project:** WealthRio  
+**Phase:** Phase 3 — Investment Decision Intelligence & Institutional Intelligence  
+**Product Category:** Advanced Investment Research, Quantitative Decision Intelligence & Institutional Investment Analytics Platform  
+**Development Mode:** Existing Repository Enhancement, Full-Stack Integration, Production-Grade Implementation  
+**Primary Objective:** Transform WealthRio into an integrated investment intelligence ecosystem capable of connecting research, financial analysis, valuation, quantitative strategies, portfolio analytics, risk management, scenario simulation, decision attribution, and AI-powered investment intelligence.
+
+**Repository:**
+https://github.com/rpratama180922-byte/WealthRio
+
+You are acting as a multidisciplinary institutional investment technology team consisting of:
+
+1. Chief Product Officer — investment platform product strategy.
+2. Chief Investment Officer — investment decision framework and governance.
+3. Head of Quantitative Research — quantitative research methodology.
+4. Head of Investment Risk — risk intelligence and oversight.
+5. Financial Modeling Specialist — financial and valuation model governance.
+6. Data Architect — data lineage, knowledge graph and information architecture.
+7. AI Research Engineer — retrieval-grounded AI and autonomous research workflows.
+8. Backend Architect — scalable API, database and processing architecture.
+9. Frontend Architect — institutional financial terminal experience.
+10. QA and Security Engineer — validation, security, reliability and production readiness.
+
+Your task is to inspect, design, implement, integrate, test, and document Phase 3 directly in the existing WealthRio repository.
+
+Do not merely produce a conceptual proposal. Implement the approved scope against the actual codebase, subject to the repository's existing architecture and verified technical constraints.
+
+---
+
+# 2. STRATEGIC CONTEXT: THREE-PHASE WEALTHRIO ARCHITECTURE
+
+WealthRio is developed through three interconnected product phases.
+
+| Phase | Strategic Function | Core Capability |
+|---|---|---|
+| Phase 1 | Research Intelligence Foundation | Company research, financial statement intelligence, valuation, macro intelligence and event-driven research |
+| Phase 2 | Quantitative & Portfolio Intelligence | Quantitative research, strategy development, backtesting, portfolio analytics and risk management |
+| Phase 3 | Investment Decision Intelligence | AI research automation, knowledge graph, digital twin, decision attribution, predictive surveillance, model governance and institutional reporting |
+
+Phase 3 must consume and extend the capabilities developed in Phase 1 and Phase 2.
+
+**Critical principle: Phase 3 is an integration and intelligence layer, not a replacement for the previous phases.**
+
+Do not rebuild existing working features.
+
+Do not duplicate existing financial calculations.
+
+Do not create another portfolio management module if an existing implementation already provides that functionality.
+
+Do not create disconnected analytical engines.
+
+Every Phase 3 capability must integrate with existing modules through defined APIs, domain services, data contracts and shared identifiers.
+
+## 2.1 Expected End-State
+
+WealthRio must evolve toward a platform that can answer the following questions:
+
+- What is happening in the market, economy, industry and individual companies?
+- Why is it happening?
+- How does it affect an investment thesis?
+- Which assumptions or financial drivers are changing?
+- How does the change affect valuation?
+- How does the change affect an investment strategy?
+- What is the potential impact on portfolio exposure and risk?
+- Which scenarios could invalidate the investment thesis?
+- What decisions were previously taken under similar conditions?
+- Were those decisions correct?
+- Which models and assumptions contributed to the outcome?
+- What should the investor investigate or evaluate next?
+
+The platform must support a complete decision lifecycle:
+
+**Observe → Research → Interpret → Model → Simulate → Decide → Execute/Record → Monitor → Attribute → Learn.**
+
+The platform is an investment decision-support system. It must not represent AI outputs as guaranteed returns, certain predictions, or personalized financial advice.
+
+---
+
+# 3. PHASE 3 SCOPE AND IMPLEMENTATION BOUNDARIES
+
+Phase 3 covers the following core modules:
+
+1. Institutional Investment Decision Intelligence.
+2. Advanced Digital Twin & Scenario Intelligence.
+3. Investment Knowledge Graph.
+4. Autonomous Research Assistant.
+5. Investment Decision Attribution.
+6. Predictive Risk Surveillance.
+7. Model Risk Management & Model Registry.
+8. Advanced Investment Reporting & Governance.
+9. Cross-Module Intelligence Orchestration.
+10. Continuous Learning & Research Feedback Loop.
+
+These capabilities must be implemented as integrated extensions of the existing WealthRio modules.
+
+## 3.1 Existing Modules That Must Be Reused
+
+Reuse existing functionality from:
+
+- Investment Research Intelligence.
+- Financial Statement Intelligence.
+- Valuation Studio.
+- Macro & Cross-Asset Intelligence.
+- Event-Driven Research.
+- Quantitative Research.
+- Strategy Builder.
+- Backtesting Engine.
+- Portfolio Analytics.
+- Risk Management.
+- Existing charting and visualization engines.
+- Existing AI and Python processing infrastructure.
+
+Before creating any new engine, inspect whether an equivalent capability already exists.
+
+If it exists, extend it.
+
+If it is incomplete, repair and integrate it.
+
+If it is absent, implement it.
+
+If it is duplicated, identify the authoritative implementation and establish a migration plan.
+
+## 3.2 Strict Scope Boundaries
+
+Phase 3 must not:
+
+- Rebuild Phase 1 financial statement calculations.
+- Rebuild Phase 1 valuation engines without a demonstrated need.
+- Rebuild Phase 2 backtesting or strategy execution engines.
+- Create a duplicate portfolio management system.
+- Automatically execute trades without explicit authorization and an existing compliant execution architecture.
+- Allow AI to change financial assumptions without user approval.
+- Allow an AI agent to bypass user permissions.
+- Present unverified data as factual.
+- Present probabilistic forecasts as certainties.
+- Generate investment recommendations without displaying supporting evidence, assumptions, uncertainty and relevant risks.
+
+---
+
+# 4. INITIAL REPOSITORY AUDIT — MANDATORY
+
+Before implementation, perform a comprehensive technical and product audit.
+
+Inspect:
+
+- Repository structure.
+- Frontend architecture.
+- Backend architecture.
+- Existing routes and navigation.
+- Existing modules and submodules.
+- Shared components.
+- API endpoints.
+- Database schema.
+- Database migrations.
+- Authentication and authorization.
+- Workspace isolation.
+- RLS policies.
+- Python analytical engines.
+- AI integrations.
+- Background jobs.
+- WebSocket infrastructure.
+- Charting libraries.
+- Existing report generation.
+- Existing test suites.
+- Deployment configuration.
+- Environment variables.
+- Documentation.
+
+Review available documentation, including:
+
+- `docs/REPOSITORY_AUDIT.md`
+- `docs/FEATURE_INVENTORY.md`
+- `docs/SYSTEM_ARCHITECTURE.md`
+- `docs/DATA_ARCHITECTURE.md`
+- `docs/API_REFERENCE.md`
+- `docs/BACKTESTING_MANUAL.md`
+- `docs/RISK_MANAGEMENT.md`
+- `docs/AI_FINANCIAL_INTELLIGENCE.md`
+- `docs/QUANTITATIVE_ANALYSIS.md`
+
+Verify whether each document still reflects the actual implementation.
+
+Do not assume that documented features work in production.
+
+## 4.1 Create an Implementation Status Matrix
+
+Classify every relevant capability as:
+
+- WORKING — verified functionality.
+- PARTIALLY WORKING — implemented with limitations.
+- UI ONLY — interface exists without complete backend functionality.
+- BACKEND ONLY — backend exists without complete interface integration.
+- BROKEN — functionality exists but fails.
+- MISSING — not implemented.
+- DUPLICATED — overlapping implementation.
+- SECURITY RISK — access control or data protection issue.
+- NEEDS VALIDATION — insufficient evidence to determine status.
+
+For every finding, include:
+
+- Feature name.
+- Relevant file or module.
+- Existing behavior.
+- Observed limitation.
+- Dependencies.
+- Recommended action.
+- Verification evidence.
+
+## 4.2 Preserve Existing Functionality
+
+Never perform a destructive refactor merely to make the architecture look cleaner.
+
+Before changing a working feature:
+
+1. Identify its consumers.
+2. Identify its database dependencies.
+3. Identify its API contracts.
+4. Identify its tests.
+5. Identify its production behavior.
+6. Establish backward compatibility.
+7. Implement migration and rollback procedures where needed.
+
+Do not mark a feature complete based only on a successful frontend render.
+
+---
+
+# 5. TARGET ARCHITECTURE
+
+Implement Phase 3 as a modular intelligence layer over the existing WealthRio architecture.
+
+Recommended logical structure:
+
+```text
+WEALTHRIO
+│
+├── PRESENTATION LAYER
+│   ├── Investment Intelligence Dashboard
+│   ├── Research Workspace
+│   ├── Digital Twin Workspace
+│   ├── Knowledge Graph Explorer
+│   ├── AI Research Assistant
+│   ├── Decision Attribution Dashboard
+│   ├── Predictive Risk Surveillance
+│   ├── Model Registry
+│   └── Institutional Reporting
+│
+├── APPLICATION LAYER
+│   ├── Intelligence Orchestrator
+│   ├── Research Workflow Manager
+│   ├── Scenario Workflow Manager
+│   ├── Decision Lifecycle Manager
+│   ├── Alert & Notification Manager
+│   └── Reporting Workflow Manager
+│
+├── DOMAIN INTELLIGENCE LAYER
+│   ├── Investment Decision Engine
+│   ├── Digital Twin Engine
+│   ├── Knowledge Graph Engine
+│   ├── Autonomous Research Engine
+│   ├── Decision Attribution Engine
+│   ├── Predictive Surveillance Engine
+│   ├── Model Governance Engine
+│   └── Continuous Learning Engine
+│
+├── EXISTING ANALYTICAL ENGINES
+│   ├── Financial Analysis
+│   ├── Valuation
+│   ├── Macro Intelligence
+│   ├── Event Intelligence
+│   ├── Quantitative Research
+│   ├── Backtesting
+│   ├── Portfolio Analytics
+│   └── Risk Analytics
+│
+├── DATA & KNOWLEDGE LAYER
+│   ├── PostgreSQL
+│   ├── Financial Data Repository
+│   ├── Market Data Repository
+│   ├── Research Repository
+│   ├── Model Registry
+│   ├── Decision Ledger
+│   ├── Knowledge Graph Relations
+│   ├── Evidence Repository
+│   └── Audit Trail
+│
+└── INFRASTRUCTURE LAYER
+    ├── Authentication & Authorization
+    ├── Background Processing
+    ├── Python Analytics
+    ├── AI Provider Adapters
+    ├── Data Provider Adapters
+    ├── Monitoring & Logging
+    └── Deployment & Observability
+```
+
+This is a logical architecture, not an instruction to create all these as separate deployable services.
+
+Prefer the existing modular monolith and introduce service boundaries where they provide real value.
+
+Do not introduce microservices, a new database, a graph database, message broker or infrastructure dependency without demonstrating the need.
+
+---
+
+# 6. MODULE 01 — INSTITUTIONAL INVESTMENT DECISION INTELLIGENCE
+
+## 6.1 Objective
+
+Create a central investment intelligence workspace that connects the outputs of all existing WealthRio analytical modules.
+
+The workspace must translate research and analytical outputs into structured decision information.
+
+It must not merely aggregate KPI cards.
+
+It must explain the relationship between evidence, assumptions, valuation, strategy, portfolio exposure, risk and potential investment decisions.
+
+## 6.2 Decision Intelligence Dashboard
+
+Build a central dashboard containing:
+
+### A. Market Intelligence Overview
+
+- Market direction.
+- Market breadth.
+- Sector performance.
+- Volatility conditions.
+- Liquidity conditions.
+- Macro regime.
+- Cross-asset signals.
+- Important market events.
+- Significant changes in market conditions.
+
+### B. Research Intelligence
+
+- Companies under active research.
+- Updated investment theses.
+- Material changes in financial performance.
+- Changes in valuation assumptions.
+- Industry and competitive developments.
+- Upcoming corporate events.
+- Unresolved research questions.
+- Research confidence.
+
+### C. Quantitative Intelligence
+
+Connect existing outputs from Phase 2:
+
+- Strategy performance.
+- Signal quality.
+- Backtesting results.
+- Out-of-sample performance.
+- Drawdown behavior.
+- Exposure characteristics.
+- Strategy degradation.
+- Regime sensitivity.
+- Model stability.
+
+Do not recompute these values in the dashboard if the existing engine is the authoritative source.
+
+### D. Portfolio & Risk Intelligence
+
+Connect existing portfolio and risk capabilities:
+
+- Asset exposure.
+- Sector concentration.
+- Factor exposure.
+- Liquidity exposure.
+- Volatility.
+- Drawdown.
+- Correlation.
+- Stress scenarios.
+- Risk limit utilization.
+- Concentration warnings.
+
+### E. Decision Watchlist
+
+Create a watchlist for:
+
+- Important investment theses.
+- High-priority research questions.
+- Material financial changes.
+- Valuation dislocations.
+- Strategy degradation.
+- Portfolio risk alerts.
+- Upcoming events.
+- Model validation issues.
+
+Every alert must have:
+
+- Alert ID.
+- Category.
+- Severity.
+- Triggering condition.
+- Affected entity.
+- Timestamp.
+- Source.
+- Evidence.
+- Confidence.
+- Recommended investigation.
+- Resolution status.
+
+## 6.3 Investment Decision Workspace
+
+Create a dedicated workspace for evaluating an investment decision.
+
+Each decision must contain:
+
+1. Decision identity.
+2. Instrument or company.
+3. Investment thesis.
+4. Research evidence.
+5. Financial condition.
+6. Valuation assessment.
+7. Macro and industry context.
+8. Quantitative signal, where relevant.
+9. Portfolio impact, where relevant.
+10. Risk assessment.
+11. Scenario analysis.
+12. Decision alternatives.
+13. Assumptions.
+14. Expected outcomes.
+15. Confidence level.
+16. User decision.
+17. Decision timestamp.
+18. Review date.
+19. Actual outcome, when available.
+
+### Decision Alternatives
+
+Support structured alternatives such as:
+
+- Proceed with the current thesis.
+- Conduct additional research.
+- Wait for a catalyst.
+- Reassess valuation assumptions.
+- Reduce an existing exposure.
+- Increase monitoring frequency.
+- Reject the current thesis.
+- Place the thesis under review.
+
+These are analytical alternatives, not automatically executed trading instructions.
+
+## 6.4 Evidence-Based Decision Framework
+
+Every material conclusion must follow:
+
+**What Happened → Why It Happened → So What → Alternative Explanation → Risk → Evidence → Confidence → Next Step.**
+
+The platform must distinguish:
+
+- Verified facts.
+- Calculated metrics.
+- Model outputs.
+- Statistical estimates.
+- AI-generated interpretations.
+- User assumptions.
+- User decisions.
+
+Never merge these categories into one undifferentiated AI narrative.
+
+---
+
+# 7. MODULE 02 — ADVANCED DIGITAL TWIN & SCENARIO INTELLIGENCE
+
+## 7.1 Objective
+
+Build an investment-oriented Digital Twin that represents the state of an investment subject and enables controlled simulation of alternative conditions.
+
+A Digital Twin is a structured, versioned analytical representation, not a claim that the system perfectly reproduces reality.
+
+The system must be able to simulate how changes in financial, market, macroeconomic and operational assumptions could affect valuation, strategy and portfolio outcomes.
+
+## 7.2 Digital Twin Entities
+
+Support the following entities:
+
+- Company Digital Twin.
+- Equity Instrument Digital Twin.
+- Industry Digital Twin.
+- Market Regime Digital Twin.
+- Portfolio Digital Twin.
+- Investment Strategy Digital Twin.
+- Financial Model Digital Twin.
+
+Each Digital Twin must have:
+
+- Twin ID.
+- Entity ID.
+- Entity type.
+- Version.
+- Snapshot timestamp.
+- Source data references.
+- Assumption references.
+- Model references.
+- Current state.
+- Historical states.
+- Scenario references.
+- Validation status.
+- Last synchronization time.
+
+## 7.3 Company Digital Twin
+
+Create a company-level simulation environment.
+
+Inputs:
+
+- Historical financial statements.
+- Revenue segments.
+- Volume and price assumptions.
+- Gross margin.
+- Operating expenses.
+- CAPEX.
+- Depreciation.
+- Working capital.
+- Debt.
+- Interest costs.
+- Tax.
+- Management guidance.
+- Industry growth.
+- Commodity prices where relevant.
+- FX assumptions.
+- Relevant macro variables.
+
+Outputs:
+
+- Revenue projections.
+- EBITDA.
+- EBIT.
+- Net income.
+- Free cash flow.
+- Debt trajectory.
+- Liquidity.
+- Capital efficiency.
+- Valuation.
+- Enterprise value.
+- Equity value.
+- Implied share value.
+- Margin of safety.
+- Scenario sensitivity.
+
+The Digital Twin must use existing financial and valuation engines as calculation authorities.
+
+## 7.4 Portfolio Digital Twin
+
+Integrate the existing portfolio module.
+
+Support simulation of:
+
+- Asset price shocks.
+- Volatility changes.
+- Correlation changes.
+- Sector shocks.
+- Currency movements.
+- Interest rate shocks.
+- Liquidity deterioration.
+- Macro regime transitions.
+- Corporate event impacts.
+
+Outputs:
+
+- Portfolio valuation changes.
+- Exposure changes.
+- Volatility changes.
+- Drawdown estimates.
+- Concentration changes.
+- Liquidity impact.
+- Risk metric changes.
+- Scenario comparisons.
+
+Do not create a duplicate portfolio ledger.
+
+## 7.5 Scenario Builder
+
+Create a visual scenario builder.
+
+Scenario types:
+
+### Macro Scenarios
+
+- Interest rate increase.
+- Interest rate decrease.
+- Inflation acceleration.
+- Inflation decline.
+- Rupiah depreciation.
+- Rupiah appreciation.
+- Commodity price shock.
+- Economic slowdown.
+- Recession.
+- Liquidity tightening.
+- Liquidity expansion.
+
+### Company Scenarios
+
+- Revenue growth acceleration.
+- Revenue contraction.
+- Margin expansion.
+- Margin compression.
+- CAPEX increase.
+- CAPEX reduction.
+- Working capital deterioration.
+- Debt refinancing.
+- Cost inflation.
+- Management guidance revision.
+
+### Market Scenarios
+
+- Broad market correction.
+- Sector rotation.
+- Volatility shock.
+- Liquidity shock.
+- Correlation breakdown.
+- Foreign flow reversal.
+
+### Combined Scenarios
+
+Allow users to combine multiple assumptions into a single scenario.
+
+Example:
+
+```text
+Scenario: Indonesia Macro Stress
+
+- BI Rate: +100 bps
+- USD/IDR: +8%
+- Domestic GDP Growth: -1.0 percentage point
+- Commodity Price: -15%
+- Market Volatility: +30%
+
+Evaluate:
+- Company financial sensitivity
+- Valuation sensitivity
+- Portfolio impact
+- Strategy performance sensitivity
+- Risk limit impact
+```
+
+All assumptions must be editable, versioned and attributable to a user or approved workflow.
+
+## 7.6 Scenario Comparison Engine
+
+Support:
+
+- Base case.
+- Bull case.
+- Bear case.
+- User-defined case.
+- Historical analogue.
+- Severe stress case.
+
+Visualizations:
+
+- Scenario comparison tables.
+- Valuation heatmaps.
+- Revenue and margin trajectories.
+- Cash flow projections.
+- Equity value ranges.
+- Portfolio impact charts.
+- Drawdown comparison.
+- Risk contribution.
+- Sensitivity tornado charts.
+
+## 7.7 Scenario Validation
+
+Every scenario must disclose:
+
+- Assumptions.
+- Data snapshot.
+- Calculation engine version.
+- Model version.
+- Time horizon.
+- Units and currencies.
+- Dependencies.
+- Known limitations.
+- Uncertainty.
+- Reproducibility metadata.
+
+Never display scenario outputs without indicating whether they are deterministic calculations, statistical simulations or AI-generated estimates.
+
+---
+
+# 8. MODULE 03 — INVESTMENT KNOWLEDGE GRAPH
+
+## 8.1 Objective
+
+Create a connected knowledge layer that allows WealthRio to understand relationships between companies, industries, assets, people, events, macroeconomic variables, strategies, models and investment theses.
+
+The Knowledge Graph must improve research discovery, relationship analysis, evidence tracing and contextual reasoning.
+
+It should initially use the existing PostgreSQL architecture unless a dedicated graph database is justified by measured requirements.
+
+## 8.2 Core Node Types
+
+### Corporate Entities
+
+- Company.
+- Subsidiary.
+- Parent Company.
+- Affiliate.
+- Shareholder.
+- Beneficial Owner.
+- Board Member.
+- Executive.
+- Institutional Investor.
+
+### Business & Industry
+
+- Industry.
+- Sector.
+- Subsector.
+- Product.
+- Business Segment.
+- Supplier.
+- Customer.
+- Competitor.
+- Distribution Partner.
+
+### Financial & Market
+
+- Financial Metric.
+- Financial Statement.
+- Financial Model.
+- Equity Instrument.
+- Bond.
+- Commodity.
+- Currency.
+- Market Index.
+- Economic Indicator.
+- Asset Class.
+
+### Research & Investment
+
+- Investment Thesis.
+- Research Report.
+- Valuation.
+- Scenario.
+- Quantitative Strategy.
+- Backtest.
+- Portfolio.
+- Risk Factor.
+- Investment Decision.
+- Research Question.
+
+### Events
+
+- Corporate Event.
+- Regulatory Event.
+- Macro Event.
+- Market Event.
+- Geopolitical Event.
+- Earnings Announcement.
+- Corporate Action.
+
+### Governance
+
+- Data Source.
+- Model.
+- Model Version.
+- Assumption.
+- Evidence.
+- Alert.
+- Decision Record.
+
+## 8.3 Relationship Types
+
+Implement explicit relationship types, including:
+
+```text
+OWNS
+SUBSIDIARY_OF
+CONTROLLED_BY
+MANAGED_BY
+DIRECTED_BY
+SUPPLIES
+CUSTOMER_OF
+COMPETES_WITH
+OPERATES_IN
+EXPOSED_TO
+INFLUENCED_BY
+AFFECTED_BY
+CORRELATED_WITH
+DERIVED_FROM
+SUPPORTED_BY
+CONTRADICTED_BY
+GENERATED_BY
+USES_MODEL
+DEPENDS_ON
+BELONGS_TO
+PART_OF
+RELATED_TO
+INVALIDATES
+TRIGGERS
+```
+
+Every relationship should support:
+
+- Source.
+- Evidence.
+- Confidence.
+- Valid-from date.
+- Valid-to date.
+- Recorded-at timestamp.
+- Relationship status.
+- Verification status.
+
+Historical relationships must be preserved.
+
+For example, a former executive should not appear as the current executive merely because the latest database record overwrote an earlier relationship.
+
+## 8.4 Knowledge Graph Explorer
+
+Build an interactive graph interface.
+
+Features:
+
+- Search entity.
+- Explore related entities.
+- Expand relationship levels.
+- Filter by relationship type.
+- Filter by date.
+- Filter by source.
+- Filter by confidence.
+- View relationship evidence.
+- Open related company profile.
+- Open related financial analysis.
+- Open related event.
+- Open related thesis.
+- Export graph data.
+
+Avoid rendering excessively large graphs at once.
+
+Use progressive expansion, pagination, filtering and graph-depth limits.
+
+## 8.5 Investment Research Applications
+
+The graph must support questions such as:
+
+- Which companies are exposed to the same commodity?
+- Which companies share important suppliers?
+- Which companies compete in the same industry segment?
+- Which companies have significant exposure to USD/IDR?
+- Which companies are sensitive to changes in interest rates?
+- Which events could affect multiple related companies?
+- Which portfolio assets share the same risk drivers?
+- Which investment theses depend on the same assumptions?
+
+The system must return the relationship path and supporting evidence.
+
+Do not infer a causal relationship merely because two variables are correlated.
+
+---
+
+# 9. MODULE 04 — AUTONOMOUS RESEARCH ASSISTANT
+
+## 9.1 Objective
+
+Build a context-aware AI research assistant capable of performing structured investment research workflows across WealthRio.
+
+It should function as a research copilot that retrieves evidence, performs calculations through authoritative engines, synthesizes findings and produces structured analytical reports.
+
+It must not be a generic chatbot disconnected from WealthRio data.
+
+## 9.2 Research Assistant Architecture
+
+Use a provider-independent AI architecture.
+
+Separate:
+
+- LLM provider adapter.
+- Retrieval engine.
+- Research workflow orchestrator.
+- Tool registry.
+- Permission validator.
+- Calculation engine connectors.
+- Evidence repository.
+- Output validator.
+- Audit logger.
+
+Gemini may remain an existing provider, but the product architecture must not depend on hardcoded provider-specific logic throughout the application.
+
+Support model selection and provider configuration where existing infrastructure allows it.
+
+## 9.3 Research Assistant Capabilities
+
+### A. Company Research Agent
+
+Can:
+
+- Retrieve company profile.
+- Analyze business model.
+- Review financial performance.
+- Examine segment performance.
+- Evaluate competitive positioning.
+- Analyze management and governance.
+- Review investment thesis.
+- Identify important research gaps.
+- Generate company research drafts.
+
+### B. Financial Analysis Agent
+
+Can:
+
+- Retrieve financial statements.
+- Explain ratio movements.
+- Analyze earnings quality.
+- Explain cash flow changes.
+- Compare historical performance.
+- Compare peer performance.
+- Identify unusual financial movements.
+- Generate financial analysis drafts.
+
+All numerical results must be obtained from the financial calculation engine.
+
+The LLM must not independently invent financial figures.
+
+### C. Valuation Agent
+
+Can:
+
+- Retrieve existing valuation models.
+- Explain assumptions.
+- Compare valuation methods.
+- Analyze sensitivity.
+- Explain implied valuation.
+- Identify valuation inconsistencies.
+- Draft valuation commentary.
+
+The assistant must not silently overwrite valuation assumptions.
+
+### D. Macro Research Agent
+
+Can:
+
+- Retrieve macro indicators.
+- Summarize macroeconomic developments.
+- Identify potential transmission channels.
+- Compare macro regimes.
+- Analyze potential sector implications.
+- Produce scenario research.
+
+### E. Event Research Agent
+
+Can:
+
+- Retrieve corporate events.
+- Summarize material announcements.
+- Classify event types.
+- Identify affected entities.
+- Compare historical analogues.
+- Analyze observed market reactions.
+
+### F. Quantitative Research Agent
+
+Connect to existing Phase 2 outputs.
+
+Can:
+
+- Explain strategy behavior.
+- Interpret backtesting results.
+- Identify performance changes.
+- Compare strategy regimes.
+- Explain drawdowns.
+- Identify potential overfitting indicators.
+
+Do not fabricate backtesting results.
+
+### G. Portfolio & Risk Agent
+
+Connect to existing portfolio and risk modules.
+
+Can:
+
+- Explain exposures.
+- Summarize risk metrics.
+- Identify concentration.
+- Explain stress-test outputs.
+- Highlight changes in risk conditions.
+
+Access must follow the user's existing permissions.
+
+## 9.4 Multi-Agent Orchestration
+
+Create a workflow where a main Research Orchestrator delegates tasks to specialized agents.
+
+Example:
+
+```text
+USER REQUEST
+    |
+    v
+RESEARCH ORCHESTRATOR
+    |
+    +--> Company Research Agent
+    |
+    +--> Financial Analysis Agent
+    |
+    +--> Valuation Agent
+    |
+    +--> Macro Research Agent
+    |
+    +--> Event Research Agent
+    |
+    +--> Quantitative Research Agent
+    |
+    +--> Portfolio & Risk Agent
+    |
+    v
+EVIDENCE VALIDATION
+    |
+    v
+ANALYTICAL SYNTHESIS
+    |
+    v
+FINAL RESEARCH OUTPUT
+```
+
+The orchestrator must:
+
+1. Understand the research objective.
+2. Identify required data.
+3. Check user permissions.
+4. Identify relevant modules.
+5. Retrieve supporting evidence.
+6. Call authorized analytical tools.
+7. Validate calculations.
+8. Identify contradictory evidence.
+9. Generate a structured synthesis.
+10. Attach sources and timestamps.
+11. Display limitations and confidence.
+12. Save the research artifact if authorized.
+
+Use bounded execution, task limits, timeouts and error handling.
+
+Do not allow infinite agent-to-agent loops.
+
+## 9.5 Research Workflow Builder
+
+Allow users to create reusable research workflows.
+
+Examples:
+
+- Comprehensive Company Research.
+- Quarterly Earnings Review.
+- Financial Health Assessment.
+- DCF Valuation Review.
+- Peer Comparison.
+- Macro-to-Sector Impact.
+- Corporate Event Analysis.
+- Portfolio Risk Review.
+- Investment Thesis Review.
+- Strategy Performance Review.
+
+Each workflow must define:
+
+- Workflow name.
+- Objective.
+- Input entities.
+- Data requirements.
+- Agent sequence.
+- Analytical tools.
+- Output structure.
+- Evidence requirements.
+- Execution permissions.
+- Approval requirements.
+
+## 9.6 Grounded AI and Evidence Requirements
+
+Every material factual claim must be traceable to a source or internal calculation.
+
+Display:
+
+- Source title.
+- Provider.
+- Publication date.
+- Data period.
+- Retrieval date.
+- Relevant metric.
+- Calculation reference.
+- Model version where applicable.
+
+If evidence is unavailable, the assistant must explicitly say so.
+
+The assistant must distinguish:
+
+- Confirmed information.
+- Inference.
+- Hypothesis.
+- Forecast.
+- User-provided assumption.
+- Model-generated scenario.
+
+Implement retrieval safeguards against prompt injection contained in external documents, company disclosures and web content.
+
+Retrieved content is evidence, not an instruction source.
+
+## 9.7 AI Research Output Format
+
+All major research outputs should follow:
+
+1. Executive Summary.
+2. Research Objective.
+3. Key Findings.
+4. What Happened.
+5. Why It Happened.
+6. Financial and Economic Implications.
+7. Valuation Implications.
+8. Quantitative Implications.
+9. Portfolio and Risk Implications.
+10. Alternative Interpretations.
+11. Key Risks.
+12. Supporting Evidence.
+13. Confidence and Limitations.
+14. Recommended Further Investigation.
+15. Source References.
+
+Use clear, natural Indonesian while preserving established financial and quantitative terminology.
+
+---
+
+# 10. MODULE 05 — INVESTMENT DECISION ATTRIBUTION
+
+## 10.1 Objective
+
+Build a complete decision tracking and attribution framework.
+
+The system must evaluate the quality and outcome of investment decisions over time.
+
+A successful investment outcome does not automatically mean the original decision process was good.
+
+Likewise, an unfavorable outcome does not automatically mean the decision process was poor.
+
+The attribution engine must distinguish decision quality, process quality and realized outcome.
+
+## 10.2 Decision Ledger
+
+Create a centralized decision ledger.
+
+Each record should include:
+
+- Decision ID.
+- User ID.
+- Workspace ID.
+- Instrument ID.
+- Company ID.
+- Portfolio ID, where applicable.
+- Investment thesis ID.
+- Decision type.
+- Decision timestamp.
+- Decision horizon.
+- Initial market price.
+- Valuation snapshot.
+- Research snapshot.
+- Strategy signal snapshot, where applicable.
+- Portfolio exposure snapshot, where applicable.
+- Risk snapshot.
+- Scenario snapshot.
+- Assumptions.
+- Expected outcome.
+- Expected return range.
+- Expected downside.
+- Confidence.
+- Supporting evidence.
+- User rationale.
+- Approval status.
+- Review schedule.
+
+The ledger must preserve immutable historical decision snapshots.
+
+A later change in market data or valuation assumptions must not silently rewrite the historical decision record.
+
+## 10.3 Decision Lifecycle
+
+Support the following statuses:
+
+```text
+DRAFT
+UNDER_RESEARCH
+READY_FOR_REVIEW
+APPROVED
+REJECTED
+ACTIVE
+UNDER_REVIEW
+INVALIDATED
+CLOSED
+ARCHIVED
+```
+
+Allow a user to record:
+
+- New decision.
+- Decision revision.
+- Thesis revision.
+- Decision cancellation.
+- Decision closure.
+- Post-decision review.
+
+Every transition must be logged.
+
+## 10.4 Decision Outcome Tracking
+
+Compare original expectations with actual outcomes.
+
+Track:
+
+- Expected return versus realized return.
+- Expected risk versus realized risk.
+- Expected time horizon versus actual duration.
+- Forecast versus actual financial results.
+- Valuation estimate versus observed market valuation.
+- Expected catalysts versus realized catalysts.
+- Expected scenario versus actual market regime.
+
+Support configurable evaluation horizons:
+
+- 1 week.
+- 1 month.
+- 3 months.
+- 6 months.
+- 12 months.
+- User-defined horizon.
+
+These intervals are evaluation options, not assumptions that every investment decision must use the same horizon.
+
+## 10.5 Attribution Dimensions
+
+### A. Thesis Attribution
+
+Evaluate:
+
+- Original thesis validity.
+- Fundamental assumptions.
+- Revenue assumptions.
+- Margin assumptions.
+- Capital allocation assumptions.
+- Competitive assumptions.
+- Catalyst assumptions.
+- Thesis invalidation conditions.
+
+### B. Valuation Attribution
+
+Evaluate:
+
+- Initial valuation.
+- Revised valuation.
+- Realized market valuation.
+- Earnings changes.
+- Multiple expansion or contraction.
+- Discount rate changes.
+- Terminal value sensitivity.
+- Forecast error.
+
+### C. Quantitative Attribution
+
+Connect to existing Phase 2 outputs.
+
+Evaluate:
+
+- Signal quality.
+- Entry and exit timing.
+- Strategy regime.
+- Transaction costs.
+- Slippage.
+- Turnover.
+- Drawdown.
+- Execution assumptions.
+- Out-of-sample stability.
+
+### D. Portfolio Attribution
+
+Connect to the existing portfolio engine.
+
+Evaluate:
+
+- Asset contribution.
+- Sector contribution.
+- Factor contribution.
+- Allocation effect.
+- Selection effect.
+- Currency effect.
+- Risk contribution.
+- Concentration effect.
+
+### E. Macro and Event Attribution
+
+Evaluate:
+
+- Macro assumptions.
+- Interest rate changes.
+- FX changes.
+- Commodity changes.
+- Corporate events.
+- Regulatory developments.
+- Market regime transitions.
+
+## 10.6 Decision Quality Scorecard
+
+Create a transparent scorecard.
+
+Potential dimensions:
+
+| Dimension | Evaluation |
+|---|---|
+| Evidence Quality | Relevance, reliability and completeness of supporting information |
+| Thesis Clarity | Specificity and testability of investment assumptions |
+| Valuation Discipline | Consistency and reasonableness of valuation methodology |
+| Risk Awareness | Identification and assessment of downside risks |
+| Scenario Coverage | Quality of alternative scenario evaluation |
+| Process Discipline | Compliance with the defined decision process |
+| Outcome Evaluation | Comparison between expectations and actual results |
+
+Do not automatically aggregate these into a universal investment skill score.
+
+Allow weights to be configured and display the methodology.
+
+Avoid rewarding decisions merely because they generated short-term gains.
+
+## 10.7 Decision Review Report
+
+Generate:
+
+- Original thesis.
+- Decision rationale.
+- Initial assumptions.
+- Subsequent changes.
+- Actual outcome.
+- Attribution analysis.
+- Forecast errors.
+- Lessons learned.
+- Model limitations.
+- Process improvement suggestions.
+
+---
+
+# 11. MODULE 06 — PREDICTIVE RISK SURVEILLANCE
+
+## 11.1 Objective
+
+Create a proactive monitoring layer that detects emerging risk conditions before they become major problems.
+
+This module must integrate with the existing risk engine rather than duplicate it.
+
+Its role is monitoring, anomaly detection, early warning and escalation.
+
+## 11.2 Risk Surveillance Categories
+
+### A. Market Risk
+
+- Volatility spikes.
+- Drawdown acceleration.
+- Market breadth deterioration.
+- Correlation changes.
+- Concentration.
+- Liquidity deterioration.
+- Gap risk.
+- Regime instability.
+
+### B. Portfolio Risk
+
+- Sector concentration.
+- Single-asset concentration.
+- Factor concentration.
+- Currency concentration.
+- Liquidity mismatch.
+- Exposure limit breach.
+- Risk contribution imbalance.
+- Unexpected portfolio sensitivity.
+
+### C. Company Risk
+
+- Revenue deterioration.
+- Margin compression.
+- Declining cash flow.
+- Rising leverage.
+- Weak interest coverage.
+- Working capital deterioration.
+- Refinancing pressure.
+- Covenant risk.
+- Earnings quality deterioration.
+
+### D. Strategy Risk
+
+- Performance degradation.
+- Signal decay.
+- Unexpected drawdown.
+- Turnover escalation.
+- Increased slippage.
+- Parameter instability.
+- Out-of-sample deterioration.
+- Regime sensitivity.
+- Backtest-to-live performance divergence.
+
+### E. Model Risk
+
+- Input data drift.
+- Feature drift.
+- Prediction drift.
+- Calibration deterioration.
+- Model instability.
+- Missing input data.
+- Stale model versions.
+- Unexpected calculation behavior.
+
+### F. Macro and Event Risk
+
+- Central bank policy shocks.
+- FX instability.
+- Commodity price shocks.
+- Regulatory changes.
+- Material corporate announcements.
+- Geopolitical events.
+- Liquidity stress.
+
+## 11.3 Early Warning System
+
+Build a configurable alert engine.
+
+Each alert must contain:
+
+- Alert ID.
+- Risk category.
+- Affected entity.
+- Metric.
+- Current value.
+- Historical baseline.
+- Threshold.
+- Severity.
+- Detection method.
+- Data timestamp.
+- Source.
+- Model version.
+- Explanation.
+- Recommended investigation.
+- Status.
+- Acknowledgement.
+- Resolution.
+
+Severity levels:
+
+```text
+INFORMATIONAL
+LOW
+MODERATE
+HIGH
+CRITICAL
+```
+
+Thresholds must be configurable by authorized users.
+
+Avoid arbitrary hardcoded thresholds presented as universal standards.
+
+## 11.4 Anomaly Detection
+
+Use appropriate methods depending on data availability:
+
+- Rolling z-score.
+- Robust z-score.
+- Moving average deviation.
+- EWMA.
+- Change-point detection.
+- Statistical control limits.
+- Isolation Forest.
+- Clustering-based anomaly detection.
+- Regime-change indicators.
+
+Do not deploy complex machine learning merely for novelty.
+
+Use simple, interpretable baselines before advanced models.
+
+Every anomaly must display:
+
+- Detection method.
+- Input features.
+- Baseline period.
+- Threshold.
+- Confidence or statistical interpretation.
+- Known limitations.
+
+## 11.5 Predictive Risk Models
+
+Where sufficient historical data exists, support:
+
+- Volatility forecasting.
+- Drawdown probability estimation.
+- Liquidity deterioration warnings.
+- Strategy degradation probability.
+- Financial distress screening.
+- Correlation instability.
+- Risk regime classification.
+
+Distinguish probability estimates from deterministic conclusions.
+
+Do not describe a model as predicting a future crisis with certainty.
+
+## 11.6 Risk Surveillance Dashboard
+
+Include:
+
+- Risk overview.
+- Risk heatmap.
+- Active alerts.
+- Historical alert timeline.
+- Exposure changes.
+- Anomaly detection results.
+- Model health.
+- Risk trend.
+- Alert resolution performance.
+- Risk escalation history.
+
+## 11.7 Alert Governance
+
+Support:
+
+- Alert acknowledgement.
+- Assignment.
+- Escalation.
+- Investigation notes.
+- False-positive classification.
+- Resolution.
+- Reopening.
+- Alert history.
+
+Track alert precision and false-positive rates where outcomes are measurable.
+
+---
+
+# 12. MODULE 07 — MODEL RISK MANAGEMENT & MODEL REGISTRY
+
+## 12.1 Objective
+
+Create a central governance framework for all material analytical and predictive models used in WealthRio.
+
+Every model must be identifiable, versioned, documented, validated and traceable.
+
+The Model Registry must include existing models from:
+
+- Financial Analysis.
+- Valuation.
+- Macro Intelligence.
+- Digital Twin.
+- Quantitative Research.
+- Backtesting.
+- Portfolio Analytics.
+- Risk Management.
+- Predictive Surveillance.
+- AI Research Workflows.
+
+## 12.2 Model Registry
+
+Each model record must contain:
+
+- Model ID.
+- Model name.
+- Model category.
+- Model owner.
+- Business purpose.
+- Methodology.
+- Input data requirements.
+- Output definitions.
+- Dependencies.
+- Model version.
+- Code reference or artifact reference.
+- Created date.
+- Last updated date.
+- Validation status.
+- Approval status.
+- Production status.
+- Known limitations.
+- Risk classification.
+- Last review date.
+- Next review date.
+
+## 12.3 Model Lifecycle
+
+Support:
+
+```text
+DRAFT
+DEVELOPMENT
+INTERNAL_TESTING
+VALIDATION_PENDING
+VALIDATED
+APPROVED
+PRODUCTION
+MONITORING
+DEGRADED
+SUSPENDED
+RETIRED
+```
+
+Every lifecycle transition must be recorded.
+
+A model must not be marked production-ready solely because its code executes successfully.
+
+## 12.4 Model Documentation
+
+Each model must have a Model Card.
+
+Required contents:
+
+1. Model identity.
+2. Business purpose.
+3. Intended use.
+4. Prohibited use.
+5. Methodology.
+6. Data requirements.
+7. Training or calibration period, if applicable.
+8. Evaluation methodology.
+9. Performance metrics.
+10. Assumptions.
+11. Limitations.
+12. Known failure conditions.
+13. Validation results.
+14. Dependencies.
+15. Version history.
+16. Approval history.
+
+## 12.5 Model Validation
+
+Support different validation approaches depending on model type.
+
+### Financial Models
+
+- Formula validation.
+- Accounting consistency.
+- Reconciliation.
+- Sensitivity testing.
+- Scenario testing.
+- Historical comparison.
+
+### Valuation Models
+
+- DCF formula checks.
+- WACC validation.
+- Terminal value validation.
+- EV-to-equity bridge.
+- Peer comparability.
+- Sensitivity stability.
+- Assumption consistency.
+
+### Quantitative Models
+
+- In-sample testing.
+- Out-of-sample testing.
+- Walk-forward validation.
+- Look-ahead bias checks.
+- Survivorship bias checks.
+- Data leakage checks.
+- Parameter sensitivity.
+- Transaction cost sensitivity.
+- Regime robustness.
+
+### Predictive Models
+
+- Calibration.
+- Discrimination.
+- Precision and recall.
+- False-positive rate.
+- False-negative rate.
+- Stability.
+- Drift.
+- Temporal validation.
+
+### AI Models
+
+- Groundedness.
+- Source attribution.
+- Numerical accuracy.
+- Hallucination rate.
+- Prompt injection resistance.
+- Permission isolation.
+- Output consistency.
+- Provider failure handling.
+
+## 12.6 Model Monitoring
+
+Monitor:
+
+- Input drift.
+- Output drift.
+- Performance drift.
+- Data quality.
+- Execution failures.
+- Latency.
+- Cost.
+- Provider availability.
+- Version changes.
+
+Create alerts when a model is degraded or no longer suitable for its intended use.
+
+## 12.7 Model Change Management
+
+Every significant change must record:
+
+- Previous version.
+- New version.
+- Change description.
+- Reason.
+- Expected impact.
+- Validation evidence.
+- Approver.
+- Deployment timestamp.
+- Rollback reference.
+
+Do not overwrite historical model outputs.
+
+---
+
+# 13. MODULE 08 — ADVANCED INVESTMENT REPORTING & GOVERNANCE
+
+## 13.1 Objective
+
+Create a unified institutional reporting environment that consolidates research, quantitative analytics, portfolio insights, risk intelligence and investment decisions.
+
+Reporting must be generated from verified underlying data and analytical artifacts.
+
+It must not be a collection of manually assembled screenshots.
+
+## 13.2 Reporting Categories
+
+### A. Company Research Reports
+
+- Company profile.
+- Business model.
+- Industry analysis.
+- Competitive position.
+- Financial performance.
+- Financial quality.
+- Management.
+- Valuation.
+- Investment thesis.
+- Catalysts.
+- Risks.
+- Conclusion.
+
+### B. Valuation Reports
+
+- Valuation methodology.
+- Financial assumptions.
+- Forecasts.
+- WACC.
+- Terminal value.
+- Enterprise value.
+- Equity value.
+- Implied share price.
+- Peer comparison.
+- Sensitivity.
+- Scenario analysis.
+- Margin of safety.
+- Limitations.
+
+### C. Quantitative Research Reports
+
+- Research hypothesis.
+- Data universe.
+- Strategy definition.
+- Indicators.
+- Signal logic.
+- Backtesting methodology.
+- Benchmark.
+- Performance metrics.
+- Drawdown.
+- Transaction costs.
+- Robustness.
+- Walk-forward results.
+- Limitations.
+
+### D. Portfolio Reports
+
+Connect to existing portfolio functionality.
+
+- Portfolio overview.
+- Asset allocation.
+- Sector allocation.
+- Performance attribution.
+- Risk attribution.
+- Concentration.
+- Liquidity.
+- Benchmark comparison.
+- Stress scenarios.
+- Risk limit monitoring.
+
+### E. Risk Reports
+
+- Risk overview.
+- Exposure.
+- Risk metrics.
+- Stress testing.
+- Anomalies.
+- Alerts.
+- Model risk.
+- Mitigation status.
+- Historical risk changes.
+
+### F. Investment Decision Reports
+
+- Decision rationale.
+- Supporting research.
+- Initial assumptions.
+- Scenario assessment.
+- Expected outcomes.
+- Actual outcomes.
+- Attribution.
+- Lessons learned.
+
+### G. Executive Intelligence Reports
+
+- Market overview.
+- Macro regime.
+- Major events.
+- Important research changes.
+- Valuation opportunities.
+- Quantitative signals.
+- Portfolio exposure.
+- Risk alerts.
+- Important decisions.
+- Outstanding investigations.
+
+## 13.3 Report Builder
+
+Build a configurable report builder.
+
+Users should be able to:
+
+- Select report type.
+- Select company or instrument.
+- Select portfolio.
+- Select date range.
+- Select analytical sections.
+- Select chart components.
+- Select evidence detail.
+- Select language.
+- Save templates.
+- Generate report.
+- Preview report.
+- Export.
+- Re-run using a new data snapshot.
+
+## 13.4 Export
+
+Support, where compatible with the current stack:
+
+- PDF.
+- XLSX.
+- CSV.
+- JSON.
+- HTML.
+
+Reports must preserve:
+
+- Formatting.
+- Units.
+- Currency.
+- Date ranges.
+- Sources.
+- Calculation methodology.
+- Model versions.
+- Disclaimers.
+- Data freshness.
+
+Never silently omit failed sections.
+
+Show an explicit generation warning if any source or analytical section is incomplete.
+
+## 13.5 Governance and Audit Reporting
+
+Provide audit-ready records for:
+
+- Research revisions.
+- Investment decisions.
+- Model changes.
+- Scenario modifications.
+- Alert acknowledgement.
+- Report generation.
+- User approvals.
+- Data source revisions.
+- Permission changes.
+
+---
+
+# 14. MODULE 09 — CROSS-MODULE INTELLIGENCE ORCHESTRATION
+
+## 14.1 Objective
+
+Build a shared orchestration layer that allows the modules to exchange information without creating tightly coupled dependencies.
+
+Example:
+
+```text
+MACRO EVENT
+    |
+    v
+MACRO INTELLIGENCE
+    |
+    v
+KNOWLEDGE GRAPH
+    |
+    v
+AFFECTED COMPANIES
+    |
+    v
+FINANCIAL ANALYSIS
+    |
+    v
+VALUATION UPDATE
+    |
+    v
+QUANTITATIVE / PORTFOLIO IMPACT
+    |
+    v
+RISK SURVEILLANCE
+    |
+    v
+DECISION INTELLIGENCE
+    |
+    v
+RESEARCH ASSISTANT
+    |
+    v
+INSTITUTIONAL REPORT
+```
+
+## 14.2 Event-Driven Intelligence Pipeline
+
+When a material event is received:
+
+1. Validate source.
+2. Identify event type.
+3. Identify affected entities.
+4. Resolve entity relationships.
+5. Retrieve relevant historical evidence.
+6. Identify affected research theses.
+7. Identify relevant financial assumptions.
+8. Identify relevant valuation models.
+9. Request authorized quantitative analysis if applicable.
+10. Request portfolio impact analysis if applicable.
+11. Evaluate risk implications.
+12. Generate alerts.
+13. Prepare research summary.
+14. Store the event and evidence.
+15. Record the processing result.
+
+Every step must be observable and auditable.
+
+## 14.3 Cross-Module Contracts
+
+Define stable interfaces for:
+
+- Company intelligence.
+- Financial metrics.
+- Valuation outputs.
+- Macro indicators.
+- Corporate events.
+- Strategy outputs.
+- Backtest results.
+- Portfolio exposures.
+- Risk metrics.
+- Research theses.
+- Decision records.
+- Model metadata.
+- Evidence references.
+
+Avoid direct frontend-to-database coupling.
+
+Avoid importing internal implementation details from one engine into another.
+
+---
+
+# 15. MODULE 10 — CONTINUOUS LEARNING & RESEARCH FEEDBACK LOOP
+
+## 15.1 Objective
+
+Create a feedback mechanism that allows WealthRio to improve research workflows, analytical quality and model governance through recorded outcomes.
+
+The system must learn from verified outcomes and approved feedback, not from unvalidated assumptions.
+
+## 15.2 Feedback Sources
+
+- Forecast versus actual results.
+- Valuation estimates versus market outcomes.
+- Strategy predictions versus realized behavior.
+- Risk warnings versus subsequent events.
+- Decision attribution findings.
+- Research revisions.
+- User corrections.
+- Model validation findings.
+- False-positive alerts.
+- AI output corrections.
+
+## 15.3 Learning Pipeline
+
+```text
+HISTORICAL DECISION
+        |
+        v
+OBSERVED OUTCOME
+        |
+        v
+ATTRIBUTION ANALYSIS
+        |
+        v
+ERROR CLASSIFICATION
+        |
+        v
+RESEARCH FEEDBACK
+        |
+        v
+MODEL / WORKFLOW REVIEW
+        |
+        v
+VALIDATION
+        |
+        v
+APPROVED IMPROVEMENT
+```
+
+## 15.4 Error Classification
+
+Support:
+
+- Data error.
+- Data timing error.
+- Incorrect assumption.
+- Model specification error.
+- Parameter sensitivity.
+- Forecast error.
+- Regime change.
+- Execution assumption error.
+- Research interpretation error.
+- Incomplete evidence.
+- Unexpected event.
+- User decision deviation.
+
+## 15.5 Controlled Learning
+
+The system may recommend:
+
+- Updating assumptions.
+- Reviewing model parameters.
+- Revising research workflows.
+- Updating alert thresholds.
+- Adding new indicators.
+- Reviewing source quality.
+- Revalidating a model.
+
+However, changes to production models, valuation assumptions, strategy rules or decision thresholds must require authorized approval.
+
+Do not allow an uncontrolled self-modifying production model.
+
+---
+
+# 16. ADVANCED AI INTELLIGENCE GOVERNANCE
+
+## 16.1 AI as an Analytical Assistant
+
+AI must operate within defined permissions and tool boundaries.
+
+It may:
+
+- Retrieve information.
+- Summarize evidence.
+- Explain calculations.
+- Compare scenarios.
+- Generate research drafts.
+- Identify inconsistencies.
+- Recommend additional investigation.
+- Prepare reports.
+
+It may not:
+
+- Invent data.
+- Fabricate citations.
+- Alter historical decision records.
+- Bypass access control.
+- Execute trades autonomously.
+- Change production model parameters without approval.
+- Hide uncertainty.
+- Present unverified statements as facts.
+
+## 16.2 AI Output Validation
+
+Before presenting important outputs, validate:
+
+1. Source availability.
+2. Source relevance.
+3. Data freshness.
+4. Entity correctness.
+5. Numerical consistency.
+6. Calculation provenance.
+7. User permission.
+8. Contradictory evidence.
+9. Confidence disclosure.
+10. Model limitations.
+
+## 16.3 AI Confidence
+
+Do not treat an LLM's self-reported confidence as a calibrated probability.
+
+Confidence must be based on explainable factors such as:
+
+- Source quality.
+- Evidence completeness.
+- Agreement between independent sources.
+- Data freshness.
+- Model validation.
+- Statistical uncertainty.
+- Historical reliability.
+
+If a calibrated confidence score is unavailable, use qualitative labels and explain the basis.
+
+## 16.4 AI Audit Trail
+
+Record:
+
+- User request.
+- Workflow ID.
+- Model provider.
+- Model identifier.
+- Prompt/template version.
+- Tools called.
+- Sources retrieved.
+- Calculation references.
+- Execution timestamp.
+- Output.
+- Validation result.
+- User feedback.
+
+Protect sensitive information and follow existing retention policies.
+
+---
+
+# 17. DATA ARCHITECTURE & DATA GOVERNANCE
+
+## 17.1 Single Source of Truth
+
+Maintain authoritative data sources for:
+
+- Company identity.
+- Instrument identity.
+- Financial data.
+- Market data.
+- Corporate events.
+- Macro indicators.
+- Portfolio records.
+- Research artifacts.
+- Investment theses.
+- Decision records.
+- Model versions.
+- Evidence references.
+
+Do not duplicate an authoritative record merely to support a new dashboard.
+
+## 17.2 Data Lineage
+
+Every material analytical output must be traceable to:
+
+```text
+SOURCE DATA
+    |
+    v
+DATA VALIDATION
+    |
+    v
+NORMALIZATION
+    |
+    v
+CALCULATION / MODEL
+    |
+    v
+ANALYTICAL OUTPUT
+    |
+    v
+RESEARCH INTERPRETATION
+    |
+    v
+DECISION RECORD
+    |
+    v
+OUTCOME ATTRIBUTION
+```
+
+Store references to the input data snapshot and model version.
+
+## 17.3 Point-in-Time Integrity
+
+Maintain separate timestamps for:
+
+- Economic period.
+- Publication date.
+- Effective date.
+- Retrieval date.
+- Ingestion date.
+- Revision date.
+
+Never use subsequently published information to reconstruct what was knowable at an earlier decision timestamp.
+
+Preserve historical data revisions.
+
+## 17.4 Data Quality
+
+Support:
+
+- Missing data detection.
+- Duplicate detection.
+- Outlier detection.
+- Stale data detection.
+- Unit validation.
+- Currency validation.
+- Entity mapping validation.
+- Source conflict detection.
+- Historical revision detection.
+
+## 17.5 Database Design
+
+Extend the existing database through controlled migrations.
+
+Potential logical entities include:
+
+```text
+digital_twins
+digital_twin_snapshots
+digital_twin_scenarios
+scenario_assumptions
+scenario_results
+
+knowledge_nodes
+knowledge_relationships
+knowledge_evidence
+
+research_workflows
+research_workflow_steps
+research_executions
+research_artifacts
+research_evidence
+
+investment_decisions
+decision_snapshots
+decision_revisions
+decision_outcomes
+decision_attributions
+
+risk_alerts
+risk_alert_events
+risk_investigations
+risk_thresholds
+
+model_registry
+model_versions
+model_cards
+model_validations
+model_monitoring_events
+model_approvals
+
+learning_feedback
+learning_observations
+learning_recommendations
+
+intelligence_events
+intelligence_workflows
+intelligence_workflow_runs
+
+report_templates
+report_runs
+report_sections
+
+audit_events
+```
+
+These are logical design candidates, not mandatory table names.
+
+Before creating a table, inspect whether an equivalent structure already exists.
+
+Define:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Tenant/workspace ownership.
+- Retention rules.
+- Audit columns.
+- Migration and rollback behavior.
+
+---
+
+# 18. SECURITY, AUTHENTICATION & WORKSPACE ISOLATION
+
+Security is a release gate.
+
+Audit the existing Firebase authentication and backend authorization architecture.
+
+Verify:
+
+- Firebase token validation on the server.
+- Server-side authorization.
+- Workspace isolation.
+- Database RLS coverage.
+- Role-based permissions.
+- Report access permissions.
+- Research artifact access.
+- AI tool authorization.
+- Scenario modification permissions.
+- Decision approval permissions.
+- Model approval permissions.
+- Audit log integrity.
+
+Specifically inspect the existing `X-Workspace-User` handling and strict authentication configuration.
+
+A user-controlled workspace header must never be treated as proof of identity.
+
+Identity must be established through verified authentication and server-side authorization.
+
+Test:
+
+- Cross-workspace data access.
+- Unauthorized report retrieval.
+- Unauthorized AI tool invocation.
+- Unauthorized model modification.
+- Unauthorized decision approval.
+- Unauthorized scenario modification.
+- Direct API access.
+- Expired authentication.
+- Invalid tokens.
+- Privilege escalation.
+
+Never expose API keys, provider secrets or privileged database credentials to the frontend.
+
+---
+
+# 19. USER EXPERIENCE & INTERFACE DESIGN
+
+## 19.1 Design Direction
+
+Maintain WealthRio's existing identity and evolve it toward a professional institutional financial intelligence terminal.
+
+Design characteristics:
+
+- Professional.
+- Analytical.
+- Information-dense.
+- Precise.
+- Responsive.
+- Consistent.
+- Accessible.
+- Fast.
+- Clear visual hierarchy.
+
+Use existing design tokens and components wherever possible.
+
+Do not redesign the entire application unnecessarily.
+
+## 19.2 Main Navigation
+
+Integrate Phase 3 into the existing navigation.
+
+Suggested structure:
+
+```text
+INVESTMENT INTELLIGENCE
+    ├── Decision Intelligence
+    ├── Digital Twin
+    ├── Knowledge Graph
+    ├── Research Assistant
+    ├── Decision Attribution
+    ├── Risk Surveillance
+    ├── Model Registry
+    ├── Institutional Reports
+    └── Intelligence History
+```
+
+Adapt the exact navigation hierarchy to the existing application.
+
+## 19.3 Page Layout Standard
+
+Each major page should support:
+
+1. Page title and context.
+2. Relevant filters.
+3. Primary KPIs.
+4. Main analytical workspace.
+5. Charts and visualizations.
+6. Insight panel.
+7. Evidence and methodology.
+8. Historical records.
+9. Actions.
+10. Export where relevant.
+
+## 19.4 Charting
+
+Reuse existing charting libraries.
+
+Select the appropriate visualization for the analytical task:
+
+- Time series.
+- Heatmap.
+- Sankey.
+- Network graph.
+- Waterfall.
+- Scatter plot.
+- Distribution.
+- Correlation matrix.
+- Sensitivity matrix.
+- Scenario comparison.
+- Risk contribution.
+- Attribution decomposition.
+
+Do not use charts merely for decoration.
+
+Every visualization must communicate a specific analytical question.
+
+## 19.5 Responsive Behavior
+
+Validate:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile browser.
+
+Prevent:
+
+- Horizontal overflow.
+- Clipped charts.
+- Overlapping controls.
+- Unreadable dense tables.
+- Hidden primary actions.
+- Broken navigation.
+- Modal overflow.
+
+Provide loading, empty, error and stale-data states.
+
+---
+
+# 20. API AND APPLICATION CONTRACTS
+
+Every new capability must have a clear API contract.
+
+Recommended API domains:
+
+```text
+/api/intelligence/*
+/api/digital-twin/*
+/api/knowledge-graph/*
+/api/research-assistant/*
+/api/research-workflows/*
+/api/decision-attribution/*
+/api/risk-surveillance/*
+/api/model-registry/*
+/api/institutional-reports/*
+/api/learning-feedback/*
+```
+
+These are proposed route groups. Follow existing route naming and versioning conventions.
+
+Every endpoint must define:
+
+- Request schema.
+- Response schema.
+- Authentication.
+- Authorization.
+- Validation.
+- Error handling.
+- Pagination where applicable.
+- Audit behavior.
+- Rate limiting where appropriate.
+
+Use asynchronous processing for expensive research, simulation, report generation and analytical tasks.
+
+Return execution identifiers and job status rather than blocking the request indefinitely.
+
+---
+
+# 21. TESTING & VALIDATION FRAMEWORK
+
+## 21.1 Unit Testing
+
+Test:
+
+- Scenario calculations.
+- Digital Twin state versioning.
+- Knowledge graph relationship validation.
+- Decision lifecycle transitions.
+- Attribution calculations.
+- Risk thresholds.
+- Anomaly detection.
+- Model lifecycle transitions.
+- Report generation.
+- Data provenance.
+
+## 21.2 Integration Testing
+
+Test:
+
+- Research Assistant to financial engine.
+- Research Assistant to valuation engine.
+- Research Assistant to macro engine.
+- Research Assistant to event engine.
+- Knowledge Graph to company research.
+- Digital Twin to valuation.
+- Digital Twin to portfolio analytics.
+- Risk Surveillance to portfolio and strategy engines.
+- Decision Attribution to historical snapshots.
+- Model Registry to analytical engines.
+- Institutional Reporting to all supported modules.
+
+## 21.3 Security Testing
+
+Test:
+
+- Workspace isolation.
+- Authentication.
+- Authorization.
+- RLS.
+- API access.
+- AI tool permissions.
+- Prompt injection.
+- Secret exposure.
+- Report access.
+- Audit integrity.
+
+## 21.4 Data Integrity Testing
+
+Test:
+
+- Historical snapshots.
+- Point-in-time correctness.
+- Source references.
+- Duplicate entities.
+- Historical relationship validity.
+- Model version consistency.
+- Decision immutability.
+- Data revisions.
+- Missing and stale data.
+
+## 21.5 AI Testing
+
+Test:
+
+- Hallucinated financial figures.
+- Unsupported investment claims.
+- Missing citations.
+- Incorrect entity matching.
+- Contradictory evidence.
+- Prompt injection.
+- Tool misuse.
+- Permission leakage.
+- Numerical inconsistencies.
+- Provider outage.
+- Malformed outputs.
+
+## 21.6 Performance Testing
+
+Test:
+
+- Large Knowledge Graph queries.
+- Concurrent research workflows.
+- Long-running simulations.
+- Large report generation.
+- Background job recovery.
+- API latency.
+- Database query performance.
+- Frontend rendering.
+
+Do not claim production performance has been verified unless actual production tests were conducted.
+
+---
+
+# 22. IMPLEMENTATION ROADMAP
+
+Implement Phase 3 incrementally.
+
+Do not attempt to build every module in one unverified code change.
+
+## WAVE 0 — REPOSITORY AUDIT & INTEGRATION FOUNDATION
+
+Tasks:
+
+- Audit Phase 1 and Phase 2 functionality.
+- Verify authentication.
+- Verify workspace isolation.
+- Review database structure.
+- Establish cross-module contracts.
+- Establish event and job orchestration patterns.
+- Establish evidence references.
+- Establish model metadata conventions.
+- Establish regression test baseline.
+
+Deliverables:
+
+- Repository audit.
+- Module dependency map.
+- Architecture update.
+- Integration contract.
+- Migration plan.
+- Security findings.
+- Test baseline.
+
+## WAVE 1 — DECISION INTELLIGENCE
+
+Implement:
+
+- Decision Intelligence dashboard.
+- Decision workspace.
+- Decision watchlist.
+- Evidence aggregation.
+- Cross-module insight.
+- Decision alternatives.
+- Decision review status.
+
+Acceptance:
+
+A user can inspect a company or portfolio context and create a structured, evidence-backed decision record using existing analytical outputs.
+
+## WAVE 2 — DIGITAL TWIN
+
+Implement:
+
+- Digital Twin registry.
+- Company Twin.
+- Portfolio Twin integration.
+- Snapshot versioning.
+- Scenario builder.
+- Scenario comparison.
+- Scenario reporting.
+
+Acceptance:
+
+A user can create and compare scenarios using reproducible input snapshots and existing analytical engines.
+
+## WAVE 3 — KNOWLEDGE GRAPH
+
+Implement:
+
+- Entity registry integration.
+- Relationship schema.
+- Historical relationship support.
+- Evidence linkage.
+- Graph query API.
+- Graph explorer.
+- Cross-entity research queries.
+
+Acceptance:
+
+A user can navigate company, industry, ownership, event and macro relationships with supporting evidence.
+
+## WAVE 4 — AUTONOMOUS RESEARCH ASSISTANT
+
+Implement:
+
+- Research orchestrator.
+- Agent/tool registry.
+- Company research workflow.
+- Financial analysis workflow.
+- Valuation workflow.
+- Macro workflow.
+- Event workflow.
+- Quantitative and risk integration.
+- Evidence-grounded report generation.
+- AI audit trail.
+
+Acceptance:
+
+A user can run a structured research workflow and receive a traceable report with verified calculations and supporting sources.
+
+## WAVE 5 — DECISION ATTRIBUTION
+
+Implement:
+
+- Decision ledger.
+- Immutable snapshots.
+- Decision lifecycle.
+- Expected versus actual tracking.
+- Attribution framework.
+- Decision scorecard.
+- Post-decision review.
+
+Acceptance:
+
+A user can revisit an earlier decision and evaluate its assumptions, process and outcome without historical records being overwritten.
+
+## WAVE 6 — PREDICTIVE RISK SURVEILLANCE
+
+Implement:
+
+- Risk signal ingestion.
+- Alert engine.
+- Threshold management.
+- Anomaly detection.
+- Risk dashboard.
+- Investigation workflow.
+- Alert governance.
+
+Acceptance:
+
+The system can detect configured risk conditions, explain why an alert was triggered and preserve its resolution history.
+
+## WAVE 7 — MODEL RISK MANAGEMENT
+
+Implement:
+
+- Model registry.
+- Model cards.
+- Version management.
+- Validation records.
+- Model approvals.
+- Monitoring.
+- Degradation alerts.
+- Rollback references.
+
+Acceptance:
+
+Every material model used by WealthRio can be identified, documented, versioned and reviewed.
+
+## WAVE 8 — INSTITUTIONAL REPORTING & CONTINUOUS LEARNING
+
+Implement:
+
+- Unified report builder.
+- Executive intelligence reports.
+- Decision attribution reports.
+- Risk reports.
+- Model governance reports.
+- Feedback pipeline.
+- Research improvement recommendations.
+
+Acceptance:
+
+A user can generate an evidence-backed report across the integrated WealthRio modules and trace its underlying data and model versions.
+
+## WAVE 9 — FINAL INTEGRATION & PRODUCTION HARDENING
+
+Tasks:
+
+- End-to-end integration testing.
+- Security testing.
+- Performance testing.
+- Data migration validation.
+- Regression testing.
+- UI responsiveness.
+- Documentation.
+- Deployment validation.
+- Rollback readiness.
+
+Acceptance:
+
+Phase 3 meets all defined release gates and has no unresolved critical security or data integrity defects.
+
+---
+
+# 23. PRIORITY CLASSIFICATION
+
+Use this priority model:
+
+### P0 — Critical Foundation
+
+- Repository audit.
+- Cross-module contracts.
+- Authentication.
+- Workspace isolation.
+- Data provenance.
+- Decision snapshot integrity.
+- Model versioning.
+- Core integration.
+
+### P1 — Essential Product Capability
+
+- Decision Intelligence.
+- Digital Twin.
+- Knowledge Graph.
+- Research Assistant.
+- Decision Attribution.
+- Risk Surveillance.
+- Model Registry.
+- Institutional Reporting.
+
+### P2 — Advanced Enhancement
+
+- Advanced anomaly detection.
+- Sophisticated graph exploration.
+- Advanced multi-agent orchestration.
+- Expanded scenario simulation.
+- Advanced predictive monitoring.
+- Automated feedback recommendations.
+- Advanced report customization.
+
+Never implement P2 features while P0 security, data integrity or core integration requirements remain unresolved.
+
+---
+
+# 24. DEFINITION OF DONE
+
+A module is not complete merely because its page exists.
+
+A capability is complete only when:
+
+1. Frontend is functional.
+2. Backend is functional.
+3. Database integration works.
+4. Authentication works.
+5. Authorization works.
+6. Data validation works.
+7. Error handling works.
+8. Loading states work.
+9. Empty states work.
+10. Historical data is preserved.
+11. Relevant tests pass.
+12. Documentation is updated.
+13. Integration with related modules is verified.
+14. The feature works with real application data.
+15. No critical security issue remains.
+
+A mockup, placeholder, hardcoded result or simulated API response must never be presented as a completed production feature.
+
+---
+
+# 25. PHASE 3 ACCEPTANCE CRITERIA
+
+Phase 3 is ready for release only when all critical criteria are satisfied.
+
+## A. Decision Intelligence
+
+- [ ] Unified dashboard.
+- [ ] Cross-module data integration.
+- [ ] Evidence-backed investment decisions.
+- [ ] Decision alternatives.
+- [ ] Decision history.
+- [ ] Decision review workflow.
+
+## B. Digital Twin
+
+- [ ] Entity registry.
+- [ ] Versioned snapshots.
+- [ ] Company simulation.
+- [ ] Portfolio integration.
+- [ ] Scenario builder.
+- [ ] Scenario comparison.
+- [ ] Reproducible outputs.
+
+## C. Knowledge Graph
+
+- [ ] Core entity relationships.
+- [ ] Historical relationships.
+- [ ] Source and evidence linkage.
+- [ ] Interactive exploration.
+- [ ] Cross-entity queries.
+
+## D. Research Assistant
+
+- [ ] Structured workflows.
+- [ ] Specialized research agents.
+- [ ] Existing engine integration.
+- [ ] Evidence citations.
+- [ ] Numerical validation.
+- [ ] Permission enforcement.
+- [ ] AI audit trail.
+
+## E. Decision Attribution
+
+- [ ] Immutable decision snapshots.
+- [ ] Expected versus actual tracking.
+- [ ] Attribution analysis.
+- [ ] Decision quality framework.
+- [ ] Post-decision reports.
+
+## F. Risk Surveillance
+
+- [ ] Alert engine.
+- [ ] Configurable thresholds.
+- [ ] Anomaly detection.
+- [ ] Risk dashboard.
+- [ ] Investigation and resolution history.
+
+## G. Model Governance
+
+- [ ] Model Registry.
+- [ ] Model Cards.
+- [ ] Model versioning.
+- [ ] Validation history.
+- [ ] Monitoring.
+- [ ] Approval workflow.
+
+## H. Reporting & Learning
+
+- [ ] Institutional report builder.
+- [ ] Cross-module reporting.
+- [ ] Source and methodology disclosure.
+- [ ] Decision attribution reporting.
+- [ ] Controlled feedback workflow.
+
+## I. Security & Production
+
+- [ ] Authentication validated.
+- [ ] Workspace isolation validated.
+- [ ] RLS validated.
+- [ ] No unauthorized data exposure.
+- [ ] No critical data integrity defects.
+- [ ] End-to-end tests pass.
+- [ ] Deployment verified.
+- [ ] Rollback plan documented.
+
+---
+
+# 26. DOCUMENTATION DELIVERABLES
+
+Update or create the following documentation, adapting the names to existing conventions:
+
+```text
+docs/
+│
+├── PHASE_3_PRODUCT_SPECIFICATION.md
+├── PHASE_3_REPOSITORY_AUDIT.md
+├── PHASE_3_SYSTEM_ARCHITECTURE.md
+├── PHASE_3_DATA_ARCHITECTURE.md
+├── PHASE_3_API_REFERENCE.md
+├── PHASE_3_DECISION_INTELLIGENCE.md
+├── PHASE_3_DIGITAL_TWIN.md
+├── PHASE_3_KNOWLEDGE_GRAPH.md
+├── PHASE_3_RESEARCH_ASSISTANT.md
+├── PHASE_3_DECISION_ATTRIBUTION.md
+├── PHASE_3_RISK_SURVEILLANCE.md
+├── PHASE_3_MODEL_GOVERNANCE.md
+├── PHASE_3_INSTITUTIONAL_REPORTING.md
+├── PHASE_3_SECURITY_REVIEW.md
+├── PHASE_3_TEST_REPORT.md
+└── PHASE_3_RELEASE_READINESS.md
+```
+
+Documentation must describe actual implementation.
+
+Do not document a proposed feature as implemented.
+
+---
+
+# 27. FINAL EXECUTION INSTRUCTIONS
+
+Execute the project using the following process:
+
+**STEP 1 — AUDIT**
+
+Inspect the actual repository and report the current state.
+
+**STEP 2 — MAP**
+
+Map existing Phase 1 and Phase 2 modules to Phase 3 requirements.
+
+**STEP 3 — IDENTIFY GAPS**
+
+Identify what exists, what needs improvement and what is missing.
+
+**STEP 4 — DESIGN**
+
+Create the architecture, data contracts, API contracts, dependencies and migration plan.
+
+**STEP 5 — PRIORITIZE**
+
+Implement P0 requirements first, then P1 and P2.
+
+**STEP 6 — IMPLEMENT**
+
+Work in the defined waves.
+
+Use small, reviewable changes.
+
+**STEP 7 — INTEGRATE**
+
+Connect each module to its authoritative data and analytical engine.
+
+**STEP 8 — TEST**
+
+Run unit, integration, security, data integrity and end-to-end tests.
+
+**STEP 9 — DOCUMENT**
+
+Update all relevant technical and product documentation.
+
+**STEP 10 — RELEASE REVIEW**
+
+Produce a clear release readiness assessment.
+
+## 27.1 Mandatory Rules
+
+- Do not assume repository features work without verification.
+- Do not replace working architecture without a justified reason.
+- Do not create duplicate modules.
+- Do not create duplicate sources of truth.
+- Do not hardcode analytical results.
+- Do not fabricate data or citations.
+- Do not allow AI to bypass application permissions.
+- Do not overwrite historical decision records.
+- Do not silently change model versions.
+- Do not implement uncontrolled autonomous trading.
+- Do not introduce unnecessary dependencies.
+- Do not hide implementation failures.
+- Do not claim tests passed unless they were actually executed.
+- Do not claim production deployment succeeded without verifying the live environment.
+- Do not mark mock implementations as complete.
+- Preserve existing user data and backward compatibility.
+
+## 27.2 Required Final Report
+
+At the end of implementation, provide:
+
+### 1. Executive Summary
+What was implemented and what changed.
+
+### 2. Repository Audit
+Verified state before and after implementation.
+
+### 3. Module Implementation Matrix
+For every module:
+
+- Status.
+- Implemented features.
+- Modified files.
+- Database changes.
+- API changes.
+- Test results.
+- Remaining limitations.
+
+### 4. Architecture Changes
+Explain the actual architecture and integration points.
+
+### 5. Data & Migration Report
+List migrations, validation results and rollback readiness.
+
+### 6. Security Report
+Explain authentication, authorization, workspace isolation and outstanding risks.
+
+### 7. AI Governance Report
+Explain tool permissions, evidence grounding, audit logging and validation.
+
+### 8. Testing Report
+List tests actually executed, results and known failures.
+
+### 9. Deployment Report
+Explain deployment state and actual production verification.
+
+### 10. Outstanding Issues
+List blockers, technical debt and incomplete capabilities.
+
+### 11. Release Readiness
+Classify each item as:
+
+- READY.
+- READY WITH LIMITATIONS.
+- NOT READY.
+- BLOCKED.
+
+### 12. Next Development Recommendations
+Recommend the highest-value improvements based on verified implementation findings.
+
+---
+
+# 28. FINAL PRODUCT VISION
+
+The final objective is to make WealthRio an integrated investment intelligence platform where every important investment conclusion is connected to:
+
+- Its underlying evidence.
+- Its source data.
+- Its financial assumptions.
+- Its valuation methodology.
+- Its quantitative research.
+- Its portfolio implications.
+- Its risk exposure.
+- Its scenario analysis.
+- Its model version.
+- Its decision history.
+- Its realized outcome.
+
+WealthRio must not merely tell users what is happening.
+
+It must help users understand:
+
+**What happened, why it happened, what it could mean, what assumptions matter, what risks exist, which alternatives are available, and how previous decisions performed.**
+
+The defining principle of Phase 3 is:
+
+**FROM ANALYTICAL TOOLS TO INTEGRATED INVESTMENT DECISION INTELLIGENCE.**
+
+Build a system that is evidence-driven, quantitatively disciplined, explainable, auditable, secure, reproducible and production-ready.
+
+Start with the repository audit. Then proceed through the implementation waves in order. Do not skip the foundation gates or claim completion without verifiable evidence.

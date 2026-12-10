@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id" data-density="compact" data-font-scale="medium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthTerminal Design System Preview (v2.0)</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: var(--wt-prim-font-sans);
+      background: var(--wt-bg);
+      color: var(--wt-text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 16px; background: var(--wt-surface); border: 1px solid var(--wt-border); border-radius: var(--panel-radius);
+    }
+    .toolbar h1 { margin: 0; font-family: var(--wt-prim-font-heading); font-size: 1.15rem; font-weight: 700; }
+    .toolbar p { margin: 2px 0 0; font-size: 0.78rem; color: var(--wt-muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .card {
+      background: var(--wt-card-bg); border: 1px solid var(--wt-card-border);
+      border-radius: var(--wt-card-radius); padding: var(--wt-card-pad);
+    }
+    .card-title {
+      font-family: var(--wt-prim-font-heading); font-size: 0.875rem; font-weight: 600;
+      margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--wt-border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+    .swatch {
+      border: 1px solid var(--wt-border); border-radius: 6px; padding: 8px; background: var(--wt-elevated);
+      font-size: 0.75rem;
+    }
+    .swatch-box { height: 28px; border-radius: 4px; border: 1px solid var(--wt-border-strong); margin-bottom: 6px; }
+    .mono { font-family: var(--wt-prim-font-mono); font-variant-numeric: tabular-nums; }
+    .btn {
+      height: var(--wt-btn-h); padding: 0 var(--wt-btn-px); border-radius: var(--wt-btn-radius);
+      font-size: 0.75rem; font-weight: 600; border: 1px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 150ms var(--wt-prim-ease-out);
+    }
+    .btn-primary { background: var(--wt-btn-primary-bg); color: var(--wt-btn-primary-fg); }
+    .btn-primary:hover:not(:disabled) { background: var(--wt-btn-primary-bg-hover); }
+    .btn-primary.is-hover { background: var(--wt-btn-primary-bg-hover); }
+    .btn-primary.is-focus { outline: none; box-shadow: 0 0 0 2px var(--wt-surface), 0 0 0 4px var(--wt-blue); }
+    .btn-primary.is-active { transform: translateY(1px); filter: brightness(0.95); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--wt-btn-secondary-bg); color: var(--wt-btn-secondary-fg); border-color: var(--wt-btn-secondary-border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--wt-border-strong); }
+    .input, .select {
+      height: var(--wt-input-h); padding: 0 10px; border-radius: var(--wt-input-radius);
+      background: var(--wt-input-bg); border: 1px solid var(--wt-input-border); color: var(--wt-text);
+      font-size: 0.78rem; width: 100%;
+    }
+    .input.is-focus { border-color: var(--wt-input-border-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--wt-blue) 22%, transparent); outline: none; }
+    .input.is-error { border-color: var(--wt-negative); }
+    .input:disabled { opacity: 0.55; cursor: not-allowed; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px;
+      font-size: 0.72rem; font-weight: 600; font-family: var(--wt-prim-font-mono);
+    }
+    .badge-pass { background: color-mix(in srgb, var(--wt-positive) 14%, transparent); color: var(--wt-positive); border: 1px solid color-mix(in srgb, var(--wt-positive) 35%, transparent); }
+    .badge-fail { background: color-mix(in srgb, var(--wt-negative) 12%, transparent); color: #991B1B; border: 1px solid color-mix(in srgb, var(--wt-negative) 35%, transparent); }
+    .badge-warn { background: color-mix(in srgb, var(--wt-warning) 14%, transparent); color: #92400E; border: 1px solid color-mix(in srgb, var(--wt-warning) 35%, transparent); }
+    .badge-info { background: color-mix(in srgb, var(--wt-blue) 14%, transparent); color: var(--wt-accent-text); border: 1px solid color-mix(in srgb, var(--wt-blue) 35%, transparent); }
+    .skeleton {
+      height: 14px; border-radius: 4px;
+      background: linear-gradient(90deg, var(--wt-elevated) 25%, var(--wt-border) 50%, var(--wt-elevated) 75%);
+      background-size: 200% 100%; animation: wtShimmer 1.4s infinite linear;
+    }
+    @keyframes wtShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .state-box {
+      padding: 14px; border-radius: 6px; border: 1px dashed var(--wt-border-strong);
+      background: var(--wt-elevated); font-size: 0.78rem;
+    }
+    .error-banner {
+      padding: 10px 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--wt-negative) 45%, transparent);
+      background: color-mix(in srgb, var(--wt-negative) 10%, transparent); color: #991B1B; font-size: 0.78rem;
+    }
+    html.dark .badge-fail,
+    html.dark .error-banner { color: #FCA5A5; }
+    html.dark .badge-warn { color: var(--wt-warning); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th {
+      background: var(--wt-table-head-bg); color: var(--wt-muted); font-weight: 600; font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.04em; padding: var(--wt-table-cell-py) var(--wt-table-cell-px);
+      border-bottom: 1px solid var(--wt-border); text-align: left;
+    }
+    td {
+      height: var(--wt-table-row-h); padding: var(--wt-table-cell-py) var(--wt-table-cell-px);
+      border-bottom: 1px solid var(--wt-border);
+    }
+    .num { text-align: right; font-family: var(--wt-prim-font-mono); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="toolbar">
+      <div>
+        <h1>WealthTerminal Design System v2.0 — Specimen Interaktif</h1>
+        <p>Arsitektur Token 3-Lapis (Primitive → Semantic → Component) • Dual-Theme • Kepadatan Institusional BEI</p>
+      </div>
+      <div class="controls">
+        <label for="density-select" style="font-size:0.75rem;color:var(--wt-muted)">Kepadatan:</label>
+        <select id="density-select" class="select" style="width:auto" onchange="document.documentElement.setAttribute('data-density', this.value)">
+          <option value="compact" selected>Compact</option>
+          <option value="default">Default</option>
+          <option value="comfortable">Comfortable</option>
+        </select>
+        <button type="button" class="btn btn-secondary" onclick="document.documentElement.classList.toggle('dark')">
+          Toggle Light / Dark
+        </button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 class="card-title">1. Layer 2 Semantic Swatches (Light & Dark WCAG AA) <span class="mono" style="font-size:0.72rem;color:var(--wt-muted)">tokens.css</span></h2>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-bg)"></div><div><strong>--wt-bg</strong></div><div class="mono">#F5F7FA / #0B1120</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-surface)"></div><div><strong>--wt-surface</strong></div><div class="mono">#FFFFFF / #151F30</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-elevated)"></div><div><strong>--wt-elevated</strong></div><div class="mono">#F1F5F9 / #1B273B</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-blue)"></div><div><strong>--wt-blue</strong></div><div class="mono">#2563EB / #60A5FA</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-accent-text)"></div><div><strong>--wt-accent-text</strong></div><div class="mono">#3744D6 / #8D9BFF</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-positive)"></div><div><strong>--wt-positive</strong></div><div class="mono">#166534 / #22C55E</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-negative)"></div><div><strong>--wt-negative</strong></div><div class="mono">#DC2626 / #F87171</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--wt-warning)"></div><div><strong>--wt-warning</strong></div><div class="mono">#D97706 / #F59E0B</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">2. KPI Cards & Status Text Badges</h2>
+      <div class="grid-4">
+        <div class="card" style="background:var(--wt-elevated)">
+          <div style="font-size:0.72rem;color:var(--wt-muted)">Total Equity (IDR)</div>
+          <div class="mono" style="font-size:1.25rem;font-weight:700">Rp 1.482.500.000</div>
+          <div class="mono" style="font-size:0.75rem;color:var(--wt-positive)">+Rp 42.150.000 (+2,93%)</div>
+        </div>
+        <div class="card" style="background:var(--wt-elevated)">
+          <div style="font-size:0.72rem;color:var(--wt-muted)">Sharpe Ratio (OOS)</div>
+          <div class="mono" style="font-size:1.25rem;font-weight:700">1.84</div>
+          <div class="mono" style="font-size:0.75rem;color:var(--wt-accent-text)">vs IHSG 0.62</div>
+        </div>
+        <div class="card" style="background:var(--wt-elevated)">
+          <div style="font-size:0.72rem;color:var(--wt-muted)">Max Drawdown</div>
+          <div class="mono" style="font-size:1.25rem;font-weight:700;color:var(--wt-negative)">-6.42%</div>
+          <div class="mono" style="font-size:0.75rem;color:var(--wt-muted)">Batas risiko: -12.00%</div>
+        </div>
+        <div class="card" style="background:var(--wt-elevated);display:flex;flex-direction:column;gap:8px;justify-content:center">
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="badge badge-pass">PASS · 96.1</span>
+            <span class="badge badge-warn">PERINGATAN</span>
+            <span class="badge badge-fail">GAGAL</span>
+            <span class="badge badge-info">LIVE ENGINE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 class="card-title">3. Button & Input Interaction States</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+          <button type="button" class="btn btn-primary">Default</button>
+          <button type="button" class="btn btn-primary is-hover">Hover</button>
+          <button type="button" class="btn btn-primary is-focus">Focus Ring</button>
+          <button type="button" class="btn btn-primary is-active">Active</button>
+          <button type="button" class="btn btn-primary" disabled>Disabled</button>
+          <button type="button" class="btn btn-secondary">Secondary</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="in-def" style="display:block;font-size:0.72rem;margin-bottom:4px">Input Default</label>
+            <input id="in-def" class="input" value="BBCA.JK · 100 Lot" />
+          </div>
+          <div>
+            <label for="in-foc" style="display:block;font-size:0.72rem;margin-bottom:4px">Input Focus</label>
+            <input id="in-foc" class="input is-focus" value="Rp 9.450" />
+          </div>
+          <div>
+            <label for="in-err" style="display:block;font-size:0.72rem;margin-bottom:4px;color:var(--wt-negative)">Input Error</label>
+            <input id="in-err" class="input is-error" value="-50 Lot" />
+          </div>
+          <div>
+            <label for="in-dis" style="display:block;font-size:0.72rem;margin-bottom:4px">Input Disabled</label>
+            <input id="in-dis" class="input" value="Terkunci (Read-only)" disabled />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <h2 class="card-title" style="margin-bottom:0">4. Skeleton, Empty State & Error Banner</h2>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:0.72rem;color:var(--wt-muted)">Loading Skeleton</div>
+          <div class="skeleton" style="width:65%"></div>
+          <div class="skeleton" style="width:92%"></div>
+        </div>
+        <div class="state-box">
+          <strong>Empty State:</strong> Belum ada sinyal Physics Surge aktif pada sesi bursa hari ini.
+          <div style="margin-top:8px"><button type="button" class="btn btn-secondary">Muat Ulang Scanner</button></div>
+        </div>
+        <div class="error-banner">
+          <strong>Error State:</strong> Gagal menyinkronkan harga live IDX dari provider — gunakan cache penutupan terakhir dan coba lagi.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">5. Institutional Financial Table (Tabular Alignment)</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Emiten</th>
+              <th>Sektor IDX-IC</th>
+              <th class="num">Lot</th>
+              <th class="num">Harga (IDR)</th>
+              <th class="num">Unrealized P/L</th>
+              <th class="num">Return (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>BBCA</strong></td>
+              <td>Keuangan</td>
+              <td class="num">450</td>
+              <td class="num">9.450</td>
+              <td class="num" style="color:var(--wt-positive)">+Rp 31.500.000</td>
+              <td class="num" style="color:var(--wt-positive)">+8,00%</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>ASII</strong></td>
+              <td>Perindustrian</td>
+              <td class="num">600</td>
+              <td class="num">4.920</td>
+              <td class="num" style="color:var(--wt-negative)">-Rp 7.200.000</td>
+              <td class="num" style="color:var(--wt-negative)">-2,38%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

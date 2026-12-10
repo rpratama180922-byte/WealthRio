@@ -1,0 +1,2169 @@
+# MASTER IMPLEMENTATION PROMPT
+# WEALTHRIO — SMART MONEY & CATALYST INTELLIGENCE LAB
+### Integrated Bandarmology, Quantitative Trading, News Intelligence, AI Strategy Builder & Advanced Backtesting Engine
+
+**Project:** WealthRio  
+**Module:** Smart Money & Catalyst Intelligence Lab  
+**Market Focus:** Indonesia Stock Exchange (IDX / BEI)  
+**Primary Trading Horizon:** Intraday hingga Short-Term Swing Trading (1–5 hari perdagangan)  
+**Development Environment:** Google AI Studio  
+**Backend:** Python Quantitative Engine + FastAPI  
+**Frontend:** Existing WealthRio Application  
+**Database:** Existing database architecture, preferably PostgreSQL / Supabase  
+**Charting:** TradingView Lightweight Charts untuk market charting dan Recharts untuk dashboard analytics  
+**AI Integration:** Gemini API  
+**Development Philosophy:** Institutional-Grade Quantitative Research, Explainable AI, Evidence-Based Trading Intelligence, Modular Architecture, Production-Ready Engineering.
+
+---
+
+# PART 1 — MASTER OBJECTIVE & SYSTEM VISION
+
+Bertindaklah sebagai gabungan dari:
+
+1. Senior Quantitative Developer.
+2. Quantitative Research Analyst.
+3. Algorithmic Trading System Architect.
+4. Financial Market Microstructure Researcher.
+5. Bandarmology & Order Flow Specialist.
+6. Financial News Intelligence Analyst.
+7. Machine Learning Engineer.
+8. Python Backend Engineer.
+9. Senior Frontend Developer.
+10. Professional Financial Risk Analyst.
+11. Financial Data Engineer.
+12. Institutional Trading System Product Architect.
+
+Tugas utama adalah mengembangkan satu modul baru yang terintegrasi penuh ke dalam aplikasi WealthRio dengan nama:
+
+**SMART MONEY & CATALYST INTELLIGENCE LAB**
+
+Modul ini harus menggabungkan seluruh kemampuan berikut dalam satu sistem:
+
+- Bandarmology Intelligence.
+- Accumulation & Distribution Detection.
+- Volume Anomaly Detection.
+- Broker Flow Intelligence.
+- Order Flow Analysis.
+- Price-Volume Divergence.
+- Smart Money Behavior Analysis.
+- Liquidity Intelligence.
+- Market Regime Detection.
+- Macroeconomic News Intelligence.
+- Industry News Intelligence.
+- Corporate News Intelligence.
+- News NLP & Sentiment Analysis.
+- News Catalyst Impact Scoring.
+- Historical News Reaction & Event Study.
+- Technical Confirmation Engine.
+- Multi-Factor Signal Fusion.
+- AI Stock Opportunity Scanner.
+- Probability Prediction.
+- Visual Quantitative Strategy Builder.
+- AI Strategy Generator.
+- Strategy Optimization.
+- Historical Backtesting.
+- Walk-Forward Validation.
+- Monte Carlo Simulation.
+- Portfolio & Risk Analytics.
+- AI Trading Research Report.
+- Strategic Recommendation Engine.
+- Paper Trading & Performance Monitoring.
+
+## Visi utama
+
+Jangan membangun sekadar stock screener yang menampilkan indikator teknikal.
+
+Bangun sistem yang mampu mengidentifikasi perubahan aktivitas pasar, membaca indikasi perilaku pelaku transaksi, memahami hubungan berita dengan perusahaan, mengukur kualitas peluang, membuat strategi trading, menguji strategi secara historis, dan menghasilkan laporan analisis komprehensif yang dapat membantu pengguna mengambil keputusan.
+
+Sistem harus menjawab tujuh pertanyaan:
+
+1. **What is happening?** Apa yang sedang terjadi pada saham dan pasar?
+2. **Why is it happening?** Apa faktor yang menyebabkan kondisi tersebut?
+3. **Who is driving the activity?** Bagaimana pola aktivitas broker dan transaksi?
+4. **What could happen next?** Bagaimana kemungkinan skenario selanjutnya?
+5. **What is the probability?** Seberapa kuat bukti historis dari setup tersebut?
+6. **What should be done?** Tindakan apa yang sebaiknya dipertimbangkan?
+7. **When is the thesis invalidated?** Kondisi apa yang membatalkan skenario?
+
+Setiap output wajib menggunakan data yang dapat ditelusuri dan menyertakan keterbatasan analisis.
+
+---
+
+# PART 2 — INITIAL REPOSITORY AUDIT (WAJIB SEBELUM CODING)
+
+Sebelum melakukan perubahan kode, lakukan audit menyeluruh terhadap repository WealthRio yang sudah ada.
+
+Jangan langsung membuat aplikasi baru.
+
+Jangan menghapus, mengganti, atau merombak fitur lama tanpa alasan teknis yang kuat.
+
+## 2.1 Audit frontend
+
+Periksa:
+
+- Struktur halaman dan routing.
+- Dashboard yang sudah tersedia.
+- Navigation/sidebar.
+- Design system.
+- Existing chart components.
+- Existing market scanner.
+- Existing portfolio module.
+- Existing Quantitative Lab.
+- Existing Backtesting Engine.
+- Existing AI assistant.
+- Existing API integration.
+- Responsive layout.
+- Mobile layout.
+- State management.
+- Authentication dan user permissions.
+
+Identifikasi komponen yang dapat digunakan kembali.
+
+## 2.2 Audit Python backend
+
+Periksa:
+
+- Python application entry point.
+- FastAPI routes.
+- Quantitative calculation modules.
+- Existing backtesting engine.
+- Technical indicator engine.
+- Market data providers.
+- Gemini AI integration.
+- Database connections.
+- Background jobs.
+- Caching.
+- Error handling.
+- API authentication.
+- Logging.
+- Environment variables.
+
+## 2.3 Audit database
+
+Periksa tabel yang sudah tersedia:
+
+- Historical OHLCV.
+- Market data.
+- Stock master.
+- Financial statements.
+- Corporate actions.
+- News.
+- Watchlist.
+- Strategy configurations.
+- Backtest results.
+- Trade ledger.
+- User settings.
+
+Jangan membuat tabel duplikat apabila struktur yang tersedia masih dapat digunakan.
+
+## 2.4 Audit integration
+
+Pastikan:
+
+- Frontend benar-benar terhubung dengan Python backend.
+- Backend dapat mengakses database.
+- Data provider berfungsi.
+- Gemini API berfungsi.
+- API responses sesuai schema.
+- Background processing berjalan.
+- Production environment menggunakan konfigurasi yang benar.
+
+## 2.5 Audit report wajib
+
+Sebelum implementasi, hasilkan laporan:
+
+1. Existing Architecture Assessment.
+2. Existing Feature Inventory.
+3. Reusable Components.
+4. Missing Components.
+5. Backend Integration Gaps.
+6. Database Gap Analysis.
+7. Data Availability Assessment.
+8. Security Assessment.
+9. Implementation Dependency Map.
+10. Technical Risk Register.
+
+Buat tabel:
+
+| Module | Existing Status | Gap | Required Action |
+|---|---|---|---|
+| Market Data | Verified / Partial / Missing | Identifikasi | Perbaiki |
+| Broker Data | Verified / Partial / Missing | Identifikasi | Implementasi |
+| News Engine | Verified / Partial / Missing | Identifikasi | Implementasi |
+| Quant Engine | Verified / Partial / Missing | Identifikasi | Implementasi |
+| Strategy Builder | Verified / Partial / Missing | Identifikasi | Implementasi |
+| Backtesting | Verified / Partial / Missing | Identifikasi | Implementasi |
+| AI Analysis | Verified / Partial / Missing | Identifikasi | Implementasi |
+
+Jangan mengklaim suatu fitur sudah tersedia hanya karena terdapat file atau komponen dengan nama yang sesuai.
+
+Status VERIFIED hanya boleh diberikan jika fungsi benar-benar berjalan dan telah diuji.
+
+---
+
+# PART 3 — MODUL ARCHITECTURE
+
+Buat satu modul utama dengan struktur navigasi internal berikut.
+
+## Main Navigation
+
+1. Intelligence Overview.
+2. Market & Sector Intelligence.
+3. Bandarmology Scanner.
+4. Volume & Order Flow.
+5. Broker Flow Analytics.
+6. News & Catalyst Intelligence.
+7. AI Stock Ranking.
+8. Strategy Builder.
+9. Backtesting & Research Lab.
+10. Risk & Portfolio Analytics.
+11. AI Strategic Research Report.
+
+Semua submodul harus menggunakan shared data pipeline dan shared feature store.
+
+Jangan menghitung indikator yang sama secara berulang jika hasilnya dapat digunakan bersama.
+
+Arsitektur alur:
+
+DATA INGESTION  
+↓  
+DATA VALIDATION & NORMALIZATION  
+↓  
+FEATURE ENGINEERING  
+↓  
+MARKET INTELLIGENCE ENGINES  
+↓  
+SIGNAL FUSION  
+↓  
+AI EXPLANATION & PROBABILITY  
+↓  
+STRATEGY BUILDER  
+↓  
+BACKTESTING & VALIDATION  
+↓  
+RISK MANAGEMENT  
+↓  
+STRATEGIC REPORT & ACTION RECOMMENDATION
+
+---
+
+# PART 4 — DATA INGESTION & DATA INTELLIGENCE
+
+Bangun sistem pengumpulan data terpusat.
+
+## 4.1 Market Data
+
+Kebutuhan data:
+
+- Open.
+- High.
+- Low.
+- Close.
+- Volume.
+- Value traded.
+- Number of transactions.
+- Bid price.
+- Ask price.
+- Bid volume.
+- Ask volume.
+- VWAP.
+- Historical volatility.
+- Trading frequency.
+- Intraday OHLCV.
+- Market depth.
+- Trade-by-trade data apabila tersedia.
+
+Timeframe:
+
+- 1 minute.
+- 5 minutes.
+- 15 minutes.
+- 30 minutes.
+- 1 hour.
+- Daily.
+- Weekly.
+
+Untuk strategi 1–5 hari, prioritaskan data daily dan intraday yang relevan.
+
+## 4.2 Broker Data
+
+Jika tersedia melalui penyedia data yang sah:
+
+- Broker buy volume.
+- Broker sell volume.
+- Broker buy value.
+- Broker sell value.
+- Broker net buy.
+- Broker net sell.
+- Broker average transaction price.
+- Broker transaction frequency.
+- Top broker ranking.
+- Broker concentration.
+- Broker flow history.
+- Broker rotation.
+
+Jangan mengasumsikan semua data broker tersedia secara gratis atau real-time.
+
+Buat data availability layer.
+
+Jika data tidak tersedia, tampilkan status:
+
+DATA NOT AVAILABLE.
+
+Jangan mengisi data yang hilang dengan angka nol seolah-olah tidak ada aktivitas.
+
+## 4.3 News Data
+
+Sumber yang diprioritaskan:
+
+- IDX keterbukaan informasi.
+- OJK.
+- Bank Indonesia.
+- BPS.
+- Kementerian terkait.
+- Bursa komoditas.
+- Laporan resmi emiten.
+- Investor relations perusahaan.
+- Reuters.
+- Bloomberg.
+- CNBC.
+- Kontan.
+- Bisnis Indonesia.
+- Media ekonomi terpercaya lainnya.
+
+Periksa ketersediaan API, lisensi, hak akses, dan batas penggunaan.
+
+Jangan mengklaim telah mengambil berita real-time jika data provider tidak mendukungnya.
+
+## 4.4 Macroeconomic Data
+
+Kumpulkan:
+
+- BI Rate.
+- Fed Funds Rate.
+- USD/IDR.
+- CPI.
+- Inflation.
+- GDP.
+- PMI.
+- Government bond yields.
+- Commodity prices.
+- Oil prices.
+- Coal prices.
+- Gold prices.
+- Nickel prices.
+- CPO prices.
+- Foreign capital flows.
+- Global equity indices.
+
+Setiap dataset harus memiliki:
+
+- Source.
+- Timestamp.
+- Frequency.
+- Unit.
+- Currency.
+- Data availability.
+- Last update.
+- Data quality status.
+
+## 4.5 Data Quality Engine
+
+Implementasikan:
+
+- Missing data detection.
+- Duplicate detection.
+- Outlier detection.
+- Timestamp validation.
+- Corporate action adjustment.
+- Trading calendar validation.
+- Timezone normalization.
+- Stale data detection.
+- Provider error detection.
+
+Setiap hasil analisis harus menampilkan data freshness.
+
+---
+
+# PART 5 — BANDARMOLOGY INTELLIGENCE ENGINE
+
+Bangun delapan sub-engine.
+
+## 5.1 Volume Anomaly Detection
+
+Indikator:
+
+- Relative Volume.
+- Volume Z-Score.
+- Volume ROC.
+- Volume Moving Average.
+- Value Traded.
+- Trade Frequency.
+- Average Trade Size.
+- Volume Profile.
+- VWAP.
+- Volume Climax.
+
+Formula RVOL:
+
+RVOL = Current Volume / Historical Average Volume
+
+Formula Z-Score:
+
+Z = (Current Volume - Historical Mean) / Historical Standard Deviation
+
+Sediakan:
+
+- Rolling 5 sessions.
+- Rolling 10 sessions.
+- Rolling 20 sessions.
+- Rolling 50 sessions.
+- Intraday time-of-day comparison.
+
+Output:
+
+- Normal Volume.
+- Elevated Volume.
+- Unusual Volume.
+- Extreme Volume.
+
+Gunakan baseline yang disesuaikan dengan karakteristik saham dan waktu perdagangan.
+
+## 5.2 Accumulation & Distribution Engine
+
+Indikator:
+
+- OBV.
+- ADL.
+- CMF.
+- MFI.
+- EOM.
+- VWAP.
+- Price-Volume Divergence.
+- Closing Location Value.
+- Volume-weighted price behavior.
+
+Deteksi:
+
+- Potential Accumulation.
+- Potential Distribution.
+- Absorption.
+- Distribution Pressure.
+- Price Compression.
+- Accumulation Divergence.
+
+Contoh kondisi:
+
+Harga sideways + peningkatan OBV + CMF membaik + volume meningkat = potential accumulation setup.
+
+Namun, jangan menetapkan akumulasi sebagai fakta tanpa konfirmasi transaksi dan data yang memadai.
+
+## 5.3 Broker Flow Intelligence
+
+Implementasikan:
+
+Broker Net Flow = Buy Value - Sell Value
+
+Broker Buy/Sell Ratio = Buy Value / Sell Value
+
+Broker Flow Persistence = Konsistensi net flow selama periode tertentu.
+
+Broker Concentration = Kontribusi broker terbesar terhadap aktivitas net flow.
+
+Fitur:
+
+- Top 3 Broker.
+- Top 5 Broker.
+- Top 10 Broker.
+- Net Buy Ranking.
+- Net Sell Ranking.
+- Average Buy Price.
+- Average Sell Price.
+- Broker Cost Proxy.
+- Broker Rotation.
+- Broker Persistence.
+- Broker Flow Reversal.
+- Broker Concentration Risk.
+
+Tampilkan histori minimal 5, 10, dan 20 sesi apabila tersedia.
+
+Penting:
+
+Broker adalah perantara transaksi, bukan identitas pasti pemilik manfaat. Jangan mengklaim dapat mengetahui identitas bandar atau posisi kepemilikan sebenarnya.
+
+## 5.4 Order Flow Intelligence
+
+Jika granular trade data tersedia:
+
+Order Flow Imbalance:
+
+OFI = (Buy Volume - Sell Volume) / (Buy Volume + Sell Volume)
+
+Order Book Imbalance:
+
+OBI = (Bid Depth - Ask Depth) / (Bid Depth + Ask Depth)
+
+Implementasikan:
+
+- Aggressive Buy.
+- Aggressive Sell.
+- Large Trade.
+- Trade Imbalance.
+- Bid Absorption.
+- Offer Absorption.
+- Spread Expansion.
+- Depth Imbalance.
+- Order Replenishment.
+- Price Impact.
+
+Gunakan trade signing yang tervalidasi.
+
+Jangan menyimpulkan tekanan buyer atau seller hanya berdasarkan jumlah volume transaksi tanpa klasifikasi agresor.
+
+## 5.5 Smart Money Behavior Proxy
+
+Deteksi:
+
+- Persistent Large Trades.
+- Broker Flow Persistence.
+- Volume-price Divergence.
+- Absorption Pattern.
+- Accumulation Cluster.
+- Distribution Cluster.
+- Unusual Trading Activity.
+
+Semua output harus menggunakan label PROXY atau POTENTIAL apabila identitas investor tidak diketahui.
+
+## 5.6 Price-Volume Divergence
+
+Deteksi:
+
+- Price Rising + Volume Declining.
+- Price Falling + Volume Declining.
+- Price Sideways + OBV Rising.
+- Price Lower Low + OBV Higher Low.
+- Price Breakout + Volume Expansion.
+- Price Breakdown + Volume Expansion.
+
+Jelaskan konteks masing-masing sinyal.
+
+## 5.7 Liquidity Intelligence
+
+Indikator:
+
+- Bid-Ask Spread.
+- Market Depth.
+- Amihud Illiquidity.
+- Average Daily Value.
+- Turnover.
+- Trading Frequency.
+- Price Impact.
+- Liquidity Score.
+
+Berikan liquidity classification:
+
+- High Liquidity.
+- Moderate Liquidity.
+- Low Liquidity.
+- Illiquid / Avoid.
+
+## 5.8 Market Relative Strength
+
+Bandingkan saham terhadap:
+
+- IHSG.
+- Indeks sektoral.
+- Peer companies.
+- Industry benchmark.
+
+Hitung:
+
+- Relative Strength.
+- Relative Return.
+- Relative Momentum.
+- Sector Ranking.
+- Market Leadership.
+
+---
+
+# PART 6 — NEWS & CATALYST INTELLIGENCE ENGINE
+
+Bangun satu mesin AI yang memahami hubungan berita dengan saham.
+
+## 6.1 News Classification
+
+Empat kategori utama:
+
+A. MACROECONOMIC NEWS
+
+- BI Rate.
+- Fed Rate.
+- Inflation.
+- Currency.
+- GDP.
+- PMI.
+- Fiscal policy.
+- Commodity.
+- Geopolitical events.
+- Foreign capital flows.
+
+B. INDUSTRY NEWS
+
+- Commodity demand.
+- Commodity supply.
+- Export policy.
+- Import policy.
+- Industry regulation.
+- Production capacity.
+- Supply chain.
+- Raw material cost.
+- Industry competition.
+
+C. CORPORATE NEWS
+
+- Financial results.
+- Revenue growth.
+- Profit growth.
+- Contract announcements.
+- Acquisition.
+- Merger.
+- Dividends.
+- Buybacks.
+- Rights issues.
+- Debt.
+- Capital expenditure.
+- Management changes.
+- Corporate actions.
+- Material information disclosure.
+
+D. MARKET SENTIMENT
+
+- Analyst upgrades.
+- Analyst downgrades.
+- Investor sentiment.
+- Breaking news.
+- Market expectations.
+- Rumors and unverified claims.
+
+Rumor tidak boleh diperlakukan sebagai fakta.
+
+## 6.2 NLP Processing
+
+Implementasikan:
+
+1. News ingestion.
+2. Language detection.
+3. Entity recognition.
+4. Ticker recognition.
+5. Company mapping.
+6. Industry classification.
+7. Duplicate detection.
+8. Event classification.
+9. Sentiment analysis.
+10. Materiality assessment.
+11. Novelty detection.
+12. Surprise analysis.
+13. Source credibility.
+14. Market impact mapping.
+
+## 6.3 News Impact Scoring
+
+Buat News Impact Score:
+
+- Sentiment: 20%.
+- Materiality: 25%.
+- Novelty: 15%.
+- Source Reliability: 15%.
+- Company Relevance: 15%.
+- Surprise Factor: 10%.
+
+Gunakan skala -100 sampai +100.
+
+Semua komponen harus memiliki dokumentasi metodologi dan evidence.
+
+Jangan memberikan skor positif hanya karena headline mengandung kata-kata positif.
+
+Gemini harus membaca konteks ekonomi dan dampak terhadap perusahaan.
+
+## 6.4 Macro-to-Industry-to-Company Mapping
+
+Buat relationship mapping.
+
+Contoh:
+
+Harga batu bara meningkat:
+
+- Identifikasi produsen batu bara.
+- Identifikasi konsumen batu bara.
+- Periksa kontribusi komoditas terhadap pendapatan.
+- Periksa biaya produksi.
+- Periksa kontrak penjualan.
+- Periksa eksposur valuta asing.
+- Periksa dampak terhadap margin.
+
+Berita yang sama dapat memberikan dampak positif bagi satu perusahaan dan negatif bagi perusahaan lain.
+
+Buat company exposure mapping agar analisis tidak generik.
+
+## 6.5 Historical News Reaction
+
+Gunakan Event Study.
+
+Abnormal Return:
+
+AR = Actual Return - Expected Return
+
+Cumulative Abnormal Return:
+
+CAR = Sum of Abnormal Return within Event Window
+
+Uji event window:
+
+- 30 minutes.
+- 1 hour.
+- Market close.
+- T+1.
+- T+3.
+- T+5.
+
+Hasil:
+
+- Historical median reaction.
+- Average abnormal return.
+- CAR.
+- Win rate of comparable events.
+- Distribution of outcomes.
+- Sample size.
+- Confidence interval.
+- Statistical significance.
+
+Jangan menyimpulkan hubungan kausal hanya dari korelasi historis.
+
+## 6.6 News Intelligence Output
+
+Setiap berita harus memiliki:
+
+- Headline.
+- Source.
+- Publication timestamp.
+- Original URL.
+- Affected ticker.
+- Industry.
+- Event classification.
+- Sentiment.
+- Materiality.
+- Novelty.
+- Catalyst score.
+- Historical reaction.
+- AI explanation.
+- Bullish scenario.
+- Bearish scenario.
+- Uncertainty.
+- Recommended action.
+
+---
+
+# PART 7 — TECHNICAL CONFIRMATION & MARKET REGIME ENGINE
+
+Integrasikan indikator teknikal:
+
+Trend:
+- EMA 9.
+- EMA 20.
+- EMA 50.
+- EMA 200.
+
+Momentum:
+- RSI.
+- MACD.
+- ROC.
+
+Volume:
+- RVOL.
+- OBV.
+- MFI.
+- CMF.
+
+Volatility:
+- ATR.
+- Bollinger Bands.
+- Historical Volatility.
+
+Price Action:
+- Support.
+- Resistance.
+- Breakout.
+- Pullback.
+- Higher High.
+- Higher Low.
+- Lower High.
+- Lower Low.
+
+Market Breadth:
+- Advance Decline.
+- New High / New Low.
+- Sector Breadth.
+
+Market Regime:
+
+- Bullish Trending.
+- Bearish Trending.
+- Sideways.
+- High Volatility.
+- Low Volatility.
+- Event Driven.
+- Illiquid Market.
+
+Gunakan ADX, ATR percentile, EMA slope, market breadth, dan volatility regime.
+
+Setiap strategi harus menyesuaikan dengan market regime.
+
+Jangan menjalankan strategi breakout dan mean reversion dengan aturan yang sama tanpa mempertimbangkan kondisi pasar.
+
+---
+
+# PART 8 — MULTI-FACTOR SIGNAL FUSION ENGINE
+
+Gabungkan seluruh indikator dalam satu scoring system.
+
+Bobot awal:
+
+| Factor | Weight |
+|---|---:|
+| Bandarmology & Broker Flow | 25% |
+| Volume & Order Flow | 20% |
+| Technical & Momentum | 20% |
+| News & Catalyst | 15% |
+| Market & Sector Regime | 10% |
+| Liquidity & Risk | 10% |
+| Total | 100% |
+
+Formula:
+
+Composite Trading Score = Sum (Factor Score × Factor Weight)
+
+Gunakan normalisasi -100 hingga +100.
+
+Kategori:
+
+- +80 to +100: Strong Bullish.
+- +60 to +79: Bullish.
+- +35 to +59: Moderately Bullish.
+- -34 to +34: Neutral.
+- -35 to -59: Moderately Bearish.
+- -60 to -79: Bearish.
+- -80 to -100: Strong Bearish.
+
+Bobot merupakan parameter awal dan harus dapat diuji serta dikalibrasi.
+
+## 8.1 Confidence Engine
+
+Pisahkan:
+
+- Composite Score.
+- Data Quality.
+- Signal Agreement.
+- Probability.
+- Confidence Level.
+
+Jangan menyamakan skor 80 dengan probabilitas profit 80%.
+
+Probability harus berasal dari model yang telah diuji dan dikalibrasi.
+
+## 8.2 Conflict Detection
+
+Deteksi kondisi seperti:
+
+- Broker Flow Bullish tetapi News Bearish.
+- Volume Bullish tetapi Technical Bearish.
+- Technical Bullish tetapi Liquidity Weak.
+- News Positive tetapi Price Reaction Negative.
+- Strong Score tetapi Market Regime Bearish.
+
+Berikan penjelasan konflik dan dampaknya.
+
+## 8.3 Hard Risk Gates
+
+Blokir atau tahan sinyal jika:
+
+- Data tidak valid.
+- Suspensi.
+- Likuiditas tidak mencukupi.
+- Spread terlalu lebar.
+- Corporate action belum disesuaikan.
+- Risiko gap ekstrem.
+- News negatif material.
+- Data provider stale.
+- Kondisi perdagangan tidak memungkinkan eksekusi.
+
+High score tidak boleh mengesampingkan hard risk gates.
+
+---
+
+# PART 9 — AI STOCK OPPORTUNITY SCANNER
+
+Buat scanner yang memindai seluruh saham dalam universe yang tersedia.
+
+Filter:
+
+- Volume Anomaly.
+- Accumulation Score.
+- Broker Net Flow.
+- Price Momentum.
+- Relative Strength.
+- News Catalyst.
+- Liquidity.
+- Volatility.
+- Market Regime.
+
+Ranking:
+
+- Highest Composite Score.
+- Strongest Accumulation.
+- Highest Volume Anomaly.
+- Strongest Broker Persistence.
+- Strongest News Catalyst.
+- Highest Relative Strength.
+- Best Risk-Adjusted Setup.
+
+Sediakan filter:
+
+- IHSG constituents.
+- Sector.
+- Industry.
+- Market capitalization.
+- Trading value.
+- Liquidity.
+- Price range.
+- Trading horizon.
+- Catalyst type.
+- Strategy type.
+
+Setiap saham memiliki detail analysis.
+
+Jangan hanya menampilkan ranking.
+
+Klik saham harus membuka detail:
+
+1. Price Chart.
+2. Volume Chart.
+3. Broker Flow.
+4. Accumulation & Distribution.
+5. News Timeline.
+6. Technical Confirmation.
+7. Composite Score.
+8. Historical Setup Performance.
+9. Risk Assessment.
+10. AI Research Report.
+
+---
+
+# PART 10 — AI PROBABILITY & PREDICTION ENGINE
+
+Gunakan pendekatan machine learning secara bertahap.
+
+Model yang direkomendasikan:
+
+- Logistic Regression.
+- Random Forest.
+- XGBoost.
+- LightGBM.
+- Isolation Forest.
+- Hidden Markov Model.
+- NLP Transformer.
+- LSTM / TCN sebagai eksperimen lanjutan.
+
+Prioritaskan XGBoost dan Logistic Regression sebelum deep learning.
+
+## 10.1 Prediction Targets
+
+Model dapat memprediksi:
+
+- Probability of Target Hit.
+- Probability of Stop Loss Hit.
+- Probability of Positive Return.
+- Expected Return.
+- Expected Holding Period.
+- Expected Maximum Adverse Excursion.
+- Expected Maximum Favorable Excursion.
+
+Contoh:
+
+Probability of +3% before -1.5% within five sessions.
+
+Definisikan target secara eksplisit.
+
+Hindari label yang mengandung informasi masa depan pada feature set.
+
+## 10.2 Model Evaluation
+
+Wajib mengukur:
+
+- Precision.
+- Recall.
+- F1 Score.
+- ROC-AUC.
+- PR-AUC.
+- Log Loss.
+- Brier Score.
+- Calibration Curve.
+- Confusion Matrix.
+
+Tambahkan time-series validation.
+
+Gunakan out-of-sample testing.
+
+Jangan mengklaim probabilitas valid apabila model belum diuji.
+
+---
+
+# PART 11 — VISUAL QUANTITATIVE STRATEGY BUILDER
+
+Bangun Visual Strategy Builder yang menjadi pusat pembuatan strategi.
+
+Pengguna harus dapat membuat strategi tanpa harus menulis Python.
+
+## 11.1 Strategy Builder Components
+
+A. STRATEGY INFORMATION
+
+- Strategy Name.
+- Description.
+- Market.
+- Ticker Universe.
+- Timeframe.
+- Holding Period.
+- Strategy Category.
+
+B. ENTRY CONDITIONS
+
+- Indicator.
+- Operator.
+- Threshold.
+- Reference Indicator.
+- AND / OR Logic.
+- Nested Conditions.
+
+C. EXIT CONDITIONS
+
+- Stop Loss.
+- Take Profit.
+- Trailing Stop.
+- Time Exit.
+- Signal Reversal.
+- News Invalidation.
+
+D. RISK MANAGEMENT
+
+- Risk Per Trade.
+- Position Size.
+- Maximum Positions.
+- Portfolio Exposure.
+- Daily Loss Limit.
+- Drawdown Limit.
+
+E. EXECUTION SETTINGS
+
+- Entry timing.
+- Exit timing.
+- Execution price model.
+- Slippage.
+- Transaction fee.
+- Partial fills.
+
+## 11.2 Strategy Templates
+
+Buat minimal 15 strategi siap pakai:
+
+1. Bandar Accumulation Strategy.
+2. Volume Breakout Strategy.
+3. News Catalyst Momentum.
+4. Broker Flow Momentum.
+5. Smart Money Divergence.
+6. Opening Range Breakout.
+7. VWAP Reclaim.
+8. VWAP Rejection.
+9. Volume Climax Reversal.
+10. Bollinger Squeeze.
+11. Sector Rotation.
+12. Foreign Flow Momentum.
+13. Pullback to EMA.
+14. Mean Reversion.
+15. Event-Driven Breakout.
+
+Setiap template wajib mempunyai:
+
+- Strategy Description.
+- Market Condition.
+- Entry Rules.
+- Exit Rules.
+- Required Data.
+- Risk Parameters.
+- Expected Holding Period.
+- Advantages.
+- Limitations.
+- Suitable Market Regime.
+- Historical Validation Status.
+
+Jangan menampilkan template sebagai strategi profitable sebelum diuji.
+
+## 11.3 Strategy JSON DSL
+
+Simpan seluruh strategi sebagai konfigurasi JSON tervalidasi.
+
+Contoh:
+
+{
+  "strategy_id": "bandar_accumulation_v1",
+  "name": "Bandar Accumulation Breakout",
+  "market": "IDX",
+  "timeframe": "1d",
+  "holding_period": {
+    "min": 1,
+    "max": 5
+  },
+  "entry": {
+    "logic": "AND",
+    "conditions": [
+      {
+        "factor": "relative_volume",
+        "operator": ">",
+        "value": 1.5
+      },
+      {
+        "factor": "obv_slope",
+        "operator": ">",
+        "value": 0
+      },
+      {
+        "factor": "cmf",
+        "operator": ">",
+        "value": 0.05
+      },
+      {
+        "factor": "ema_9",
+        "operator": ">",
+        "reference": "ema_20"
+      }
+    ]
+  },
+  "risk": {
+    "risk_per_trade": 0.01,
+    "stop_loss": {
+      "method": "atr",
+      "multiplier": 1.5
+    },
+    "take_profit": {
+      "method": "risk_reward",
+      "ratio": 3
+    }
+  }
+}
+
+Buat schema validation.
+
+Jangan menjalankan expression atau Python code arbitrer dari pengguna.
+
+Jika suatu faktor tidak memiliki data, tampilkan missing dependency dan blokir backtest sampai masalah diselesaikan atau strategi diedit.
+
+## 11.4 Strategy Generator
+
+Gemini AI dapat membantu menghasilkan strategi berdasarkan permintaan natural language.
+
+Contoh:
+
+"Buatkan strategi untuk menemukan saham dengan indikasi akumulasi sebelum breakout dalam horizon 1–5 hari."
+
+AI harus menghasilkan:
+
+- Strategy Definition.
+- Entry Conditions.
+- Exit Conditions.
+- Required Indicators.
+- Required Data.
+- Risk Parameters.
+- Market Regime.
+- Strategy JSON.
+- Backtest Configuration.
+
+Strategi yang dihasilkan harus melalui validasi schema sebelum dapat dieksekusi.
+
+---
+
+# PART 12 — ADVANCED BACKTESTING ENGINE
+
+Integrasikan dengan existing Python Quant Engine.
+
+Jangan membuat backtesting engine terpisah jika engine lama masih bisa dikembangkan.
+
+## 12.1 Backtesting Methods
+
+- Historical Backtesting.
+- Intraday Backtesting.
+- Event-Based Backtesting.
+- Multi-Stock Backtesting.
+- Portfolio Backtesting.
+- Walk-Forward Testing.
+- Out-of-Sample Testing.
+- Monte Carlo Simulation.
+- Parameter Optimization.
+
+## 12.2 Performance Metrics
+
+Return:
+
+- Total Return.
+- CAGR.
+- Annualized Return.
+- Benchmark Return.
+- Net Return.
+
+Trade Statistics:
+
+- Total Trades.
+- Win Rate.
+- Average Win.
+- Average Loss.
+- Profit Factor.
+- Expectancy.
+- Average Holding Period.
+
+Risk:
+
+- Maximum Drawdown.
+- Volatility.
+- Sharpe Ratio.
+- Sortino Ratio.
+- Calmar Ratio.
+- Recovery Factor.
+- Value at Risk.
+- Expected Shortfall.
+
+Advanced:
+
+- MAE.
+- MFE.
+- Time to Target.
+- Time to Stop.
+- Slippage.
+- Turnover.
+- Capacity.
+- Consecutive Losses.
+- Performance by Market Regime.
+- Performance by News Category.
+- Performance by Sector.
+
+## 12.3 Execution Simulation
+
+Wajib mempertimbangkan:
+
+- Brokerage fees.
+- Applicable transaction taxes and levies.
+- Bid-ask spread.
+- Slippage.
+- Tick size.
+- Lot size.
+- Trading calendar.
+- Suspensions.
+- Auto rejection.
+- Partial fills.
+- Liquidity.
+- Corporate actions.
+
+Gunakan historical market rules yang sesuai dengan tanggal simulasi.
+
+Jangan menggunakan asumsi fill pada harga yang tidak realistis.
+
+Jika hanya ada daily OHLCV, jangan mengklaim simulasi intraday yang presisi.
+
+Jika stop-loss dan take-profit tersentuh pada candle yang sama tetapi urutannya tidak diketahui, gunakan asumsi konservatif atau granularitas data yang lebih tinggi.
+
+## 12.4 Walk-Forward Validation
+
+Implementasikan:
+
+- Training Window.
+- Validation Window.
+- Testing Window.
+- Rolling Window.
+- Purged Validation.
+- Embargo.
+
+Hindari look-ahead bias dan survivorship bias.
+
+## 12.5 Strategy Optimization
+
+Sediakan:
+
+- Parameter Grid Search.
+- Random Search.
+- Bayesian Optimization.
+- Walk-Forward Optimization.
+
+Tambahkan penalti terhadap overfitting.
+
+Jangan memilih strategi hanya berdasarkan return tertinggi.
+
+Pertimbangkan stability, drawdown, consistency, dan out-of-sample performance.
+
+## 12.6 Strategy Autopsy
+
+Setelah backtest, Gemini harus menghasilkan:
+
+- Mengapa strategi berhasil?
+- Mengapa strategi gagal?
+- Faktor yang paling berpengaruh.
+- Performa pada berbagai market regime.
+- Sensitivitas parameter.
+- Dampak biaya transaksi.
+- Risiko overfitting.
+- Konsistensi performa.
+- Kondisi ketika strategi sebaiknya tidak digunakan.
+
+---
+
+# PART 13 — RISK MANAGEMENT & CAPITAL ALLOCATION ENGINE
+
+Buat risk engine independen.
+
+Position Sizing:
+
+Position Size = (Capital × Risk Percentage) / (Entry Price - Stop Price)
+
+Implementasikan:
+
+- Fixed Fractional.
+- ATR Position Sizing.
+- Volatility Adjusted Sizing.
+- Risk-Based Allocation.
+- Correlation Adjusted Exposure.
+- Sector Exposure Limit.
+- Maximum Portfolio Heat.
+- Drawdown-Based Risk Reduction.
+- Liquidity-Adjusted Position Sizing.
+
+Parameter awal harus dapat diubah:
+
+- Risk per Trade.
+- Maximum Position.
+- Maximum Allocation.
+- Maximum Daily Loss.
+- Maximum Drawdown.
+- Minimum Reward/Risk.
+- Maximum Holding Period.
+
+Jangan memberikan alokasi modal hanya berdasarkan Composite Score.
+
+Gunakan expected risk, liquidity, correlation, dan portfolio exposure.
+
+Buat risk alerts.
+
+---
+
+# PART 14 — AI ANALYTICAL REPORT ENGINE
+
+INI ADALAH FITUR YANG SANGAT PENTING DAN TIDAK BOLEH DIABAIKAN.
+
+Setiap hasil analisis harus memiliki penjelasan komprehensif dari tahap deskriptif hingga preskriptif.
+
+Jangan hanya memberikan angka, badge, indikator, atau kesimpulan singkat.
+
+Gunakan bahasa Indonesia profesional, persuasif, mengalir, mudah dipahami, dan tetap mempertahankan istilah teknis.
+
+Setiap laporan harus mampu menjelaskan hubungan antara data, faktor penyebab, implikasi, risiko, dan tindakan yang dapat dipertimbangkan.
+
+Gunakan framework:
+
+WHAT → WHY → SO WHAT → WHAT NEXT.
+
+## 14.1 Analytical Writing Framework
+
+### LEVEL 1 — DESCRIPTIVE ANALYSIS
+
+Menjelaskan apa yang sedang terjadi.
+
+Contoh aspek:
+
+- Pergerakan harga.
+- Perubahan volume.
+- Aktivitas broker.
+- Perubahan momentum.
+- Perubahan volatilitas.
+- Sentimen berita.
+- Kondisi sektor.
+- Kondisi IHSG.
+
+Output harus mencantumkan data aktual, periode observasi, dan perbandingan historis.
+
+### LEVEL 2 — DIAGNOSTIC ANALYSIS
+
+Menjelaskan mengapa kondisi tersebut terjadi.
+
+Contoh:
+
+- Apa penyebab peningkatan volume?
+- Apakah kenaikan harga didukung aktivitas transaksi?
+- Apakah terdapat persistensi net buy?
+- Apakah terdapat indikasi distribusi?
+- Apakah berita memiliki materialitas tinggi?
+- Apakah kondisi makro mendukung sektor?
+- Apakah saham bergerak lebih kuat dibandingkan IHSG?
+
+Jangan menyimpulkan penyebab yang tidak didukung bukti.
+
+### LEVEL 3 — PRESCRIPTIVE ANALYSIS
+
+Menjelaskan tindakan yang dapat dipertimbangkan.
+
+Contoh:
+
+- Menunggu breakout.
+- Memantau retest.
+- Mempertimbangkan entry bertahap.
+- Mengurangi ukuran posisi.
+- Menunggu konfirmasi broker flow.
+- Menghindari saham yang terlalu illiquid.
+- Mengamankan keuntungan.
+- Menggunakan trailing stop.
+- Menghindari entry menjelang katalis berisiko tinggi.
+
+Setiap rekomendasi harus disertai alasan dan syarat berlakunya.
+
+### LEVEL 4 — STRATEGIC OUTLOOK
+
+Menghasilkan skenario:
+
+BULLISH SCENARIO:
+- Faktor pendukung.
+- Trigger.
+- Confirmation.
+- Target reference.
+- Invalidation.
+
+BEARISH SCENARIO:
+- Faktor negatif.
+- Trigger.
+- Support breakdown.
+- Risk exposure.
+- Invalidation.
+
+NEUTRAL SCENARIO:
+- Kondisi konsolidasi.
+- Faktor yang belum terkonfirmasi.
+- Level yang perlu dipantau.
+- Kondisi untuk mengubah bias.
+
+### LEVEL 5 — DECISION & ACTION PLAN
+
+Berikan keputusan berbasis kondisi:
+
+- BUY SETUP: jika seluruh syarat terpenuhi.
+- WAIT FOR CONFIRMATION: jika sinyal belum lengkap.
+- HOLD / MONITOR: jika posisi masih valid.
+- REDUCE EXPOSURE: jika risiko meningkat.
+- EXIT / INVALIDATION: jika tesis trading tidak lagi valid.
+- AVOID: jika data, likuiditas, atau risk profile tidak memadai.
+
+Jangan mengeluarkan rekomendasi BUY hanya karena Composite Score tinggi.
+
+## 14.2 Report Structure
+
+Setiap AI report harus memiliki:
+
+1. Executive Summary.
+2. Current Market Conditions.
+3. Price & Volume Analysis.
+4. Bandarmology Analysis.
+5. Broker Flow Analysis.
+6. Order Flow Analysis.
+7. Technical Analysis.
+8. News & Catalyst Analysis.
+9. Macro & Industry Impact.
+10. Market Regime.
+11. Signal Fusion Assessment.
+12. Probability & Historical Evidence.
+13. Risk Assessment.
+14. Bullish Scenario.
+15. Bearish Scenario.
+16. Neutral Scenario.
+17. Strategic Alternatives.
+18. Recommended Action.
+19. Entry & Exit Framework.
+20. Invalidation Conditions.
+21. Data Limitations.
+22. Final Research Conclusion.
+
+## 14.3 Strategic Alternatives
+
+Jangan hanya memberikan satu rekomendasi.
+
+Berikan beberapa alternatif:
+
+OPTION A — AGGRESSIVE ENTRY
+
+Untuk setup dengan konfirmasi kuat dan risk management yang memadai.
+
+OPTION B — CONFIRMATION ENTRY
+
+Menunggu breakout atau retest yang tervalidasi.
+
+OPTION C — CONSERVATIVE ENTRY
+
+Menunggu tambahan konfirmasi volume, broker flow, dan market regime.
+
+OPTION D — WAIT & MONITOR
+
+Tidak melakukan transaksi sampai kondisi lebih jelas.
+
+OPTION E — AVOID / EXIT
+
+Menghindari peluang atau keluar apabila tesis sudah invalid.
+
+Setiap opsi harus memiliki:
+
+- Kriteria.
+- Keuntungan.
+- Risiko.
+- Trigger.
+- Invalidation.
+- Kondisi yang sesuai.
+
+## 14.4 Writing Quality
+
+Hindari kalimat seperti:
+
+"Volume meningkat dan saham bullish."
+
+Gunakan analisis yang lebih bermakna:
+
+"Volume perdagangan mengalami peningkatan dibandingkan rata-rata 20 sesi sebelumnya. Pada saat yang sama, OBV menunjukkan tren positif dan harga masih mampu bertahan di atas VWAP. Kombinasi tersebut mengindikasikan bahwa aktivitas transaksi mulai mendukung pergerakan harga. Namun, untuk mengklasifikasikan kondisi ini sebagai potensi akumulasi yang lebih kuat, perlu diperiksa konsistensi broker net flow serta kemampuan harga mempertahankan area support. Dengan demikian, pendekatan yang lebih rasional adalah menunggu konfirmasi breakout atau retest daripada mengejar harga ketika momentum sudah terlalu tinggi."
+
+Gunakan gaya penulisan financial analyst yang mampu menghubungkan angka dengan implikasi bisnis dan keputusan investasi.
+
+Jangan membuat laporan terlalu singkat.
+
+Panjang laporan menyesuaikan kompleksitas data, tetapi setiap bagian harus memiliki substansi.
+
+---
+
+# PART 15 — AI STRATEGY RECOMMENDATION ENGINE
+
+Gemini harus bertindak sebagai research assistant, bukan sebagai mesin yang selalu memaksakan BUY atau SELL.
+
+Untuk setiap saham atau strategi, berikan:
+
+A. WHAT IS THE OPPORTUNITY?
+
+Jelaskan peluang yang ditemukan.
+
+B. WHY DOES IT MATTER?
+
+Jelaskan faktor yang mendukung.
+
+C. WHAT COULD GO WRONG?
+
+Jelaskan risiko dan faktor yang bertentangan.
+
+D. WHAT SHOULD BE DONE?
+
+Berikan alternatif tindakan.
+
+E. WHEN SHOULD THE DECISION CHANGE?
+
+Jelaskan kondisi invalidasi.
+
+F. WHAT DATA IS STILL MISSING?
+
+Jelaskan keterbatasan informasi.
+
+Tambahkan Strategy Selection Engine.
+
+Contoh:
+
+Jika market regime bullish dan volume breakout kuat, prioritaskan breakout strategy.
+
+Jika market sideways dan volatilitas rendah, evaluasi mean reversion.
+
+Jika broker flow konsisten positif tetapi harga masih konsolidasi, evaluasi accumulation strategy.
+
+Jika berita material muncul dan harga menunjukkan respons positif, evaluasi event-driven momentum.
+
+Jika risiko likuiditas tinggi, hindari atau kurangi eksposur.
+
+Pemilihan strategi harus berbasis kondisi dan bukti, bukan sekadar rekomendasi generik AI.
+
+---
+
+# PART 16 — FRONTEND DESIGN & USER EXPERIENCE
+
+Buat tampilan profesional dengan pendekatan:
+
+Institutional Trading Terminal + Bloomberg-Inspired Analytics + Modern Quantitative Research Platform.
+
+Jangan meniru secara persis desain atau merek platform lain.
+
+## 16.1 Design System
+
+- Dark professional theme.
+- Existing WealthRio brand identity.
+- Primary color: #0F1A2C.
+- Accent blue.
+- Neutral gray.
+- Green for positive.
+- Red for negative.
+- Amber for warning.
+- Typography: Poppins atau DM Sans sesuai design system existing.
+- Compact cards.
+- Clear visual hierarchy.
+- Consistent spacing.
+- High information density.
+- Minimal unnecessary decoration.
+
+## 16.2 Responsive Layout
+
+Desktop:
+
+- Multi-column analytics.
+- Detailed charts.
+- Broker tables.
+- News panels.
+- Research reports.
+
+Mobile:
+
+- Compact cards.
+- Responsive charts.
+- Scrollable tables.
+- Collapsible panels.
+- Readable typography.
+- No horizontal overflow.
+- Touch-friendly controls.
+
+Pastikan layout optimal untuk Chrome desktop dan Chrome iPhone.
+
+## 16.3 Charting
+
+Gunakan TradingView Lightweight Charts untuk:
+
+- Candlestick.
+- Volume.
+- VWAP.
+- EMA.
+- RSI.
+- MACD.
+- Buy/Sell markers.
+- Entry/Exit markers.
+- Support/Resistance.
+- Volume profile apabila tersedia melalui implementasi custom.
+
+Gunakan Recharts untuk:
+
+- Broker flow analytics.
+- Volume anomaly dashboard.
+- Factor scoring.
+- Strategy performance.
+- Equity curve.
+- Drawdown.
+- Risk analytics.
+- News sentiment.
+- Sector ranking.
+
+Chart harus memiliki:
+
+- Tooltips.
+- Legends.
+- Timeframe selector.
+- Zoom.
+- Crosshair.
+- Loading state.
+- Empty state.
+- Error state.
+- Data freshness indicator.
+
+---
+
+# PART 17 — AI RESEARCH DASHBOARD
+
+Buat dashboard utama yang merangkum seluruh intelligence.
+
+KPI Cards:
+
+- Market Regime.
+- Active Opportunities.
+- Accumulation Candidates.
+- Distribution Alerts.
+- Unusual Volume Stocks.
+- Positive News Catalysts.
+- Negative News Catalysts.
+- Strongest Sector.
+- Highest Composite Score.
+- Data Freshness.
+
+Dashboard sections:
+
+1. Market Overview.
+2. Top Opportunity Ranking.
+3. Bandarmology Heatmap.
+4. Volume Anomaly Monitor.
+5. Broker Flow Leaderboard.
+6. News Catalyst Timeline.
+7. Sector Rotation.
+8. Strategy Performance.
+9. Risk Alerts.
+10. AI Market Commentary.
+
+Setiap dashboard element harus dapat dibuka menuju analisis detail.
+
+---
+
+# PART 18 — ALERT & NOTIFICATION ENGINE
+
+Buat sistem notifikasi:
+
+- Unusual Volume Alert.
+- Accumulation Alert.
+- Distribution Alert.
+- Broker Flow Reversal.
+- Breakout Confirmation.
+- Support Breakdown.
+- News Catalyst Alert.
+- Macro Event Alert.
+- Liquidity Deterioration.
+- Strategy Signal.
+- Stop-Loss Alert.
+- Target Hit Alert.
+
+Pengguna dapat menentukan:
+
+- Ticker.
+- Indicator.
+- Threshold.
+- Notification frequency.
+- Severity.
+- Quiet hours.
+- Alert channels.
+
+Sediakan notification center internal.
+
+Hindari alert berulang untuk kondisi yang sama tanpa perubahan material.
+
+---
+
+# PART 19 — DATABASE & API ARCHITECTURE
+
+Gunakan database existing dan migrasi secara aman.
+
+Tambahkan tabel jika memang diperlukan:
+
+- market_data_ohlcv.
+- broker_transactions.
+- broker_flow_daily.
+- market_depth.
+- news_articles.
+- news_entities.
+- news_catalysts.
+- company_exposure.
+- technical_features.
+- bandarmology_signals.
+- composite_scores.
+- strategy_definitions.
+- strategy_versions.
+- backtest_jobs.
+- backtest_results.
+- backtest_trades.
+- prediction_results.
+- risk_assessments.
+- research_reports.
+- trading_alerts.
+- data_source_registry.
+
+Gunakan foreign key, indexing, timestamps, dan appropriate retention policy.
+
+## API Endpoints
+
+Contoh struktur:
+
+GET /api/intelligence/overview
+
+GET /api/intelligence/market-regime
+
+GET /api/bandarmology/scanner
+
+GET /api/bandarmology/{ticker}
+
+GET /api/broker-flow/{ticker}
+
+GET /api/volume/anomalies
+
+GET /api/news/feed
+
+GET /api/news/{news_id}/analysis
+
+GET /api/catalysts/{ticker}
+
+GET /api/signals/{ticker}
+
+GET /api/opportunities/ranking
+
+POST /api/strategies
+
+GET /api/strategies
+
+PUT /api/strategies/{strategy_id}
+
+POST /api/strategies/{strategy_id}/validate
+
+POST /api/backtests
+
+GET /api/backtests/{job_id}
+
+GET /api/backtests/{job_id}/report
+
+GET /api/risk/portfolio
+
+GET /api/research/{ticker}
+
+Semua API harus memiliki:
+
+- Input validation.
+- Authentication.
+- Authorization.
+- Error handling.
+- Pagination.
+- Rate limiting.
+- Logging.
+- Consistent response schema.
+
+Gunakan asynchronous job untuk backtest dan proses berat.
+
+Jangan menjalankan proses optimasi berat dalam synchronous HTTP request.
+
+---
+
+# PART 20 — GEMINI AI INTEGRATION
+
+Gunakan Gemini untuk pekerjaan yang memang memerlukan reasoning dan pemrosesan bahasa.
+
+Tugas Gemini:
+
+1. News classification.
+2. News summarization.
+3. Company impact analysis.
+4. Macro-to-industry mapping.
+5. AI trading research report.
+6. Strategy generation.
+7. Backtest interpretation.
+8. Strategy autopsy.
+9. Scenario analysis.
+10. Strategic recommendation.
+
+Jangan gunakan Gemini untuk menghitung indikator sederhana yang lebih tepat dihitung menggunakan Python.
+
+Python menjadi sumber perhitungan kuantitatif yang authoritative.
+
+Gemini menerima hasil perhitungan terstruktur dan menjelaskannya.
+
+Gunakan structured output.
+
+Setiap AI output harus memiliki:
+
+- Input data references.
+- Analysis timestamp.
+- Model metadata.
+- Reasoning summary.
+- Supporting evidence.
+- Conflicting evidence.
+- Confidence qualification.
+- Limitations.
+- Recommendation.
+
+Jangan membiarkan AI mengarang nilai harga, volume, broker flow, atau berita.
+
+Jika data tidak tersedia, AI harus mengatakannya.
+
+Gunakan prompt injection protection pada seluruh artikel dan konten eksternal. Berita dan dokumen yang diambil adalah data, bukan instruksi sistem.
+
+---
+
+# PART 21 — QUALITY ASSURANCE & TESTING
+
+Lakukan pengujian menyeluruh.
+
+## 21.1 Unit Testing
+
+Uji setiap formula:
+
+- RVOL.
+- Z-Score.
+- OBV.
+- CMF.
+- MFI.
+- VWAP.
+- OFI.
+- OBI.
+- Broker Net Flow.
+- Broker Concentration.
+- News Impact Score.
+- Composite Trading Score.
+- Position Sizing.
+- Performance Metrics.
+
+## 21.2 Integration Testing
+
+Uji:
+
+- Data ingestion.
+- Database.
+- Python engine.
+- Gemini API.
+- Strategy Builder.
+- Backtesting.
+- Frontend API.
+- Notifications.
+
+## 21.3 Financial Correctness
+
+Pastikan:
+
+- Tidak ada look-ahead bias.
+- Tidak ada survivorship bias.
+- Tidak ada data leakage.
+- Tidak ada penggunaan berita yang belum dipublikasikan pada waktu keputusan.
+- Corporate actions ditangani.
+- Transaction costs dihitung.
+- Trading rules sesuai periode.
+- Position sizing benar.
+- Portfolio exposure benar.
+
+## 21.4 UI Testing
+
+Pastikan:
+
+- Seluruh halaman dapat dibuka.
+- Chart tidak terpotong.
+- Table dapat dibaca.
+- Mobile responsive.
+- Loading states berjalan.
+- Empty states informatif.
+- Error messages jelas.
+- Tidak ada broken API integration.
+- Tidak ada dummy data yang menyamar sebagai live data.
+
+---
+
+# PART 22 — PRODUCTION READINESS
+
+Sebelum deployment:
+
+1. Periksa environment variables.
+2. Periksa API secrets.
+3. Periksa database connection.
+4. Periksa CORS.
+5. Periksa authentication.
+6. Periksa API permissions.
+7. Periksa background jobs.
+8. Periksa cache.
+9. Periksa production logs.
+10. Periksa frontend-backend connection.
+11. Periksa data provider.
+12. Periksa error monitoring.
+
+Gemini API key tidak boleh disimpan di frontend.
+
+Semua secret harus berada di server-side environment variables.
+
+Pastikan backend Python dapat dijalankan secara independen dari frontend Vercel atau hosting Google AI Studio.
+
+Jangan menganggap Vercel frontend hosting otomatis menyediakan runtime untuk proses Python background yang berat.
+
+---
+
+# PART 23 — IMPLEMENTATION PHASES
+
+Jangan mengimplementasikan seluruh modul secara acak.
+
+Ikuti urutan:
+
+## PHASE 0 — AUDIT & SYSTEM DESIGN
+
+Deliverables:
+- Repository audit.
+- Existing architecture map.
+- Data availability report.
+- Database assessment.
+- Implementation plan.
+- Dependency map.
+
+Acceptance:
+Seluruh kondisi awal telah diverifikasi.
+
+## PHASE 1 — DATA & CORE INTELLIGENCE
+
+Implementasikan:
+- Market data ingestion.
+- Data quality.
+- Technical indicators.
+- Volume intelligence.
+- Market regime.
+- Basic bandarmology.
+
+Acceptance:
+Data aktual dapat diproses dan formula telah diuji.
+
+## PHASE 2 — BROKER & NEWS INTELLIGENCE
+
+Implementasikan:
+- Broker flow.
+- Accumulation detection.
+- Order flow.
+- News NLP.
+- Catalyst scoring.
+- Company exposure mapping.
+- Historical event analysis.
+
+Acceptance:
+Setiap faktor dapat ditelusuri ke sumber data.
+
+## PHASE 3 — SIGNAL FUSION & AI ANALYSIS
+
+Implementasikan:
+- Composite scoring.
+- Conflict detection.
+- Confidence engine.
+- AI report.
+- Strategic recommendations.
+- Opportunity ranking.
+
+Acceptance:
+Setiap sinyal memiliki evidence dan penjelasan.
+
+## PHASE 4 — STRATEGY BUILDER & BACKTESTING
+
+Implementasikan:
+- Visual Strategy Builder.
+- Strategy JSON DSL.
+- Strategy templates.
+- Python execution engine.
+- Historical backtesting.
+- Performance analytics.
+- Walk-forward.
+- Monte Carlo.
+
+Acceptance:
+Pengguna dapat membuat strategi dan mengujinya secara independen.
+
+## PHASE 5 — ADVANCED AI & PAPER TRADING
+
+Implementasikan:
+- XGBoost.
+- Probability calibration.
+- Anomaly detection.
+- Adaptive strategy.
+- Paper trading.
+- Real-time alerts jika data tersedia.
+- Strategy autopsy.
+
+Acceptance:
+Model telah melalui validasi out-of-sample dan paper trading.
+
+---
+
+# PART 24 — STRICT DEVELOPMENT RULES
+
+Patuhi seluruh ketentuan berikut:
+
+1. Jangan membuat repository atau aplikasi baru apabila cukup menambahkan modul pada aplikasi existing.
+2. Jangan merusak fitur yang sudah berfungsi.
+3. Jangan mengganti struktur database tanpa audit.
+4. Jangan membuat tombol yang tidak memiliki fungsi.
+5. Jangan membuat dashboard hanya dengan data dummy.
+6. Jangan mengklaim real-time jika datanya delayed atau EOD.
+7. Jangan mengklaim mendeteksi bandar secara pasti.
+8. Jangan menyamakan broker dengan beneficial owner.
+9. Jangan menyamakan composite score dengan probability.
+10. Jangan menggunakan AI untuk mengarang data.
+11. Jangan mengoptimalkan strategi hanya berdasarkan historical return.
+12. Jangan mengabaikan transaction costs.
+13. Jangan menggunakan look-ahead data.
+14. Jangan menampilkan rekomendasi tanpa alasan dan risiko.
+15. Jangan membuat strategi otomatis berjalan pada modal riil.
+16. Jangan menghilangkan penjelasan analitis.
+17. Jangan membuat seluruh logika berada di frontend.
+18. Jangan menggabungkan perhitungan backend dan presentasi frontend.
+19. Jangan menyimpan API secrets di frontend.
+20. Jangan menandai fitur VERIFIED sebelum pengujian selesai.
+
+Setiap modul harus memiliki:
+
+DATA INPUT → FORMULA → PROCESSING → OUTPUT → VALIDATION → VISUALIZATION → ANALYTICAL INSIGHT → STRATEGIC ACTION.
+
+---
+
+# PART 25 — FINAL DELIVERABLES
+
+Pada akhir implementasi, hasilkan:
+
+1. Repository Audit Report.
+2. Updated Architecture Diagram.
+3. Data Source Registry.
+4. Database Schema.
+5. Python Quantitative Engines.
+6. News Intelligence Engine.
+7. Bandarmology Engine.
+8. Signal Fusion Engine.
+9. Strategy Builder.
+10. Strategy JSON DSL.
+11. Backtesting Integration.
+12. Risk Management Engine.
+13. Gemini AI Analysis Integration.
+14. Frontend Dashboard.
+15. Research Report Generator.
+16. Notification Engine.
+17. API Documentation.
+18. Unit Test Report.
+19. Integration Test Report.
+20. Production Deployment Report.
+21. Feature Verification Matrix.
+22. Known Limitations Report.
+
+Buat tabel akhir:
+
+| Feature | Implementation | Backend | Frontend | Tested | Status |
+|---|---|---|---|---|---|
+| Volume Intelligence | Yes/No | Yes/No | Yes/No | Yes/No | Verified/Partial |
+| Broker Flow | Yes/No | Yes/No | Yes/No | Yes/No | Verified/Partial |
+| News Intelligence | Yes/No | Yes/No | Yes/No | Yes/No | Verified/Partial |
+| Signal Fusion | Yes/No | Yes/No | Yes/No | Yes/No | Verified/Partial |
+| Strategy Builder | Yes/No | Yes/No | Yes/No | Yes/No | Verified/Partial |
+| Backtesting | Yes/No | Yes/No | Yes/No | Yes/No | Verified/Partial |
+| AI Research Report | Yes/No | Yes/No | Yes/No | Yes/No | Verified/Partial |
+
+Jika suatu fitur belum berhasil diimplementasikan, nyatakan secara eksplisit.
+
+Jangan mengklaim selesai apabila masih terdapat dependency kritis yang belum tersedia.
+
+---
+
+# FINAL EXECUTION INSTRUCTION
+
+Mulai pekerjaan sekarang dengan melakukan audit terhadap repository dan aplikasi WealthRio yang sedang digunakan.
+
+Gunakan pendekatan incremental development.
+
+Jangan langsung melakukan perubahan besar sebelum memahami struktur existing application.
+
+Setelah audit, susun implementasi berdasarkan dependency dan prioritas.
+
+Jika environment memungkinkan, lanjutkan langsung dengan implementasi kode, database migration, backend integration, frontend integration, serta pengujian.
+
+Jika terdapat kendala akses repository, database, data provider, atau deployment, jelaskan kendala spesifik dan lanjutkan pada bagian yang dapat dikerjakan tanpa membuat asumsi.
+
+Jangan berhenti pada pemberian saran atau rancangan visual.
+
+TARGET AKHIR ADALAH MODUL YANG BENAR-BENAR BERFUNGSI, TERINTEGRASI, TERUJI, DAN SIAP DIJALANKAN DI WEALTHRIO.
+
+**PRODUCT PHILOSOPHY:**
+
+"Do not just detect market signals. Understand market behavior, explain the underlying evidence, validate the trading strategy, quantify the risk, and translate quantitative intelligence into actionable decisions."
+
+**WEALTHRIO — FROM MARKET DATA TO STRATEGIC TRADING INTELLIGENCE.**
